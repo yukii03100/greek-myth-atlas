@@ -26,6 +26,30 @@ const art={
   patroclus:['patroclus-figure.jpg','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
   penelope:['penelope-figure.jpg','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
 };
+const profiles={
+  zeus:{temper:'威嚴、易怒、維護秩序，也常因欲望介入人間。',symbols:'雷霆、權杖、王座',animals:'鷹、公牛',plants:'橡樹',family:'克羅諾斯與瑞亞之子；赫拉之夫'},
+  hera:{temper:'驕傲、重視婚姻秩序，對背叛極為敏感。',symbols:'王冠、權杖、婚姻面紗',animals:'孔雀、母牛、杜鵑',plants:'石榴、百合',family:'克羅諾斯與瑞亞之女；宙斯之妻'},
+  poseidon:{temper:'強勢、情緒劇烈、報復心強。',symbols:'三叉戟、浪濤、地震',animals:'馬、海豚、公牛',plants:'松樹',family:'克羅諾斯與瑞亞之子'},
+  demeter:{temper:'慈愛而堅決，失去女兒時會讓世界停止生長。',symbols:'麥穗、火炬、穀物籃',animals:'蛇、豬',plants:'小麥、罌粟',family:'珀耳塞福涅之母'},
+  athena:{temper:'冷靜、理性、重視策略與工藝，也會嚴厲懲罰冒犯者。',symbols:'頭盔、長矛、埃癸斯盾',animals:'貓頭鷹、蛇',plants:'橄欖樹',family:'由宙斯頭顱誕生'},
+  apollo:{temper:'明晰、自信、追求秩序與技藝，也可能冷酷懲罰。',symbols:'里拉琴、弓箭、月桂冠',animals:'烏鴉、天鵝、海豚',plants:'月桂樹、棕櫚',family:'宙斯與勒托之子；阿耳忒彌斯孿生兄弟'},
+  artemis:{temper:'獨立、敏捷、保護少女與幼獸，對越界者毫不寬容。',symbols:'弓箭、火炬、月輪',animals:'鹿、母熊、獵犬',plants:'柏樹',family:'宙斯與勒托之女；阿波羅孿生姊妹'},
+  ares:{temper:'衝動、好戰、直接，代表戰場的暴力與混亂。',symbols:'長矛、盾牌、頭盔',animals:'野豬、兀鷹、犬',plants:'無固定代表植物',family:'宙斯與赫拉之子'},
+  aphrodite:{temper:'迷人、敏銳、善於操縱欲望，也會懲罰拒絕愛的人。',symbols:'鏡子、腰帶、貝殼',animals:'鴿子、麻雀、天鵝',plants:'玫瑰、香桃木',family:'傳說有海生與宙斯之女兩種系譜'},
+  hephaestus:{temper:'務實、專注、富創造力，受排斥後仍以技藝取得地位。',symbols:'鐵鎚、鐵砧、鉗子',animals:'驢、鶴',plants:'茴香',family:'赫拉之子；部分版本亦為宙斯之子'},
+  hermes:{temper:'機智、靈活、善於交涉與越界，也是旅行者的保護者。',symbols:'雙蛇杖、翼鞋、旅帽',animals:'陸龜、公羊、鷹',plants:'番紅花、草莓樹',family:'宙斯與邁亞之子'},
+  hestia:{temper:'安定、克制、維持家庭與城邦共同體。',symbols:'爐火、祭壇、火炬',animals:'家畜意象較少',plants:'貞潔樹',family:'克羅諾斯與瑞亞之長女'},
+  dionysus:{temper:'狂喜、多變、打破秩序，也帶來戲劇與重生。',symbols:'酒神杖、酒杯、面具',animals:'豹、公牛、蛇',plants:'葡萄藤、常春藤',family:'宙斯與塞墨勒之子'},
+  hades:{temper:'嚴肅、守規則、少離冥界，並非單純邪惡角色。',symbols:'隱形頭盔、雙叉、鑰匙',animals:'刻耳柏洛斯、黑馬',plants:'柏樹、水仙',family:'克羅諾斯與瑞亞之子；珀耳塞福涅之夫'},
+  persephone:{temper:'兼具少女與冥后身分，象徵季節循環和生死轉換。',symbols:'火炬、王冠、石榴',animals:'蝙蝠、公雞',plants:'石榴、水仙',family:'狄蜜特之女；黑帝斯之妻'},
+  chaos:{temper:'不是人格化的混亂脾氣，而是宇宙最初的裂隙與虛空。',symbols:'黑暗裂隙、無定形空間',animals:'無',plants:'無',family:'倪克斯與厄瑞玻斯等原初存在的來源'},
+  nyx:{temper:'神祕、沉靜且令眾神敬畏。',symbols:'黑色披風、夜空、星辰',animals:'貓頭鷹、黑馬',plants:'罌粟',family:'由卡俄斯而生'},
+  erebus:{temper:'幽暗、寂靜，象徵陽光無法抵達的深層黑暗。',symbols:'黑霧、地下暗影',animals:'無',plants:'無',family:'由卡俄斯而生；倪克斯之伴侶'},
+  gaia:{temper:'孕育萬物，也會反抗壓迫子女的統治者。',symbols:'大地、豐饒角、岩石',animals:'蛇',plants:'所有地上植物',family:'烏拉諾斯之母與伴侶'},
+  uranus:{temper:'高遠而專制，恐懼並壓制自己的子女。',symbols:'星空、天穹',animals:'無',plants:'無',family:'蓋亞之子與伴侶'},
+  cronus:{temper:'野心、警戒、害怕被下一代推翻。',symbols:'鐮刀',animals:'蛇',plants:'穀物',family:'蓋亞與烏拉諾斯之子；瑞亞之夫'},
+  rhea:{temper:'母性、保護子女，最終以計策救下宙斯。',symbols:'城牆冠、鼓',animals:'獅子',plants:'松樹',family:'克羅諾斯之妻；六位主要神祇之母'}
+};
 function defaultCover(id){
   const item=art[id];
   return item?{image:item[0],note:item[1],source:item[2],license:item[3]}:null;
@@ -118,13 +142,15 @@ function bindHero(){
   poster.addEventListener('pointermove',move);
   poster.addEventListener('pointerleave',()=>title?.querySelectorAll('.blur-mask-circle,.sharp-mask-circle').forEach(circle=>{circle.setAttribute('cx','-100');circle.setAttribute('cy','-100')}));
 }
+function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="/hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
   const archiveRefs=[...(custom.cover&&defaultCover(id)?[defaultCover(id)]:[]),...(starter[id]||[])];
-  return `<p>${link('#','← 所有角色')}</p><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}</div>${cover?figure(cover,name):'<figure><figcaption>主圖待更新</figcaption></figure>'}</div>
+  const profile=profiles[id];
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>
+<section class="notes-panel notes-primary"><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
 <section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>
-<section class="notes-panel"><h2>創作筆記</h2><p>筆記只儲存在這台裝置，可隨時匯出備份。</p><textarea data-character-note="${id}" rows="8" placeholder="記錄造型、性格、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
 <section class="board-section"><h2>Reference</h2>${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}<div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>匯出 PNG</button><button type="button" data-print-board>列印／存成 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</section>
 <section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`;
 }
@@ -146,13 +172,8 @@ const dressRefs=[
   ['古希臘服裝整理','https://zhuanlan.zhihu.com/p/702016822','補充 Doric／Ionic Chiton、Peplos、Himation 與 Chlamys 的穿法差異。']
 ];
 function wardrobe(){
-  return `<h1>希臘服裝參考</h1><section><h2>服裝結構</h2><div class="grid">
-  <article class="card"><h3>Chiton</h3><p>在肩部固定、腰部束帶。畫衣褶可以從肩扣、腰帶和布料垂下的方向開始。</p></article>
-  <article class="card"><h3>Peplos</h3><p>布料上緣翻折後固定在肩上。畫輪廓時可以留意胸前的雙層布和側邊開口。</p></article>
-  <article class="card"><h3>Himation</h3><p>矩形披布，可斜披過一肩，也能裹住雙肩。可以比較不同披法如何改變側面輪廓。</p></article>
-  </div><p>${link(dressSource,'The Met · 古希臘服裝')}</p></section>
-  <section><h2>穿法拆解</h2><div class="dress-notes"><article><b>Doric Chiton／Peplos</b><p>肩部主要固定兩點，布料較厚；先看上緣翻折，再決定腰帶位置與自然垂褶。</p></article><article><b>Ionic Chiton</b><p>從肩到手臂可有多個固定點，薄布形成較密、較細的垂直褶線。</p></article><article><b>Himation／Chlamys</b><p>前者是大面積披裹外衣，後者較短，常在肩部固定；適合用來拉開角色剪影。</p></article></div></section>
-  <section><h2>服裝圖解</h2><div class="dress-image-grid"><figure><img src="/dress-women-01.jpg" alt="多利安式 Peplos 女裝圖解"><figcaption>多利安式 Peplos：肩部大針、腰帶與上緣翻折。${link(dressRefs[0][1],'圖像與資料來源')}</figcaption></figure><figure><img src="/dress-women-02.jpg" alt="Ionic Chiton 與 Himation 女裝圖解"><figcaption>Ionic Chiton 搭配 Himation：觀察手臂下方披掛與整布圖樣。${link(dressRefs[0][1],'圖像與資料來源')}</figcaption></figure><figure><img src="/dress-men-01.jpg" alt="古希臘短袍男裝圖解"><figcaption>短袍與腰帶：適合勞動者或需要活動性的角色。${link(dressRefs[1][1],'圖像與資料來源')}</figcaption></figure><figure><img src="/dress-men-02.jpg" alt="古希臘 Himation 男裝圖解"><figcaption>Himation 男裝：大片布料斜披形成主要輪廓。${link(dressRefs[1][1],'圖像與資料來源')}</figcaption></figure></div><div class="dress-source-grid">${dressRefs.map(([title,url,note],index)=>`<a href="${url}" target="_blank" rel="noreferrer"><small>REFERENCE 0${index+1}</small><h3>${title}</h3><p>${note}</p><span>查看原文</span></a>`).join('')}</div></section>
+  return `<h1>希臘服裝參考</h1><div class="wardrobe-layout"><div><section><h2>服裝結構與穿法</h2><div class="dress-notes"><article><b>Chiton</b><p>肩部固定、腰部束帶。Doric 式布料較厚、固定點較少；Ionic 式從肩到手臂可有多個固定點，形成較密的垂直褶線。</p></article><article><b>Peplos</b><p>上緣先向外翻折，再於雙肩固定並繫腰帶。設計時先抓胸前雙層布、腰線和側邊開口。</p></article><article><b>Himation／Chlamys</b><p>Himation 是大面積披裹外衣；Chlamys 較短，常在單肩固定，適合需要活動性的角色。</p></article></div></section>
+  <section><h2>服裝圖解</h2><div class="dress-image-grid"><figure><img src="/dress-women-01.jpg" alt="多利安式 Peplos 女裝圖解"><figcaption>Peplos：肩部固定、腰帶與上緣翻折。</figcaption></figure><figure><img src="/dress-women-02.jpg" alt="Ionic Chiton 與 Himation 女裝圖解"><figcaption>Ionic Chiton 搭配 Himation。</figcaption></figure><figure><img src="/dress-men-01.jpg" alt="古希臘短袍男裝圖解"><figcaption>短袍與腰帶，便於活動。</figcaption></figure><figure><img src="/dress-men-02.jpg" alt="古希臘 Himation 男裝圖解"><figcaption>Himation 的大片斜披輪廓。</figcaption></figure></div></section></div><aside class="wardrobe-sources"><h2>資料來源</h2><a href="${dressSource}" target="_blank" rel="noreferrer"><b>The Met</b><span>Ancient Greek Dress</span></a>${dressRefs.map(([title,url,note],index)=>`<a href="${url}" target="_blank" rel="noreferrer"><small>REFERENCE 0${index+1}</small><b>${title}</b><span>${note}</span></a>`).join('')}</aside></div>
   <section><h2>文物穿法</h2><div class="grid">${figure(starter.athena[1],"穿愛奧尼式 Chiton 的雅典娜")}${figure({...defaultCover("aphrodite"),note:"觀察貼身 Chiton 的垂墜。"+defaultCover("aphrodite").note},"穿 Chiton 的阿芙蘿黛蒂像")}</div></section>`;
 }
 
@@ -200,7 +221,7 @@ function relationshipView(){
   <div class="genealogy-shell"><section class="genealogy-map genealogy-expanded" id="chaosGenealogy">
     <svg viewBox="0 0 800 760" aria-hidden="true"><g class="gene-lines">
       <path d="M400 86 V120 H270 V145 M400 120 H530 V145"/>
-      <path d="M270 225 V250 H320 V260 M530 225 V250 H480 V260"/>
+      <path d="M400 225 V250 H320 V260 M400 250 H480 V260"/>
       <line x1="390" y1="303" x2="410" y2="303"/><line x1="390" y1="309" x2="410" y2="309"/>
       <path d="M400 309 V350 H320 V375 M400 350 H480 V375"/>
       <line x1="390" y1="418" x2="410" y2="418"/><line x1="390" y1="424" x2="410" y2="424"/>
@@ -208,11 +229,11 @@ function relationshipView(){
       <path d="M200 590 V625 H80 V670"/>
       <path d="M330 590 V625 H240 V670 M330 625 H400 V670 M330 625 H560 V670 M330 625 H720 V670"/>
     </g><g class="gene-mothers"><text x="400" y="365">泰坦神族 · THE TITANS</text></g></svg>
-    ${box('', '渾沌','Chaos',310,6,180,'gene-root')}
-    ${box('', '夜神耐特','Nyx · Night',190,145,160,'gene-emerge gene-delay-1')}${box('', '厄瑞玻斯','Erebus · Darkness',450,145,160,'gene-emerge gene-delay-2')}
-    ${box('', '蓋亞','Gaia',250,260,140)}${box('', '烏拉諾斯','Uranus',410,260,140)}
-    ${box('', '瑞亞','Rhea',250,375,140)}${box('', '克羅諾斯','Cronus',410,375,140)}
-    ${box('', '赫斯提亞','Hestia',15,510,110)}${box('poseidon','波賽頓','Poseidon',145,510,110)}${box('zeus','宙斯','Zeus',275,510,110)}${box('hera','赫拉','Hera',405,510,110)}${box('', '狄蜜特','Demeter',535,510,110)}${box('', '黑帝斯','Hades',665,510,110)}
+    ${box('chaos', '渾沌','Chaos',310,6,180,'gene-root')}
+    ${box('nyx', '夜神耐特','Nyx · Night',190,145,160,'gene-emerge gene-delay-1')}${box('erebus', '厄瑞玻斯','Erebus · Darkness',450,145,160,'gene-emerge gene-delay-2')}
+    ${box('gaia', '蓋亞','Gaia',250,260,140)}${box('uranus', '烏拉諾斯','Uranus',410,260,140)}
+    ${box('rhea', '瑞亞','Rhea',250,375,140)}${box('cronus', '克羅諾斯','Cronus',410,375,140)}
+    ${box('hestia', '赫斯提亞','Hestia',15,510,110)}${box('poseidon','波賽頓','Poseidon',145,510,110)}${box('zeus','宙斯','Zeus',275,510,110)}${box('hera','赫拉','Hera',405,510,110)}${box('demeter', '狄蜜特','Demeter',535,510,110)}${box('hades', '黑帝斯','Hades',665,510,110)}
     ${box('polyphemus','波呂斐摩斯','Polyphemus',15,670,130)}${box('athena','雅典娜','Athena',175,670,130)}${box('hermes','赫米斯','Hermes',335,670,130)}${box('apollo','阿波羅','Apollo',495,670,130)}${box('aphrodite','阿芙蘿黛蒂','Aphrodite',655,670,130)}
   </section></div></section>`;
 }
@@ -246,6 +267,7 @@ function bindNotes(){
   if(area){const key='myths-note-'+area.dataset.characterNote;area.value=localStorage.getItem(key)||'';document.querySelector('[data-save-note]')?.addEventListener('click',()=>{localStorage.setItem(key,area.value);const out=area.parentElement.querySelector('output');out.textContent='已儲存。'});document.querySelector('[data-export-note]')?.addEventListener('click',()=>downloadText(area.dataset.characterNote+'-notes.txt',area.value));}
   document.querySelector('[data-export-all-notes]')?.addEventListener('click',()=>{const notes={};people.forEach(([id,name])=>{const value=localStorage.getItem('myths-note-'+id);if(value)notes[id]={name,note:value}});downloadText('myths-character-notes.json',JSON.stringify(notes,null,2),'application/json')});
 }
+function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pet)return;pet.querySelector('[data-hermes-talk]')?.addEventListener('click',()=>pet.classList.toggle('is-speaking'));pet.querySelector('[data-hermes-got-it]')?.addEventListener('click',()=>{localStorage.setItem('myths-hermes-intro-seen','1');pet.classList.remove('is-speaking')});pet.querySelector('[data-hermes-minimize]')?.addEventListener('click',()=>pet.classList.toggle('is-minimized'));pet.querySelector('[data-hermes-disable]')?.addEventListener('click',()=>{if(confirm('之後不再顯示赫米斯導覽？可在瀏覽器清除網站資料後恢復。')){localStorage.setItem('myths-hermes-disabled','1');pet.remove()}})}
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function bindCharacterSearch(){document.querySelector('#character-search')?.addEventListener('submit',e=>{e.preventDefault();const value=e.currentTarget.querySelector('input').value.trim().toLowerCase();const hit=people.find(([,name,en])=>name.includes(value)||en.toLowerCase().includes(value));if(hit)location.hash='character/'+hit[0];else alert('找不到這個角色。')})}
 function render(){
@@ -257,6 +279,7 @@ function render(){
   bindCharacterPreview();
   bindBoard();
   bindNotes();
+  bindHermesTour();
   bindCharacterSearch();
   bindChaosGenealogy();
   if(app.querySelector(".poster"))posterSeen=true;
