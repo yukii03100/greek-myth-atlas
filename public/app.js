@@ -10,6 +10,10 @@ const starter={athena:[{image:'athena-detail.jpg',note:'頭盔輪廓與衣褶。
 let filter=-1;
 let focusPerson='athena';
 let posterSeen=false;
+const mainOlympians=['zeus','hera','poseidon','demeter','athena','apollo','artemis','ares','aphrodite','hephaestus','hermes','dionysus'];
+const symbolMeta={
+  zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['bow','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['spear','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['dove','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
+};
 const metObject=id=>'https://www.metmuseum.org/art/collection/search/'+id;
 const commons=name=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(name);
 const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(name)+'?width=960';
@@ -83,10 +87,12 @@ function portrait(id){
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 function home(){
   if(filter<0)filter=0;
-  const cards=people.filter(p=>p[3][0]===filter);
+  const allCards=people.filter(p=>p[3][0]===filter);
+  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])):allCards;
+  const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
-    <img class="hero-static-approval" src="/hero-static-v2.png" alt="雅典娜、神殿、盾牌、長矛、橄欖枝與 MYTHS 組成的封面拼貼">
+    <img class="hero-composite" src="/hero-myths-serif.png" alt="雅典娜、神殿、盾牌、長矛、橄欖枝與 MYTHS 組成的封面拼貼">
     <div class="hero-collage" id="heroScene" aria-hidden="true">
       <span class="collage-layer layer-blue" data-depth="0.02"><i></i></span>
       <span class="collage-layer layer-pediment" data-depth="0.045"><img src="/hero-assets/pediment.png" alt=""></span>
@@ -114,7 +120,7 @@ function home(){
   </section>
   <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
   <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><small>SELECTED CHARACTER</small><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${selected[4]}</p></div></article></div></section>`;
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><small>SELECTED CHARACTER</small><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${selected[4]}</p></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -157,7 +163,8 @@ function detail([id,name,en,tags,bio,volumes,source]){
   const cover=custom.cover||defaultCover(id);
   const archiveRefs=[...(custom.cover&&defaultCover(id)?[defaultCover(id)]:[]),...(starter[id]||[])];
   const profile=profiles[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>
+  const symbol=symbolMeta[id];
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>
 <section class="notes-panel notes-primary"><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
 <section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>
 <section class="board-section"><h2>Reference</h2>${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}<div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>匯出 PNG</button><button type="button" data-print-board>列印／存成 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</section>
@@ -265,7 +272,7 @@ function timeline(){
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');
-  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
+  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
 }
 function studio(){
   const items=people.map(([id,name,en])=>{const note=localStorage.getItem('myths-note-'+id);return note?`<article><h3>${name} <small>${en}</small></h3><p>${escapeHtml(note).replace(/\n/g,'<br>')}</p><a href="#character/${id}">繼續編輯</a></article>`:''}).filter(Boolean).join('');
