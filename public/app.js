@@ -119,8 +119,8 @@ function home(){
     </div>
   </section>
   <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
-  <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><small>SELECTED CHARACTER</small><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${selected[4]}</p></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><small>SELECTED CHARACTER</small><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${selected[4]}</p><a class="preview-open" href="#character/${selected[0]}">查看完整資料與筆記</a></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -136,6 +136,8 @@ function bindCharacterPreview(){
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').textContent=item[4];
+    preview.querySelector('.preview-watermark').textContent=item[2];
+    preview.querySelector('.preview-open').href='#character/'+id;
     preview.classList.remove('is-changing');
     void preview.offsetWidth;
     preview.classList.add('is-changing');
