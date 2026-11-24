@@ -12,6 +12,7 @@ let focusPerson='athena';
 let posterSeen=false;
 const metObject=id=>'https://www.metmuseum.org/art/collection/search/'+id;
 const commons=name=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(name);
+const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(name)+'?width=960';
 const art={
   athena:['athena-figure.jpg','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
@@ -25,6 +26,16 @@ const art={
   odysseus:['odysseus-figure.jpg','羅馬大理石奧德修斯像 · Mark Landon / Wikimedia Commons · CC BY 4.0 · 縮圖',commons('Venice_MAN_98_Statue_of_Odysseus_01.jpg'),'https://creativecommons.org/licenses/by/4.0/'],
   patroclus:['patroclus-figure.jpg','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
   penelope:['penelope-figure.jpg','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
+  ,demeter:[commonsImage('Marble Statue of Demeter.jpg'),'克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
+  ,ares:[commonsImage('Ares Borghese MNBA 01.jpg'),'博爾蓋塞式阿瑞斯像 · Wikimedia Commons',commons('Ares Borghese MNBA 01.jpg')]
+  ,artemis:[commonsImage('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'狩獵女神阿耳忒彌斯像 · Wikimedia Commons',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg')]
+  ,hephaestus:[commonsImage('Statue of Vulcan-Hephaestus.jpg'),'赫菲斯托斯像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Vulcan-Hephaestus.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
+  ,hestia:[commonsImage('Hestia Giustiniani.jpg'),'賈斯蒂尼亞尼式赫斯提亞像 · 公共領域',commons('Hestia Giustiniani.jpg')]
+  ,dionysus:[commonsImage('Dionysos Sardanapalus.jpg'),'薩達納帕魯斯式戴歐尼修斯像 · 公共領域',commons('Dionysos Sardanapalus.jpg')]
+  ,hades:[commonsImage('Hades with cerberus.jpg'),'黑帝斯與刻耳柏洛斯像 · Mark Zamoyski',commons('Hades with cerberus.jpg')]
+  ,persephone:[commonsImage('Statue of Persephone.jpg'),'珀耳塞福涅大理石像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Persephone.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
+  ,agamemnon:[commonsImage('The mask of agamemnon.jpg'),'阿伽門農面具 · Xuan Che · CC BY 2.0',commons('The mask of agamemnon.jpg'),'https://creativecommons.org/licenses/by/2.0/']
+  ,circe:[commonsImage('John William Waterhouse - Circe, 1911.jpg'),'約翰・威廉・沃特豪斯〈喀耳刻〉· 公共領域',commons('John William Waterhouse - Circe, 1911.jpg')]
 };
 const profiles={
   zeus:{temper:'威嚴、易怒、維護秩序，也常因欲望介入人間。',symbols:'雷霆、權杖、王座',animals:'鷹、公牛',plants:'橡樹',family:'克羅諾斯與瑞亞之子；赫拉之夫'},
@@ -63,7 +74,7 @@ function safeUrl(value){
 }
 function figure(item,alt){
   const status=item.transparency==='possible'?'可能含透明背景':item.transparency==='no'?'非透明格式':'透明度未檢查';
-  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+(item.source?' · '+link(item.source,'圖像來源'):'')+(item.license?' · '+(safeUrl(item.license)?link(item.license,'授權'):escapeHtml(item.license)):'')+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
+  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+(item.source?' · <a href="#sources">來源見資料來源</a>':'')+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
 function portrait(id){
   const cover=saved[id]?.cover||defaultCover(id);
@@ -134,8 +145,6 @@ function bindHero(){
   if(!poster)return;
   const scene=poster.querySelector('#heroScene');
   const title=poster.querySelector('.hero-title');
-  /* Static composition approval pass: motion is re-enabled only after layout is approved. */
-  return;
   const move=e=>{
     if(title){const svg=title.querySelector('.hero-type'),circles=title.querySelectorAll('.blur-mask-circle,.sharp-mask-circle');if(!svg||!circles.length)return;const point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(svg.getScreenCTM().inverse());circles.forEach(circle=>{circle.setAttribute('cx',local.x);circle.setAttribute('cy',local.y)})}
   };
@@ -214,7 +223,7 @@ function relationshipList(rows){
   return rows.length?'<ul>'+rows.map(([a,rel,b])=>'<li>'+personLink(a)+' <span>— '+rel+' —</span> '+personLink(b)+'</li>').join('')+'</ul>':'<p>關係待補充</p>';
 }
 function relationshipView(){
-  const box=(id,zh,en,x,y,w=160,extra='')=>`<a class="gene-node${id?' linked':''} ${extra}" ${id?`href="#character/${id}"`:''} style="--gx:${x};--gy:${y};--gw:${w}"><b>${zh}</b><small>${en}</small></a>`;
+  const box=(id,zh,en,x,y,w=160,extra='')=>`<a class="gene-node gene-chain${id?' linked':''} ${extra}" ${id?`href="#character/${id}"`:''} style="--gx:${x};--gy:${y};--gw:${w}"><b>${zh}</b><small>${en}</small></a>`;
   return `<section class="chaos-gate" id="chaosGate"><button type="button" aria-controls="genealogyPanel" aria-expanded="false"><span class="chaos-orbit orbit-a"></span><span class="chaos-orbit orbit-b"></span><img src="/chaos-smoke.png" alt=""><span class="chaos-void"></span><span class="chaos-copy"><b>渾沌</b><small>CHAOS</small><em>點擊進入眾神關係</em></span><svg class="chaos-morph" viewBox="0 0 800 600" aria-hidden="true"><g class="outline-child outline-left"><circle cx="0" cy="-42" r="24"/><ellipse cx="0" cy="2" rx="29" ry="34"/><path d="M-24-8L-57 8M24-8L57 8M-16 30L-35 63M16 30L35 63"/></g><g class="outline-child outline-right"><circle cx="0" cy="-42" r="24"/><ellipse cx="0" cy="2" rx="29" ry="34"/><path d="M-24-8L-57 8M24-8L57 8M-16 30L-35 63M16 30L35 63"/></g><path class="morph-line line-left" d="M250 376V420"/><path class="morph-line line-right" d="M550 376V420"/><rect class="morph-box box-left" x="145" y="420" width="210" height="92" rx="8"/><rect class="morph-box box-right" x="445" y="420" width="210" height="92" rx="8"/><g class="morph-labels"><text x="250" y="458">夜神耐特</text><text x="250" y="485">NYX · NIGHT</text><text x="550" y="458">厄瑞玻斯</text><text x="550" y="485">EREBUS · DARKNESS</text></g></svg></button></section>
   <section class="genealogy-panel" id="genealogyPanel" hidden><div class="diagram-heading"><div><small>FROM CHAOS TO OLYMPUS</small><h1>眾神關係</h1><p>從渾沌開始，沿著同一條脈絡往下閱讀；每位神只出現一次。</p></div></div>
   <div class="gene-legend"><span class="gene-double">夫妻</span><span class="gene-single">親子</span></div>
@@ -240,7 +249,7 @@ function relationshipView(){
 
 function bindChaosGenealogy(){
   const gate=document.querySelector('#chaosGate'),panel=document.querySelector('#genealogyPanel');if(!gate||!panel)return;
-  gate.querySelector('button')?.addEventListener('click',()=>{gate.classList.add('is-opening');setTimeout(()=>{gate.hidden=true;panel.hidden=false;panel.classList.add('is-revealed');requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}))},2450)});
+  gate.querySelector('button')?.addEventListener('click',()=>{gate.classList.add('is-opening');panel.hidden=false;requestAnimationFrame(()=>panel.classList.add('is-revealed'));setTimeout(()=>{gate.classList.add('is-finished');panel.scrollIntoView({behavior:'smooth',block:'start'})},2250)});
 }
 
 function bindRelationMap(){
