@@ -285,3 +285,71 @@ html,body{overflow-x:hidden}
 @keyframes figure-soft-in{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:760px){#characters .character-search{position:static;width:100%;margin:12px 0}#characters .filters{margin-top:16px}#characters .character-preview{grid-template-columns:1fr;min-height:0}#characters .preview-art{height:430px}#characters .preview-info{padding:24px 10px 30px}#characters .preview-info h3{font-size:2.7rem}#characters .character-picker{justify-content:flex-start;gap:16px;padding-bottom:12px}#characters .character-picker a{flex-basis:50px;min-width:50px}#characters .character-picker span{width:42px;height:42px}#characters .character-picker a.is-active span{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){#characters .character-preview.is-changing *{animation:none!important}}
+
+/* Keep the archive controls in flow and the first portrait reachable. */
+#characters{overflow:visible}
+#characters .section-heading{display:block}
+#characters .character-search{
+  position:static;
+  width:min(100%, 29rem);
+  margin:1rem 0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:.35rem .6rem;
+}
+#characters .character-search label{grid-column:1 / -1;font-size:.875rem}
+#characters .character-search input{grid-column:1;grid-row:2;width:100%;box-sizing:border-box}
+#characters .character-search button{grid-column:2;grid-row:2;height:auto;align-self:stretch}
+#characters .filters{margin-top:0}
+#characters .character-preview{align-items:center;min-height:0;padding-top:1rem}
+#characters .preview-info{min-width:0;padding:clamp(12px,3vw,36px)}
+#characters .preview-info h3{display:block;font-size:clamp(2rem,4vw,3.5rem);overflow-wrap:anywhere;line-height:1.15}
+#characters .preview-art{height:clamp(320px,52vw,500px);min-width:0}
+#characters .preview-figure{min-height:0;grid-template-rows:minmax(0,1fr)}
+#characters .character-picker{justify-content:flex-start;gap:clamp(8px,1.3vw,20px)}
+#characters .character-picker a:first-child{margin-inline-start:auto}
+#characters .character-picker a:last-child{margin-inline-end:auto}
+#characters .character-picker a{flex-basis:auto;min-width:58px}
+#characters .character-picker span{width:44px;height:44px;box-sizing:border-box}
+#characters .character-picker a.is-active span{width:44px;height:44px}
+@media(max-width:760px){
+  #characters .preview-art{height:clamp(280px,86vw,420px)}
+  #characters .preview-info{padding:1rem 0}
+}
+
+#characters .character-picker{
+  --token:clamp(54px,16vw,76px);
+  width:min(100%,calc(5 * var(--token)));
+  box-sizing:border-box;
+  justify-self:center;
+  gap:0;
+  padding:12px 0;
+  scroll-snap-type:x mandatory;
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+}
+#characters .character-picker::before,
+#characters .character-picker::after{
+  content:"";
+  flex:0 0 calc((100% - var(--token)) / 2);
+}
+#characters .character-picker a{
+  flex:0 0 var(--token);
+  min-width:0;
+  box-sizing:border-box;
+  margin-inline:0;
+  scroll-snap-align:center;
+}
+#characters .character-picker b{white-space:normal}
+#characters .character-picker a:first-child,
+#characters .character-picker a:last-child{margin-inline:0}
+#characters .character-picker a:not(.is-active) img{filter:grayscale(1) blur(.65px)}
+#characters .character-preview.is-changing .preview-figure img{animation-name:carousel-figure-in}
+#characters .character-preview.is-changing .preview-info h3 span{animation-name:carousel-title-in}
+@keyframes carousel-figure-in{
+  from{opacity:0;transform:translateX(var(--slide-in,0px))}
+  to{opacity:1;transform:none}
+}
+@keyframes carousel-title-in{
+  from{opacity:0;transform:translate(var(--slide-in,0px),35%)}
+  to{opacity:1;transform:none}
+}

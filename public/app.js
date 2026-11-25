@@ -130,10 +130,13 @@ function bindCharacterPreview(){
   const preview=document.querySelector('.character-preview');
   if(!picker||!preview)return;
   let current=picker.querySelector('.is-active')?.dataset.preview;
+  const options=[...picker.querySelectorAll('[data-preview]')];
   const show=id=>{
     if(id===current)return;
     const item=person(id);if(!item)return;
-    picker.querySelectorAll('[data-preview]').forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
+    const direction=options.findIndex(link=>link.dataset.preview===id)>options.findIndex(link=>link.dataset.preview===current)?1:-1;
+    preview.style.setProperty('--slide-in',direction*18+'px');
+    options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     preview.querySelector('.preview-figure').innerHTML=portrait(id);
@@ -146,8 +149,39 @@ function bindCharacterPreview(){
     preview.classList.add('is-changing');
     current=id;
   };
-  picker.querySelectorAll('[data-preview]').forEach(link=>link.addEventListener('focus',()=>show(link.dataset.preview)));
-  picker.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){event.preventDefault();picker.scrollLeft+=event.deltaY}},{passive:false});
+  const offset=link=>{
+    const rail=picker.getBoundingClientRect(), token=link.getBoundingClientRect();
+    return token.left+token.width/2-rail.left-rail.width/2;
+  };
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const select=link=>{
+    show(link.dataset.preview);
+    picker.scrollBy({left:offset(link),behavior:reduced?'instant':'smooth'});
+  };
+  let settle;
+  picker.addEventListener('scroll',()=>{
+    clearTimeout(settle);
+    settle=setTimeout(()=>{
+      if(!picker.isConnected||!options.length)return;
+      const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
+      show(nearest.dataset.preview);
+    },120);
+  },{passive:true});
+  options.forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      select(link);
+    });
+    link.addEventListener('keydown',event=>{
+      const step={ArrowLeft:-1,ArrowRight:1}[event.key];
+      const next=step&&options[options.indexOf(link)+step];
+      if(!next)return;
+      event.preventDefault();
+      next.focus({preventScroll:true});
+      select(next);
+    });
+  });
 }
 
 function bindHero(){
