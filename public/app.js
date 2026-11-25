@@ -89,7 +89,7 @@ const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolea
 function home(){
   if(filter<0)filter=0;
   const allCards=people.filter(p=>p[3][0]===filter);
-  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])):allCards;
+  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>mainOlympians.indexOf(a[0])-mainOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
