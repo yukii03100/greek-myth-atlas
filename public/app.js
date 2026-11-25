@@ -89,7 +89,8 @@ const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolea
 function home(){
   if(filter<0)filter=0;
   const allCards=people.filter(p=>p[3][0]===filter);
-  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>mainOlympians.indexOf(a[0])-mainOlympians.indexOf(b[0])):allCards;
+  const displayOlympians=['athena',...mainOlympians.filter(id=>id!=='athena')];
+  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
@@ -145,10 +146,7 @@ function bindCharacterPreview(){
     preview.classList.add('is-changing');
     current=id;
   };
-  picker.querySelectorAll('[data-preview]').forEach(link=>{
-    link.addEventListener('mouseenter',()=>show(link.dataset.preview));
-    link.addEventListener('focus',()=>show(link.dataset.preview));
-  });
+  picker.querySelectorAll('[data-preview]').forEach(link=>link.addEventListener('focus',()=>show(link.dataset.preview)));
   picker.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){event.preventDefault();picker.scrollLeft+=event.deltaY}},{passive:false});
 }
 
