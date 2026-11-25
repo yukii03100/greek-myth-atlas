@@ -201,16 +201,49 @@ function bindCharacterPreview(){
     picker.scrollBy({left:offset(link),behavior:reduced?'instant':'smooth'});
   };
   let settle;
+  let drag;
+  let suppressClick=false;
+  picker.addEventListener('pointerdown',event=>{
+    suppressClick=false;
+    if(event.pointerType!=='mouse'||event.button!==0)return;
+    drag={id:event.pointerId,x:event.clientX,left:picker.scrollLeft,moved:false};
+  });
+  picker.addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    const distance=event.clientX-drag.x;
+    if(!drag.moved&&Math.abs(distance)<5)return;
+    if(!drag.moved){
+      drag.moved=true;
+      picker.setPointerCapture(event.pointerId);
+      picker.classList.add('is-dragging');
+    }
+    picker.scrollLeft=drag.left-distance;
+  });
+  const finishDrag=event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    const moved=drag.moved;
+    drag=null;
+    if(!moved)return;
+    suppressClick=true;
+    picker.classList.remove('is-dragging');
+    const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
+    select(nearest);
+  };
+  picker.addEventListener('pointerup',finishDrag);
+  picker.addEventListener('pointercancel',finishDrag);
+  picker.addEventListener('pointerleave',()=>{if(drag&&!drag.moved)drag=null});
+  picker.addEventListener('dragstart',event=>event.preventDefault());
   picker.addEventListener('scroll',()=>{
     clearTimeout(settle);
     settle=setTimeout(()=>{
-      if(!picker.isConnected||!options.length)return;
+      if(!picker.isConnected||!options.length||drag?.moved)return;
       const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
       show(nearest.dataset.preview);
     },120);
   },{passive:true});
   options.forEach(link=>{
     link.addEventListener('click',event=>{
+      if(suppressClick&&event.detail){event.preventDefault();return;}
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
       select(link);
