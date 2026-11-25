@@ -353,3 +353,20 @@ html,body{overflow-x:hidden}
   from{opacity:0;transform:translate(var(--slide-in,0px),35%)}
   to{opacity:1;transform:none}
 }
+
+#characters .character-preview{isolation:isolate;overflow:clip}
+#characters .preview-outgoing{
+  position:absolute;
+  z-index:3;
+  box-sizing:border-box;
+  pointer-events:none;
+  background:transparent;
+}
+#characters .preview-outgoing *{animation:none!important}
+#characters .character-preview.is-changing .preview-figure img:not(.preview-outgoing img){
+  animation-duration:.48s;
+}
+#characters .character-preview.is-changing .preview-info:not(.preview-outgoing) h3 span{
+  animation-duration:.46s;
+  animation-delay:calc(55ms + var(--char) * 16ms);
+}

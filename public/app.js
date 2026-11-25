@@ -131,15 +131,46 @@ function bindCharacterPreview(){
   if(!picker||!preview)return;
   let current=picker.querySelector('.is-active')?.dataset.preview;
   const options=[...picker.querySelectorAll('[data-preview]')];
+  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  const artwork=preview.querySelector('.preview-figure');
+  const info=preview.querySelector('.preview-info');
+  let revision=0;
+  let outgoing=[];
+  const leave=(element,direction)=>{
+    const area=preview.getBoundingClientRect();
+    const bounds=element.getBoundingClientRect();
+    const layer=element.cloneNode(true);
+    layer.classList.add('preview-outgoing');
+    layer.setAttribute('aria-hidden','true');
+    layer.inert=true;
+    Object.assign(layer.style,{
+      left:bounds.left-area.left+'px', top:bounds.top-area.top+'px',
+      width:bounds.width+'px', height:bounds.height+'px'
+    });
+    preview.append(layer);
+    const animation=layer.animate([{opacity:1,transform:'translateX(0)'},{
+      opacity:0,transform:`translateX(${-direction*24}px)`
+    }],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    animation.onfinish=()=>layer.remove();
+    return layer;
+  };
   const show=id=>{
+    const update=++revision;
     if(id===current)return;
     const item=person(id);if(!item)return;
     const direction=options.findIndex(link=>link.dataset.preview===id)>options.findIndex(link=>link.dataset.preview===current)?1:-1;
-    preview.style.setProperty('--slide-in',direction*18+'px');
+    const incoming=document.createElement('template');
+    incoming.innerHTML=portrait(id);
+    const image=incoming.content.querySelector('img');
+    const swap=()=>{
+    if(update!==revision||!preview.isConnected)return;
+    outgoing.forEach(layer=>layer.remove());
+    outgoing=motionPreference.matches?[]:[leave(artwork,direction),leave(info,direction)];
+    preview.style.setProperty('--slide-in',direction*24+'px');
     options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
-    preview.querySelector('.preview-figure').innerHTML=portrait(id);
+    artwork.replaceChildren(incoming.content);
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(item[4]);
@@ -148,6 +179,17 @@ function bindCharacterPreview(){
     void preview.offsetWidth;
     preview.classList.add('is-changing');
     current=id;
+    };
+    if(image){
+      image.loading='eager';
+      image.decode().then(swap,()=>{
+        const fallback=document.createElement('span');
+        fallback.className='pending';
+        fallback.textContent='立繪暫時無法載入';
+        image.replaceWith(fallback);
+        swap();
+      });
+    }else swap();
   };
   const offset=link=>{
     const rail=picker.getBoundingClientRect(), token=link.getBoundingClientRect();
