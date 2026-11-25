@@ -255,12 +255,12 @@ html,body{overflow-x:hidden}
 #characters{padding-top:52px;overflow:hidden}
 #characters .filters{margin-top:64px}
 #characters .character-showcase{display:grid;grid-template-areas:"preview" "picker";grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 64px}
-#characters .character-preview{grid-area:preview;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);min-height:620px;background:#fff;border:0;overflow:visible}
-#characters .preview-art{height:620px;overflow:visible;background:#fff}
+#characters .character-preview{grid-area:preview;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);min-height:540px;background:#fff;border:0;overflow:visible}
+#characters .preview-art{height:540px;overflow:visible;background:#fff}
 #characters .preview-figure{display:grid;place-items:end center}
 #characters .preview-figure img{width:100%;height:100%;object-fit:contain;object-position:center bottom;background:transparent;filter:grayscale(.35) contrast(1.03);transform:none;transition:filter .35s ease,transform .55s cubic-bezier(.16,1,.3,1)}
 #characters .character-preview:hover .preview-figure img{filter:none;transform:translateY(-4px) scale(1.012)}
-#characters .preview-watermark{left:4%;top:8%;font-size:clamp(4.5rem,9vw,9rem);color:#f1f1ef;opacity:1}
+#characters .preview-watermark{display:none}
 #characters .preview-info{align-self:center;padding:44px clamp(24px,4vw,58px);background:#fff;backdrop-filter:none}
 #characters .preview-info h3{display:flex;overflow:hidden;margin:.22em 0 .08em;font-size:clamp(3.2rem,5.6vw,5.7rem);line-height:1.04}
 #characters .preview-info h3 span{display:inline-block;will-change:transform,opacity}
@@ -279,8 +279,9 @@ html,body{overflow-x:hidden}
 #characters .character-picker a.is-active span{width:48px;height:48px;border-color:#1738d0;box-shadow:0 0 0 2px #fff,0 0 0 3px #1738d0}
 #characters .character-picker a:hover img,#characters .character-picker a:focus-visible img,#characters .character-picker a.is-active img{filter:none;transform:scale(1.06)}
 #characters .character-picker a:hover b,#characters .character-picker a:focus-visible b,#characters .character-picker a.is-active b{color:#111;opacity:1}
-.character-flip-ghost{position:fixed;z-index:9999;object-fit:contain;object-position:center bottom;pointer-events:none;transform-origin:top left;background:transparent}
+#characters .character-preview.is-changing .preview-figure img{animation:figure-soft-in .68s cubic-bezier(.16,1,.3,1) both}
 @keyframes character-mask-in{from{opacity:0;transform:translateY(-115%) scale(1.06)}to{opacity:1;transform:none}}
 @keyframes copy-mask-in{from{opacity:0;transform:translateY(110%)}to{opacity:1;transform:none}}
+@keyframes figure-soft-in{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:760px){#characters .character-search{position:static;width:100%;margin:12px 0}#characters .filters{margin-top:16px}#characters .character-preview{grid-template-columns:1fr;min-height:0}#characters .preview-art{height:430px}#characters .preview-info{padding:24px 10px 30px}#characters .preview-info h3{font-size:2.7rem}#characters .character-picker{justify-content:flex-start;gap:16px;padding-bottom:12px}#characters .character-picker a{flex-basis:50px;min-width:50px}#characters .character-picker span{width:42px;height:42px}#characters .character-picker a.is-active span{width:46px;height:46px}}
-@media(prefers-reduced-motion:reduce){#characters .character-preview.is-changing *{animation:none!important}.character-flip-ghost{display:none}}
+@media(prefers-reduced-motion:reduce){#characters .character-preview.is-changing *{animation:none!important}}

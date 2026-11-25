@@ -18,7 +18,7 @@ const metObject=id=>'https://www.metmuseum.org/art/collection/search/'+id;
 const commons=name=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(name);
 const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(name)+'?width=960';
 const art={
-  athena:['athena-figure.jpg','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
+  athena:['athena-figure-cutout.png','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
   apollo:['apollo-figure.jpg','阿波羅青銅小像 · The Met · 公共領域',metObject(247971)],
   poseidon:['poseidon-figure.jpg','青銅神像，館方暫定可能是波賽頓 · The Met · 公共領域',metObject(252529)],
@@ -121,7 +121,7 @@ function home(){
   </section>
   <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
   <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><small>SELECTED CHARACTER</small><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(selected[4])}</p></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(selected[4])}</p></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -129,13 +129,9 @@ function bindCharacterPreview(){
   const preview=document.querySelector('.character-preview');
   if(!picker||!preview)return;
   let current=picker.querySelector('.is-active')?.dataset.preview;
-  const show=(id,source)=>{
+  const show=id=>{
     if(id===current)return;
     const item=person(id);if(!item)return;
-    const oldImage=preview.querySelector('.preview-figure img');
-    const oldRect=oldImage?.getBoundingClientRect();
-    const thumbImage=source?.querySelector('img');
-    const startRect=thumbImage?.getBoundingClientRect();
     picker.querySelectorAll('[data-preview]').forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
@@ -148,27 +144,10 @@ function bindCharacterPreview(){
     void preview.offsetWidth;
     preview.classList.add('is-changing');
     current=id;
-    const nextImage=preview.querySelector('.preview-figure img');
-    if(nextImage&&startRect&&oldRect&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const finish=()=>{
-        const endRect=nextImage.getBoundingClientRect();
-        const ghost=nextImage.cloneNode();
-        ghost.className='character-flip-ghost';
-        Object.assign(ghost.style,{left:startRect.left+'px',top:startRect.top+'px',width:startRect.width+'px',height:startRect.height+'px'});
-        document.body.append(ghost);
-        nextImage.style.opacity='0';
-        const motion=ghost.animate([
-          {transform:'translate3d(0,0,0) scale(1)',borderRadius:'50%',filter:'grayscale(1)',opacity:.72},
-          {transform:`translate3d(${endRect.left-startRect.left}px,${endRect.top-startRect.top}px,0) scale(${endRect.width/startRect.width},${endRect.height/startRect.height})`,borderRadius:'0',filter:'grayscale(.25)',opacity:1}
-        ],{duration:720,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
-        motion.finished.finally(()=>{ghost.remove();nextImage.style.opacity=''});
-      };
-      nextImage.complete?requestAnimationFrame(finish):nextImage.addEventListener('load',()=>requestAnimationFrame(finish),{once:true});
-    }
   };
   picker.querySelectorAll('[data-preview]').forEach(link=>{
-    link.addEventListener('mouseenter',()=>show(link.dataset.preview,link));
-    link.addEventListener('focus',()=>show(link.dataset.preview,link));
+    link.addEventListener('mouseenter',()=>show(link.dataset.preview));
+    link.addEventListener('focus',()=>show(link.dataset.preview));
   });
   picker.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){event.preventDefault();picker.scrollLeft+=event.deltaY}},{passive:false});
 }
