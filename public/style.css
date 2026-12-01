@@ -423,6 +423,15 @@ html,body{overflow-x:hidden}
 }
 .athena-copy .athena-atlas-grid>.athena-armor{grid-column:1 / -1!important}
 .athena-copy .athena-armor strong{color:#142779}
+.athena-copy .athena-garments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.athena-copy .athena-garments img{height:clamp(155px,20vw,240px);object-fit:contain;background:#fff;margin:0}
+.athena-copy .athena-garments figcaption{line-height:1.55}
+.athena-copy .athena-atlas-grid :is(.athena-olive,.athena-owl)>img{
+  height:auto;aspect-ratio:16 / 10;object-fit:contain;background:#e0e6ee;
+}
+.athena-copy .athena-atlas-grid .athena-olive>img{object-fit:cover}
+.athena-inline-sources summary{min-height:44px;padding:.45rem 0;cursor:pointer;color:#142779}
+@media(max-width:360px){.athena-copy .athena-garments{grid-template-columns:1fr}}
 .athena-atlas [hidden]{display:none!important}
 .athena-object{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px);padding:clamp(14px,3vw,36px);border-block:1px solid #ad9463;background:#f3f5fa}
 .athena-object h2{margin-top:0}

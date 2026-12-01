@@ -307,8 +307,11 @@ function athenaAtlas(customCover,bio){
       </div>
     <div class="athena-atlas-grid">
       <article class="athena-armor">
-        <img src="/athena-pixabay-detail.jpg" alt="由下往上看雅典娜的頭盔、眼部與衣褶" loading="lazy">
-        <div><h3>常見衣物與外貌</h3><p>長袍常以佩普洛斯呈現，搭配高冠頭盔和胸前護具。「灰眼」也可譯作「閃亮之眼」。</p><p><strong>代表裝備</strong>　長矛、頭盔與艾吉斯盾。</p></div>
+        <h3>常見衣物與外貌</h3>
+        <div class="athena-garments">
+          <figure><img src="/dress-women-01.jpg" alt="佩普洛斯長袍的穿法圖解" loading="lazy"><figcaption><strong>佩普洛斯長袍</strong>　上緣翻折、雙肩固定，腰帶束出垂直衣褶。</figcaption></figure>
+          <figure><img src="/athena-pixabay-detail.jpg" alt="雅典娜的高冠頭盔和持矛姿態" loading="lazy"><figcaption><strong>高冠頭盔與長矛</strong>　可搭配披在肩胸的艾吉斯。「灰眼」也可譯為「閃亮之眼」。</figcaption></figure>
+        </div>
       </article>
       <a class="athena-read-more" href="#character/athena" onclick="event.preventDefault();const panel=document.getElementById(\'athena-full\');panel.open=true;panel.scrollIntoView()">查看完整資料</a>
       <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>神話中由雅典娜創造並贈給雅典城，是她的專屬象徵。</p></article>
@@ -328,7 +331,12 @@ function athenaAtlas(customCover,bio){
         <p>偽阿波羅多洛斯《書庫》2.4.3 記載，珀爾修斯把梅杜莎的頭交給雅典娜，她將它嵌在盾面中央。</p>
         <h3>造型參考</h3>
         <p>圓盾版可以先畫出簡潔的盾面，把梅杜莎正面浮雕留作焦點，再用蛇髮勾出外輪廓。</p>
-        <p>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》第五卷')} · ${link('https://www.theoi.com/Text/Apollodorus2.html','《書庫》2.4.3')}</p>
+        <h3>創作改編 · 赫米斯的玩笑</h3>
+        <p>赫米斯一時起了玩心，把裝著梅杜莎頭顱的袋子當成嚇人的道具。雅典娜看出這股威懾力可以用來護身，便把頭像安在盾面中央。</p>
+        <details class="athena-inline-sources"><summary>故事來源</summary>
+          <p>古典文獻寫的是赫米斯歸還借來的裝備、珀爾修斯把頭交給雅典娜。赫米斯拿頭來玩的情節為本頁創作改編。</p>
+          <ul><li>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.738–742 · 帶有戈耳工頭像的艾吉斯')}</li><li>${link('https://hcmc.uvic.ca/project/myths/APOL1-L2.html','《書庫》2.4.3 · 梅杜莎頭像與盾')}</li></ul>
+        </details>
       </div>
       <figure><div class="athena-shield-closeup"><img src="/athena-shield-photo.jpg" alt="雕像圓盾中央的梅杜莎浮雕特寫" loading="lazy"></div><figcaption>圓盾造型參考 · 梅杜莎浮雕</figcaption></figure>
     </section>
@@ -358,7 +366,7 @@ function athenaAtlas(customCover,bio){
       </aside>
       </div>
     </details>
-    <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p>
+    <details class="athena-atlas-sources athena-inline-sources"><summary>資料與圖像來源</summary><p>${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.metmuseum.org/essays/ancient-greek-dress','The Met：古希臘服裝')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p></details>
   </section>`;
 }
 
