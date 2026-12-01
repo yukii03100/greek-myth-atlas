@@ -673,7 +673,7 @@ main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline
   content:"";position:absolute;z-index:-1;inset:24% 25% 9%;background:#1738d0;
 }
 #characters .preview-art:has(.preview-figure[href="#character/athena"] img[src$="-cutout.png"])::before{
-  background:var(--athena-backplate);
+  content:none;
 }
 #app:has(.notes-primary) > .detail > figure{grid-column:1;grid-row:1}
 #app:has(.notes-primary) > .detail > div{grid-column:2;grid-row:1}
