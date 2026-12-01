@@ -301,7 +301,7 @@ function athenaAtlas(customCover,bio){
         <p>${escapeHtml(bio)}</p>
       </div>
       <div class="athena-focus">
-        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-statue.jpg" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身雕像" fetchpriority="high">'}
+        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.png" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
       </div>
     <div class="athena-atlas-grid">
       <article class="athena-armor">
@@ -331,7 +331,7 @@ function detail([id,name,en,tags,bio,volumes,source]){
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 <section class="notes-panel notes-primary"><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
-<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>
+${id==='athena'?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>Reference</h2>${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}<div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>匯出 PNG</button><button type="button" data-print-board>列印／存成 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</section>
 <section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`;
 }
