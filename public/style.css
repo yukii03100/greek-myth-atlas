@@ -363,6 +363,66 @@ html,body{overflow-x:hidden}
   background:transparent;
 }
 #characters .preview-outgoing *{animation:none!important}
+
+.athena-atlas{margin:clamp(2rem,6vw,5rem) 0}
+.athena-atlas h2{margin:0 0 1rem;font-size:clamp(1.5rem,3vw,2.5rem)}
+.athena-atlas-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.athena-atlas-grid article{min-width:0;padding:clamp(14px,2vw,24px);background:#f1f2f4}
+.athena-atlas-grid h3{margin:.25em 0 .4em;font-size:1.125rem}
+.athena-atlas-grid p{margin:0;line-height:1.65}
+.athena-atlas-grid .athena-armor{grid-row:span 2;background:#202329;color:white}
+.athena-atlas-grid .athena-origin{grid-column:span 2;background:#1738d0;color:white}
+.athena-atlas-grid img,.athena-atlas-grid svg{display:block;width:100%;height:110px;object-fit:contain;margin:0 auto 12px}
+.athena-atlas-grid svg{max-width:100px;color:#1738d0}
+.athena-atlas-grid .athena-armor img{height:clamp(160px,24vw,280px);object-position:center}
+.athena-atlas-sources{font-size:.875rem}
+@media(max-width:760px){
+  .athena-atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .athena-atlas-grid .athena-armor{grid-row:auto;grid-column:span 2}
+  .athena-atlas-grid .athena-aegis{grid-column:span 2}
+}
+#characters .character-controls{
+  grid-area:picker;
+  display:grid;
+  grid-template-columns:44px minmax(0,380px) 44px;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin:12px auto 0;
+  width:min(100%,484px);
+  border-top:1px solid #e7e7ec;
+}
+#characters .character-controls button{
+  border:1px solid #dddde6;
+  background:#fff;
+  color:#17191e;
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  padding:0;
+  font:1.6rem/1 Arial,sans-serif;
+  cursor:pointer;
+}
+#characters .character-controls button:hover{border-color:#1738d0;color:#1738d0}
+#characters .character-controls .character-picker{
+  grid-area:auto;
+  min-width:0;
+  width:100%;
+  --token:20%;
+  padding-block:16px;
+}
+#characters .character-preview{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  width:min(100%,1000px);
+  margin-inline:auto;
+}
+#characters .preview-info{padding-inline:clamp(16px,4vw,48px)}
+#characters .preview-info h3{font-size:clamp(1.9rem,3.4vw,3rem)}
+@media(max-width:650px){
+  #characters .character-preview{grid-template-columns:minmax(0,1fr)}
+  #characters .preview-info{padding:16px 0}
+  #characters .character-controls{gap:4px}
+}
 #characters .character-picker{cursor:grab;user-select:none;touch-action:pan-x pan-y}
 #characters .character-picker a{cursor:inherit}
 #characters .character-picker.is-dragging{cursor:grabbing;scroll-snap-type:none}

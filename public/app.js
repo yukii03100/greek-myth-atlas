@@ -201,6 +201,22 @@ function bindCharacterPreview(){
     picker.scrollBy({left:offset(link),behavior:reduced?'instant':'smooth'});
   };
   let settle;
+  const controls=document.createElement('div');
+  controls.className='character-controls';
+  picker.before(controls);
+  const makeArrow=(step,label,glyph)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label',label);
+    button.textContent=glyph;
+    button.addEventListener('click',()=>{
+      const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
+      const next=options[options.indexOf(nearest)+step];
+      if(next)select(next);
+    });
+    return button;
+  };
+  controls.append(makeArrow(-1,'上一位角色','‹'),picker,makeArrow(1,'下一位角色','›'));
   let drag;
   let suppressClick=false;
   picker.addEventListener('pointerdown',event=>{
@@ -233,6 +249,11 @@ function bindCharacterPreview(){
   picker.addEventListener('pointercancel',finishDrag);
   picker.addEventListener('pointerleave',()=>{if(drag&&!drag.moved)drag=null});
   picker.addEventListener('dragstart',event=>event.preventDefault());
+  picker.addEventListener('wheel',event=>{
+    if(!event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    event.preventDefault();
+    picker.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
+  },{passive:false});
   picker.addEventListener('scroll',()=>{
     clearTimeout(settle);
     settle=setTimeout(()=>{
@@ -271,6 +292,28 @@ function bindHero(){
   poster.addEventListener('pointerleave',()=>title?.querySelectorAll('.blur-mask-circle,.sharp-mask-circle').forEach(circle=>{circle.setAttribute('cx','-100');circle.setAttribute('cy','-100')}));
 }
 function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="/hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
+function athenaAtlas(){
+  return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
+    <h2 id="athena-atlas-title">雅典娜的形象與象徵</h2>
+    <div class="athena-atlas-grid">
+      <article class="athena-armor">
+        <img src="/athena-armored-figure.jpg" alt="身穿甲冑的雅典娜青銅像" loading="lazy">
+        <div><h3>甲冑與灰眼</h3><p>雅典娜常身穿甲冑、戴頭盔。「灰眼」也可譯為「閃亮之眼」。</p></div>
+      </article>
+      <article class="athena-origin"><h3>從宙斯頭上誕生</h3><p>神話中，雅典娜從宙斯的頭顱出生，出場時已披掛甲冑。</p></article>
+      <article><h3>城市的守護神</h3><p>她守護城市，也照看手工業與農業。</p></article>
+      <article><h3>智慧、理性與純潔</h3><p>她象徵智慧與理性，作為處女神也象徵純潔。</p></article>
+      <article class="athena-aegis">
+        <img src="/hero-assets/shield.png" alt="圓盾造型示意" loading="lazy">
+        <div><h3>艾吉斯與雷電</h3><p>雅典娜能使用宙斯的艾吉斯與雷電。艾吉斯也被描繪為披覆在肩胸的護具，圖中以圓盾呈現。</p></div>
+      </article>
+      <article><img src="/hero-assets/olive.png" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>雅典娜送給雅典城的禮物。</p></article>
+      <article><svg viewBox="0 0 120 120" role="img" aria-label="貓頭鷹線條圖示"><use href="/symbols.svg#owl"></use></svg><h3>貓頭鷹</h3><p>雅典娜的代表動物。</p></article>
+    </div>
+    <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link(metObject(244457),'The Met 雅典娜青銅像')}</p>
+  </section>`;
+}
+
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
@@ -278,6 +321,7 @@ function detail([id,name,en,tags,bio,volumes,source]){
   const profile=profiles[id];
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>
+${id==='athena'?athenaAtlas():''}
 <section class="notes-panel notes-primary"><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
 <section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>
 <section class="board-section"><h2>Reference</h2>${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}<div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>匯出 PNG</button><button type="button" data-print-board>列印／存成 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</section>
