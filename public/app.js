@@ -309,7 +309,7 @@ function athenaAtlas(customCover,bio){
       <article class="athena-armor">
         <h3>常見衣物與外貌</h3>
         <div class="athena-garments">
-          <figure><img src="/dress-women-01.jpg" alt="佩普洛斯長袍的穿法圖解" loading="lazy"><figcaption><strong>佩普洛斯長袍</strong>　上緣翻折、雙肩固定，腰帶束出垂直衣褶。</figcaption></figure>
+          <figure><img src="/athena-peplos-princeton.webp" alt="穿佩普洛斯的古羅馬大理石雕像" loading="lazy"><figcaption><strong>佩普洛斯長袍</strong>　看胸前翻折的布層，以及下襬垂直的長衣褶。</figcaption></figure>
           <figure><img src="/athena-pixabay-detail.jpg" alt="雅典娜的高冠頭盔和持矛姿態" loading="lazy"><figcaption><strong>高冠頭盔與長矛</strong>　可搭配披在肩胸的艾吉斯。「灰眼」也可譯為「閃亮之眼」。</figcaption></figure>
         </div>
       </article>
@@ -366,7 +366,7 @@ function athenaAtlas(customCover,bio){
       </aside>
       </div>
     </details>
-    <details class="athena-atlas-sources athena-inline-sources"><summary>資料與圖像來源</summary><p>${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.metmuseum.org/essays/ancient-greek-dress','The Met：古希臘服裝')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p></details>
+    <details class="athena-atlas-sources athena-inline-sources"><summary>資料與圖像來源</summary><p>${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://artmuseum.princeton.edu/art/collections/objects/128303','普林斯頓大學藝術博物館：佩普洛斯雕像')} · ${link('https://www.metmuseum.org/essays/ancient-greek-dress','The Met：古希臘服裝')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p></details>
   </section>`;
 }
 
