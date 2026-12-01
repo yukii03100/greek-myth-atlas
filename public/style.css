@@ -433,7 +433,7 @@ html,body{overflow-x:hidden}
 .athena-inline-sources summary{min-height:44px;padding:.45rem 0;cursor:pointer;color:var(--deep-petrol)}
 @media(max-width:360px){.athena-copy .athena-garments{grid-template-columns:1fr}}
 .athena-atlas [hidden]{display:none!important}
-.athena-object{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px);padding:clamp(14px,3vw,36px);border-block:1px solid #ad9463;background:#f3f5fa}
+.athena-object{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px);padding:clamp(14px,3vw,36px);border-block:1px solid #ad9463;background:#fff}
 .athena-object h2{margin-top:0}
 .athena-object h3{font-size:1.12rem}
 .athena-shield-closeup{aspect-ratio:1;overflow:hidden;background:#1b6177}
@@ -529,7 +529,7 @@ html,body{overflow-x:hidden}
   gap:14px;
 }
 .athena-copy .athena-atlas-grid > :is(article,a){grid-area:auto!important}
-.athena-copy .athena-atlas-grid > a{grid-column:1 / -1!important}
+.athena-copy .athena-atlas-grid > :is(a,.atlas-read-more){grid-column:1 / -1}
 .is-athena-page .athena-spread:has(.athena-copy) .athena-focus{
   grid-area:auto;height:auto;min-height:0;
 }
@@ -674,13 +674,6 @@ main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline
 #characters .character-picker{cursor:grab;user-select:none;touch-action:pan-x pan-y}
 #characters .character-picker a{cursor:inherit}
 #characters .character-picker.is-dragging{cursor:grabbing;scroll-snap-type:none}
-#characters .preview-art:has(img[src$="-cutout.png"]){isolation:isolate}
-#characters .preview-art:has(img[src$="-cutout.png"])::before{
-  content:"";position:absolute;z-index:-1;inset:24% 25% 9%;background:var(--deep-petrol);
-}
-#characters .preview-art:has(.preview-figure[href="#character/athena"] img[src$="-cutout.png"])::before{
-  content:none;
-}
 #app:has(.notes-primary) > .detail > figure{grid-column:1;grid-row:1}
 #app:has(.notes-primary) > .detail > div{grid-column:2;grid-row:1}
 #app:has(.notes-primary) .profile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0}
@@ -770,26 +763,26 @@ header nav a[aria-current="page"] {
 .board-resize { border-color: var(--deep-petrol); }
 
 .hermes-atlas .athena-focus::before { background: var(--dusty-rose); }
-.hermes-atlas .athena-object { background: #fff; }
-.hermes-atlas .athena-object figure img {
+.athena-object figure img { background: transparent; }
+.athena-object figure > img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   max-height: 620px;
-  object-fit: contain;
+  height: auto;
+  margin-inline: auto;
 }
-.hermes-read-more {
+.athena-object figcaption { text-align: center; }
+.atlas-read-more {
   justify-self: start;
   padding: .35rem 0;
   border: 0;
-  border-bottom: 2px solid var(--electric-coral);
   color: var(--deep-petrol);
+  text-decoration: underline;
+  text-underline-offset: .22em;
   font-weight: 700;
 }
-.hermes-read-more:hover { background: #fff; color: var(--ink-black); }
-#characters .preview-art:has(.preview-figure[href="#character/hermes"] img[src$="-cutout.png"])::before {
-  background: var(--dusty-rose);
-  clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%);
-}
+.atlas-read-more:hover { background: #fff; color: var(--ink-black); }
 
 #characters .preview-info {
   text-align: left;

@@ -87,6 +87,7 @@ function portrait(id){
 }
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
+const previewBio=([id,,,,bio])=>id==='hermes'?'眾神的使者、旅人的守護者，也是亡靈的引路人。':bio;
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
@@ -133,7 +134,7 @@ function home(){
   </section>
   <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
   <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(selected[4])}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -186,7 +187,7 @@ function bindCharacterPreview(){
     artwork.replaceChildren(content);
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
-    preview.querySelector('.preview-bio').innerHTML=animatedCopy(item[4]);
+    preview.querySelector('.preview-bio').innerHTML=animatedCopy(previewBio(item));
     preview.querySelector('.preview-details').innerHTML=previewDetails(id);
     preview.querySelector('.preview-watermark').textContent=item[2];
     preview.classList.remove('is-changing');
@@ -310,7 +311,7 @@ function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-switch" role="group" aria-label="雅典娜展示">
       <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="/athena-pixabay-cutout.png" alt=""></span><span><small>角色</small>雅典娜</span></button>
-      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="/athena-shield-photo.jpg" alt=""></span><span><small>武器</small>艾吉斯盾</span></button>
+      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="/athena-shield-photo.jpg" alt=""></span><span><small>裝備</small>艾吉斯盾</span></button>
     </div>
     <div class="athena-spread" id="athena-person">
       <div class="athena-copy">
@@ -327,7 +328,7 @@ function athenaAtlas(customCover,bio){
           <figure><img src="/athena-pixabay-detail.jpg" alt="雅典娜的高冠頭盔和持矛姿態" loading="lazy"><figcaption><strong>高冠頭盔與長矛</strong>　可搭配披在肩胸的艾吉斯。「灰眼」也可譯為「閃亮之眼」。</figcaption></figure>
         </div>
       </article>
-      <a class="athena-read-more" href="#character/athena" onclick="event.preventDefault();const panel=document.getElementById(\'athena-full\');panel.open=true;panel.scrollIntoView()">查看完整資料</a>
+      <button class="atlas-read-more" type="button" data-open-atlas-dossier="athena-full" aria-controls="athena-full">查看完整資料</button>
       <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>神話中由雅典娜創造並贈給雅典城，是她的專屬象徵。</p></article>
       <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的聖獸。</p></article>
     </div>
@@ -411,7 +412,7 @@ function hermesAtlas(customCover){
               <figure><img src="/hermes-sandals.jpg" alt="坐姿赫米斯俯身繫涼鞋" loading="lazy"><figcaption><strong>繫帶涼鞋</strong>　先看腳踝綁帶。飛翼可作為造型元素。</figcaption></figure>
             </div>
           </article>
-          <button class="hermes-read-more" type="button" data-open-hermes-dossier>查看完整資料</button>
+          <button class="atlas-read-more" type="button" data-open-atlas-dossier="hermes-full" aria-controls="hermes-full">查看完整資料</button>
           <article><h3>短披風</h3><p>從肩部扣起的短披風，讓手臂和雙腿保有活動空間。</p></article>
           <article><h3>公羊與里拉琴</h3><p>公羊呼應牧羊人的守護神職。龜殼里拉琴來自他與阿波羅的故事。</p></article>
         </div>
@@ -710,8 +711,9 @@ function openAtlasFromPreview(event){
 
 app.addEventListener('click',e=>{
   if(openAtlasFromPreview(e))return;
-  if(e.target.closest('[data-open-hermes-dossier]')){
-    const dossier=document.getElementById('hermes-full');
+  const dossierLink=e.target.closest('[data-open-atlas-dossier]');
+  if(dossierLink){
+    const dossier=document.getElementById(dossierLink.dataset.openAtlasDossier);
     dossier.open=true;
     dossier.scrollIntoView();
     dossier.querySelector('summary').focus({preventScroll:true});
