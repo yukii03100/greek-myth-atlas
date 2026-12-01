@@ -328,6 +328,10 @@ function athenaAtlas(customCover,bio){
       <h3>阿拉克涅與英雄</h3>
       <p>奧維德《變形記》第六卷記述她與阿拉克涅比試織藝。另有神話描述她協助珀爾修斯對抗美杜莎，也曾幫助赫拉克勒斯。</p>
       <h3>古典文獻與索引</h3>
+      <p>雅典與阿提卡是她的重要崇拜地。頭盔、長矛與艾吉斯是常見的裝備，貓頭鷹、橄欖樹與蛇是她的象徵。古典藝術中也常見她穿佩普洛斯長袍，或與勝利女神妮刻一同出現。</p>
+      <h3>帕里斯的評判與特洛伊戰爭</h3>
+      <p>帕里斯把金蘋果判給阿芙蘿黛蒂，這場評判在神話中是特洛伊戰爭的起因之一。戰爭期間雅典娜支持希臘聯軍，也是奧德修斯返鄉路上的盟友。</p>
+      <p>延伸文獻包括《荷馬頌歌》第 11、28 首、埃斯庫羅斯《慈善女神》與保薩尼亞斯《希臘志》。</p>
       <p>${link('https://www.theoi.com/Olympios/AthenaMyths.html','誕生與雅典城')} · ${link('https://www.theoi.com/Olympios/AthenaWrath.html','阿拉克涅')} · ${link('https://www.theoi.com/Olympios/AthenaFavour2.html','英雄故事')}</p>
     </details>
     <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p>
@@ -337,12 +341,11 @@ function athenaAtlas(customCover,bio){
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
-  const archiveRefs=[...(custom.cover&&defaultCover(id)?[defaultCover(id)]:[]),...(starter[id]||[])];
   const profile=profiles[id];
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${id==='athena'?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
-<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 參考</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div data-creator-content="references">${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}</div><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><pre class="board-print-note" hidden></pre>${referenceBoard(id,name)}</section>
+<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
 <section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`;
 }
 function editor(cover){
@@ -374,6 +377,11 @@ function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<d
 async function uploadBoardFile(file,owner){if(!file?.type?.startsWith('image/'))return;const data=new FormData();data.set('owner',owner);data.set('kind','reference');data.set('file',file,file.name||`pasted-${Date.now()}.png`);data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now()}));const response=await fetch('/api/references',{method:'POST',body:data});if(!response.ok)throw new Error((await response.json()).error||'圖片貼上失敗');await loadSaved();render()}
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1})})})}
 async function exportReferenceBoard(board,status,printCopy=false){
+  const panel=board.closest('[data-creator-content="references"]');
+  if(panel?.hidden){
+    panel.hidden=false;
+    board.closest('.board-section').querySelector('[data-creator-panel="references"]').setAttribute('aria-expanded','true');
+  }
   const scale=2,canvas=document.createElement('canvas');canvas.width=board.clientWidth*scale;canvas.height=board.clientHeight*scale;
   const note=document.querySelector('[data-character-note]')?.value.trim()||'';
   const lines=[];
@@ -510,6 +518,7 @@ function render(){
   const route=location.hash.slice(1);
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
   const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
+  app.classList.toggle('is-athena-page',entry?.[0]==='athena');
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
   bindHero();
   bindCharacterPreview();
