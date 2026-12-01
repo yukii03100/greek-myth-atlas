@@ -87,7 +87,7 @@ function portrait(id){
 }
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
-const previewBio=([id,,,,bio])=>id==='hermes'?'眾神的使者、旅人的守護者，也是亡靈的引路人。':bio;
+const previewBio=([id,,,,bio])=>id==='hermes'?'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。':bio;
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
@@ -409,12 +409,13 @@ function hermesAtlas(customCover){
             <h3>常見衣物與外貌</h3>
             <div class="athena-garments">
               <figure><img src="/hermes-hat.jpg" alt="大理石雕像頭戴有翼旅行帽" loading="lazy"><figcaption><strong>寬邊旅行帽</strong>　低冠寬邊，部分作品在帽上加翼。</figcaption></figure>
-              <figure><img src="/hermes-sandals.jpg" alt="坐姿赫米斯俯身繫涼鞋" loading="lazy"><figcaption><strong>繫帶涼鞋</strong>　先看腳踝綁帶。飛翼可作為造型元素。</figcaption></figure>
+              <figure><img src="/hermes-sandals.jpg" alt="赫米斯雕像的腳踝綁帶與涼鞋特寫" loading="lazy"><figcaption><strong>飛翼涼鞋</strong>　腳踝兩側的翼是他的造型特徵。畫動作時，可以抓住腳尖剛離地的瞬間。</figcaption></figure>
             </div>
           </article>
           <button class="atlas-read-more" type="button" data-open-atlas-dossier="hermes-full" aria-controls="hermes-full">查看完整資料</button>
           <article><h3>短披風</h3><p>從肩部扣起的短披風，讓手臂和雙腿保有活動空間。</p></article>
-          <article><h3>公羊與里拉琴</h3><p>公羊呼應牧羊人的守護神職。龜殼里拉琴來自他與阿波羅的故事。</p></article>
+          <article><h3>公羊</h3><p>公羊呼應他守護牧羊人與畜群的神職。</p></article>
+          <article><h3>龜殼里拉琴</h3><p>赫米斯用龜殼做出里拉琴。偷牛的事鬧到宙斯面前後，他把琴交給阿波羅，兩人也因此和解。</p></article>
         </div>
       </div>
       <div class="athena-focus"><img src="${portraitUrl}" alt="戴翼帽、坐在石上繫涼鞋的赫米斯雕像" fetchpriority="high"></div>
@@ -431,7 +432,8 @@ function hermesAtlas(customCover){
       <div class="athena-dossier">
         <section class="athena-dossier-identity">
           <h3>身分與神職</h3><p>赫米斯（Ἑρμῆς）也譯作赫爾墨斯，羅馬對應神祇是墨丘利。他是宙斯與邁亞的兒子，出生於阿卡迪亞的庫勒涅山。</p>
-          <h3>走在界線上的神</h3><p>他替宙斯傳令，庇護道路上的旅人與商人，也把亡靈從人間帶往冥界。古希臘人會在路口或入口設置赫爾瑪石柱，標示並守護界線。</p>
+          <h3>走在界線上的神</h3><p>他替宙斯傳令，也守護道路上的旅人。古希臘人會在路口或入口設置赫爾瑪石柱，標示並守護界線。</p>
+          <h3>市集的守護者</h3><p>他守護市集與商人。交易時用得上的口才、機智和應變，也是他在神話裡最拿手的事。</p>
           <h3>兩種常見形象</h3><p>早期作品可見留鬍鬚的成熟使者，古典時期和後世也常把他畫成無鬚、體格勻稱的青年。羅馬墨丘利的形象還常帶有錢袋。</p>
           <h3>稱號與象徵</h3><p>Psychopompos 指引導亡靈的職責，Kriophoros 意為扛羊者，Agoraios 則和市集有關。公羊、野兔、番紅花和草莓樹也出現在與他相關的傳說與象徵中。</p>
         </section>
@@ -440,7 +442,7 @@ function hermesAtlas(customCover){
           <h3>讓百眼巨人閉上眼</h3><p>宙斯派赫米斯解救伊俄。有一個版本裡，他用樂聲和故事讓看守伊俄的阿爾戈斯睡著。</p>
           <h3>替眾神與英雄引路</h3><p>他帶三位女神去見帕里斯，也與雅典娜協助珀爾修斯。特洛伊戰爭末期，他護送普里阿摩斯穿過營地，讓國王能向阿基里斯領回兒子的遺體。</p>
           <h3>兩次幫助奧德修斯</h3><p>面對喀耳刻時，赫米斯帶來能抵禦魔法的草藥。奧德修斯困在卡呂普索島上時，他又送來宙斯要求放行的命令。</p>
-          <h3>引領亡者</h3><p>奧德修斯回到家後，赫米斯引領死去的求婚者穿越通往冥界的道路。</p>
+          <h3>亡靈的引路人</h3><p>赫米斯引領死者前往冥界。《奧德賽》裡，他手持金杖，帶死去的求婚者踏上通往冥界的路。</p>
         </section>
         <aside class="athena-dossier-sources" aria-label="資料來源"><h3>資料來源</h3>
           <ul><li>《荷馬頌歌》第四首</li><li>《伊利亞德》第二十四卷</li><li>《奧德賽》第五、十、二十四卷</li><li>奧維德《變形記》第一、二卷</li><li>《書庫》第二卷</li></ul>
