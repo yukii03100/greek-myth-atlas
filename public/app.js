@@ -312,14 +312,14 @@ function athenaAtlas(customCover,bio){
       <article><h3>城市的守護神</h3><p>她守護城市，也照看手工業與農業。</p></article>
       <article><h3>智慧、理性與純潔</h3><p>她象徵智慧與理性，作為處女神也象徵純潔。</p></article>
       <article class="athena-aegis">
-        <img src="/hero-assets/shield.png" alt="圓盾造型示意" loading="lazy">
+        <img src="/athena-shield-photo.jpg" alt="雕像圓盾上的美杜莎浮雕" loading="lazy">
         <div><h3>艾吉斯與雷電</h3><p>雅典娜能使用宙斯的艾吉斯與雷電。艾吉斯也被描繪為披覆在肩胸的護具，圖中以圓盾呈現。</p></div>
       </article>
-      <article><img src="/hero-assets/olive.png" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>雅典娜送給雅典城的禮物。</p></article>
-      <article><svg viewBox="0 0 120 120" role="img" aria-label="貓頭鷹線條圖示"><use href="/symbols.svg#owl"></use></svg><h3>貓頭鷹</h3><p>雅典娜的代表動物。</p></article>
+      <article><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>雅典娜送給雅典城的禮物。</p></article>
+      <article><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的代表動物。</p></article>
     </div>
     </div>
-    <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')}</p>
+    <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p>
   </section>`;
 }
 
