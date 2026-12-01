@@ -379,6 +379,16 @@ html,body{overflow-x:hidden}
 .athena-full{padding:1.1rem 0;border-block:1px solid #b6bdc9;scroll-margin-top:24px}
 .athena-full summary{cursor:pointer;font-weight:700}
 .athena-full p{max-width:68ch}
+.athena-switch{display:flex;gap:8px;margin-bottom:12px}
+.athena-switch button{min-height:44px;padding-inline:1rem}
+.athena-switch button[aria-pressed="true"]{background:#142779;color:white}
+.athena-atlas [hidden]{display:none!important}
+.athena-object{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px);padding:clamp(14px,3vw,36px);border-block:1px solid #ad9463;background:#f3f5fa}
+.athena-object h2{margin-top:0}
+.athena-object h3{font-size:1.12rem}
+.athena-shield-closeup{aspect-ratio:1;overflow:hidden;background:#1b6177}
+.athena-shield-closeup img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:left center}
+@media(max-width:680px){.athena-object{grid-template-columns:minmax(0,1fr)}}
 .athena-full>summary{min-height:44px;padding:.65rem .85rem;background:#eef1fa;color:#142779}
 .athena-dossier{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.56fr);

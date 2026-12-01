@@ -294,7 +294,11 @@ function bindHero(){
 function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="/hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
-    <div class="athena-spread">
+    <div class="athena-switch" role="group" aria-label="雅典娜展示">
+      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true">雅典娜</button>
+      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false">艾吉斯盾</button>
+    </div>
+    <div class="athena-spread" id="athena-person">
       <div class="athena-copy">
       <div class="athena-identity">
         <p class="athena-name-en" lang="en">Athena</p>
@@ -304,12 +308,12 @@ function athenaAtlas(customCover,bio){
     <div class="athena-atlas-grid">
       <article class="athena-armor">
         <img src="/athena-pixabay-detail.jpg" alt="由下往上看雅典娜的頭盔、眼部與衣褶" loading="lazy">
-        <div><h3>甲冑與灰眼</h3><p>雅典娜常身穿甲冑、戴頭盔。「灰眼」也可譯為「閃亮之眼」。</p></div>
+        <div><h3>常見衣物與外貌</h3><p>長袍常以佩普洛斯呈現，搭配高冠頭盔與胸前護具。「灰眼」也可譯作「閃亮之眼」。</p></div>
       </article>
       <a class="athena-read-more" href="#character/athena" onclick="event.preventDefault();const panel=document.getElementById(\'athena-full\');panel.open=true;panel.scrollIntoView()">查看完整資料</a>
       <article class="athena-aegis">
         <img src="/athena-shield-photo.jpg" alt="雕像圓盾上的美杜莎浮雕" loading="lazy">
-        <div><h3>艾吉斯與雷電</h3><p>雅典娜能使用宙斯的艾吉斯與雷電。艾吉斯也被描繪為披覆在肩胸的護具，圖中以圓盾呈現。</p></div>
+        <div><h3>代表裝備</h3><p>長矛、頭盔與艾吉斯。點上方「艾吉斯盾」看盾面特寫和故事。</p></div>
       </article>
       <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3></article>
       <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3></article>
@@ -319,6 +323,19 @@ function athenaAtlas(customCover,bio){
         ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.png" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
       </div>
     </div>
+    <section id="athena-aegis" class="athena-object" aria-labelledby="athena-aegis-title" hidden>
+      <div>
+        <h2 id="athena-aegis-title">艾吉斯盾 <small lang="en">Aegis</small></h2>
+        <h3>宙斯的神聖護具</h3>
+        <p>《伊利亞德》第五卷稱宙斯為持艾吉斯者，並寫到雅典娜把帶有戈耳工頭像的艾吉斯披在肩上。它可以呈現為披覆肩胸的護具，也能以盾牌造型表現。</p>
+        <h3>梅杜莎頭像怎麼來的？</h3>
+        <p>偽阿波羅多洛斯《書庫》2.4.3 記載，珀爾修斯把梅杜莎的頭交給雅典娜，她將它嵌在盾面中央。</p>
+        <h3>造型參考</h3>
+        <p>圓盾版可以先畫出簡潔的盾面，把梅杜莎正面浮雕留作焦點，再用蛇髮勾出外輪廓。</p>
+        <p>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》第五卷')} · ${link('https://www.theoi.com/Text/Apollodorus2.html','《書庫》2.4.3')}</p>
+      </div>
+      <figure><div class="athena-shield-closeup"><img src="/athena-shield-photo.jpg" alt="雕像圓盾中央的梅杜莎浮雕特寫" loading="lazy"></div><figcaption>圓盾造型參考 · 梅杜莎浮雕</figcaption></figure>
+    </section>
     <details id="athena-full" class="athena-full">
       <summary>雅典娜完整資料</summary>
       <div class="athena-dossier">
@@ -534,6 +551,13 @@ function render(){
   bindHero();
   bindCharacterPreview();
   bindBoard();
+  app.querySelectorAll('[data-athena-view]').forEach(button=>button.addEventListener('click',()=>{
+    app.querySelectorAll('[data-athena-view]').forEach(option=>{
+      const selected=option===button;
+      option.setAttribute('aria-pressed',String(selected));
+      document.getElementById(option.dataset.athenaView).hidden=!selected;
+    });
+  }));
   bindNotes();
   bindHermesTour();
   bindCharacterSearch();
