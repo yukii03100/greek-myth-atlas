@@ -295,13 +295,11 @@ function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')retu
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-spread">
+      <div class="athena-copy">
       <div class="athena-identity">
         <p class="athena-name-en" lang="en">Athena</p>
         <h1 id="athena-atlas-title">雅典娜</h1>
         <p>${escapeHtml(bio)}</p>
-      </div>
-      <div class="athena-focus">
-        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.png" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
       </div>
     <div class="athena-atlas-grid">
       <article class="athena-armor">
@@ -316,6 +314,10 @@ function athenaAtlas(customCover,bio){
       <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3></article>
       <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3></article>
     </div>
+    </div>
+      <div class="athena-focus">
+        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.png" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
+      </div>
     </div>
     <details id="athena-full" class="athena-full">
       <summary>雅典娜完整資料</summary>
@@ -346,7 +348,7 @@ function detail([id,name,en,tags,bio,volumes,source]){
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${id==='athena'?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
-<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`;
+${id==='athena'?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
 function editor(cover){
   return `<details><summary>${cover?"新增參考圖或更換主圖":"新增服裝參考"}</summary><p><small>圖片與筆記會持久保存，可跨裝置使用。透明立繪建議上傳 PNG 或 WebP。</small></p>
