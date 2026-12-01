@@ -667,8 +667,8 @@ main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline
 #characters .character-picker{cursor:grab;user-select:none;touch-action:pan-x pan-y}
 #characters .character-picker a{cursor:inherit}
 #characters .character-picker.is-dragging{cursor:grabbing;scroll-snap-type:none}
-#characters .preview-art:has(img[src*="figure-cutout.png"]){isolation:isolate}
-#characters .preview-art:has(img[src*="figure-cutout.png"])::before{
+#characters .preview-art:has(img[src$="-cutout.png"]){isolation:isolate}
+#characters .preview-art:has(img[src$="-cutout.png"])::before{
   content:"";position:absolute;z-index:-1;inset:24% 25% 9%;background:#1738d0;
 }
 #app:has(.notes-primary) > .detail > figure{grid-column:1;grid-row:1}
