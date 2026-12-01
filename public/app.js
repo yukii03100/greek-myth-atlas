@@ -341,9 +341,8 @@ function detail([id,name,en,tags,bio,volumes,source]){
   const profile=profiles[id];
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
-<section class="notes-panel notes-primary"><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section>
 ${id==='athena'?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
-<section class="board-section"><h2>Reference</h2>${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}<div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>匯出 PNG</button><button type="button" data-print-board>列印／存成 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</section>
+<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 參考</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div data-creator-content="references">${figureResearch[id]?'<p>'+link(figureResearch[id][1],figureResearch[id][0])+'</p>':""}${archiveRefs.length?`<div class="grid">${archiveRefs.map(item=>figure(item,item.note||name+'參考圖')).join('')}</div>`:''}</div><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><pre class="board-print-note" hidden></pre>${referenceBoard(id,name)}</section>
 <section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`;
 }
 function editor(cover){
@@ -374,22 +373,67 @@ function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<d
 
 async function uploadBoardFile(file,owner){if(!file?.type?.startsWith('image/'))return;const data=new FormData();data.set('owner',owner);data.set('kind','reference');data.set('file',file,file.name||`pasted-${Date.now()}.png`);data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now()}));const response=await fetch('/api/references',{method:'POST',body:data});if(!response.ok)throw new Error((await response.json()).error||'圖片貼上失敗');await loadSaved();render()}
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1})})})}
-async function exportReferenceBoard(board,status){
+async function exportReferenceBoard(board,status,printCopy=false){
   const scale=2,canvas=document.createElement('canvas');canvas.width=board.clientWidth*scale;canvas.height=board.clientHeight*scale;
+  const note=document.querySelector('[data-character-note]')?.value.trim()||'';
+  const lines=[];
+  if(note){
+    const measure=canvas.getContext('2d');
+    measure.font='16px sans-serif';
+    for(const paragraph of note.split('\n')){
+      let line='';
+      for(const character of paragraph){
+        if(line&&measure.measureText(line+character).width>Math.max(40,board.clientWidth-32)){lines.push(line);line=''}
+        line+=character;
+      }
+      lines.push(line);
+    }
+  }
+  const notesHeight=lines.length?48+24*lines.length:0;
+  canvas.height=(board.clientHeight+notesHeight)*scale;
   const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle='#191919';context.fillRect(0,0,board.clientWidth,board.clientHeight);
   const items=[...board.querySelectorAll('.board-item')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
   try{
     for(const item of items){const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
+    if(notesHeight){
+      context.fillStyle='#fff';context.fillRect(0,board.clientHeight,board.clientWidth,notesHeight);
+      context.fillStyle='#191919';context.font='bold 16px sans-serif';context.fillText('創作筆記',16,board.clientHeight+26);
+      context.font='16px sans-serif';
+      lines.forEach((line,index)=>context.fillText(line,16,board.clientHeight+50+index*24));
+    }
     const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('無法建立圖片')),'image/png'));
-    const url=URL.createObjectURL(blob),download=document.createElement('a');download.href=url;download.download=`${board.dataset.owner}-reference-board.png`;download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='PNG 已匯出。';
+    const url=URL.createObjectURL(blob);
+    if(printCopy){
+      const sheet=new Image();
+      sheet.className='creator-print-sheet';
+      sheet.alt='創作筆記與參考畫布';
+      sheet.src=url;
+      try{
+        await sheet.decode();
+        document.body.append(sheet);
+        window.print();
+      }finally{
+        sheet.remove();
+        URL.revokeObjectURL(url);
+      }
+      return;
+    }
+    const download=document.createElement('a');download.href=url;download.download=`${board.dataset.owner}-reference-board.png`;download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='PNG 已匯出。';
   }catch(error){status.textContent='有圖片來源不允許輸出，請先下載後再貼到畫布。'}
 }
 function bindBoard(){
   const board=document.querySelector('.reference-board');if(!board)return;
   const owner=board.dataset.owner;
   const toolbar=document.querySelector('.board-toolbar'),status=toolbar?.querySelector('output');
+  const workspace=board.closest('.board-section');
+  workspace?.querySelectorAll('[data-creator-panel]').forEach(button=>button.addEventListener('click',()=>{
+    const panel=workspace.querySelector('[data-creator-content="'+button.dataset.creatorPanel+'"]');
+    panel.hidden=!panel.hidden;
+    button.setAttribute('aria-expanded',String(!panel.hidden));
+    if(button.dataset.creatorPanel==='notes'&&!panel.hidden)panel.querySelector('textarea').focus();
+  }));
   toolbar?.querySelector('[data-export-board]')?.addEventListener('click',()=>exportReferenceBoard(board,status));
-  toolbar?.querySelector('[data-print-board]')?.addEventListener('click',()=>{document.body.classList.add('printing-board');addEventListener('afterprint',()=>document.body.classList.remove('printing-board'),{once:true});print()});
+  toolbar?.querySelector('[data-print-board]')?.addEventListener('click',()=>exportReferenceBoard(board,status,true));
   board.addEventListener('paste',e=>{const file=[...e.clipboardData.items].find(x=>x.type.startsWith('image/'))?.getAsFile();if(file){e.preventDefault();uploadBoardFile(file,owner)}});
   board.addEventListener('dragover',e=>{e.preventDefault();board.classList.add('is-over')});
   board.addEventListener('dragleave',()=>board.classList.remove('is-over'));

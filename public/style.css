@@ -379,6 +379,44 @@ html,body{overflow-x:hidden}
 .athena-full{padding:1.1rem 0;border-block:1px solid #b6bdc9;scroll-margin-top:24px}
 .athena-full summary{cursor:pointer;font-weight:700}
 .athena-full p{max-width:68ch}
+.creator-tools{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 .9rem}
+.creator-tools button{
+  min-height:44px;padding:.5rem .85rem;border:1px solid #a9b3c4;
+  color:#142779;background:#fff;font:inherit;cursor:pointer;
+}
+.creator-tools button[aria-expanded="true"]{background:#142779;color:white;border-color:#142779}
+.board-section [data-creator-content][hidden],.board-print-note{display:none!important}
+.board-section .notes-primary{margin:0 0 1rem;background:#fff;border:1px solid #cbd1dc}
+.board-section .notes-primary h2{font-size:1.1rem;margin-top:0}
+.creator-print-sheet{display:none}
+@media print{
+  body:has(>.creator-print-sheet)>:not(.creator-print-sheet){display:none!important}
+  .creator-print-sheet{display:block;width:auto;max-width:100%;max-height:calc(100vh - 20mm);margin:auto;object-fit:contain}
+}
+.athena-spread{border-block-color:#b5a27a}
+.athena-identity h1{border-bottom-color:#ad9463}
+@media(prefers-reduced-motion:no-preference){
+  .athena-focus>img{animation:athena-figure-reveal .66s cubic-bezier(.19,1,.22,1) both}
+  .athena-identity{animation:athena-label-reveal .48s .1s cubic-bezier(.19,1,.22,1) both}
+  .athena-spread .athena-atlas-grid article{animation:athena-label-reveal .48s .22s cubic-bezier(.19,1,.22,1) both}
+  .athena-spread .athena-atlas-grid .athena-aegis{animation-delay:.3s}
+  .athena-spread .athena-atlas-grid .athena-olive{animation-delay:.37s}
+  .athena-spread .athena-atlas-grid .athena-owl{animation-delay:.44s}
+}
+@keyframes athena-figure-reveal{
+  from{opacity:0;transform:translateX(20px);clip-path:inset(0 0 0 14%)}
+  to{opacity:1;transform:none;clip-path:inset(0)}
+}
+@keyframes athena-label-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media print{
+  body.printing-board .board-print-note:not([hidden]){
+    display:block!important;visibility:visible!important;position:absolute;left:0;top:0;
+    width:100%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
+    color:#111;background:#fff;padding:5mm;box-sizing:border-box;
+  }
+  body.printing-board .board-print-note:not([hidden])+.reference-board{top:0;transform:none}
+  body.printing-board .board-print-note:not([hidden]){position:relative;break-before:page}
+}
 .athena-read-more{grid-area:more;align-self:start;color:#1738d0;font-weight:700}
 .athena-spread{
   display:grid;
