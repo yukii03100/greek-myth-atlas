@@ -161,7 +161,9 @@ function bindCharacterPreview(){
     const direction=options.findIndex(link=>link.dataset.preview===id)>options.findIndex(link=>link.dataset.preview===current)?1:-1;
     const incoming=document.createElement('template');
     incoming.innerHTML=portrait(id);
-    const image=incoming.content.querySelector('img');
+    // Import into the active document before decoding. Template documents are inert.
+    const content=document.importNode(incoming.content,true);
+    const image=content.querySelector('img');
     const swap=()=>{
     if(update!==revision||!preview.isConnected)return;
     outgoing.forEach(layer=>layer.remove());
@@ -170,7 +172,7 @@ function bindCharacterPreview(){
     options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
-    artwork.replaceChildren(incoming.content);
+    artwork.replaceChildren(content);
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(item[4]);
