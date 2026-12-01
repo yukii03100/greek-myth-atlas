@@ -395,6 +395,32 @@ html,body{overflow-x:hidden}
 .athena-switch-thumb{display:block;flex:0 0 44px;height:44px;overflow:hidden;background:#e2e8f5}
 .athena-switch-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:left center}
 .athena-switch button:first-child img{object-position:50% 10%}
+.athena-atlas{position:relative}
+@media(min-width:861px){
+  .athena-atlas>.athena-switch{
+    position:absolute;right:0;top:clamp(100px,12vw,170px);
+    width:92px;flex-direction:column;gap:12px;z-index:2;
+  }
+  .athena-atlas>.athena-switch button[data-athena-view]{
+    flex-direction:column;gap:5px;text-align:center;width:100%;
+    padding:6px 4px 8px;border-radius:28px 28px 8px 8px;
+  }
+  .athena-atlas>.athena-switch .athena-switch-thumb{
+    flex:none;width:100%;height:74px;border-radius:20px 20px 3px 3px;
+  }
+  .is-athena-page .athena-atlas>.athena-spread,
+  .athena-atlas>.athena-object{width:calc(100% - 108px)}
+}
+.athena-switch button[aria-pressed="false"] img{filter:grayscale(.8)}
+.athena-switch button[aria-pressed="true"] img,
+.athena-switch button:hover img{filter:none}
+@media(max-width:860px){
+  .athena-switch button[data-athena-view]{flex:1;max-width:180px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .athena-object:not([hidden])>div{animation:athena-label-reveal .35s ease-out both}
+  .athena-object:not([hidden])>figure{animation:athena-figure-reveal .5s cubic-bezier(.19,1,.22,1) both}
+}
 .athena-copy .athena-atlas-grid>.athena-armor{grid-column:1 / -1!important}
 .athena-copy .athena-armor strong{color:#142779}
 .athena-atlas [hidden]{display:none!important}
