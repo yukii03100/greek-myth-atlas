@@ -769,6 +769,28 @@ header nav a[aria-current="page"] {
 }
 .board-resize { border-color: var(--deep-petrol); }
 
+.hermes-atlas .athena-focus::before { background: var(--dusty-rose); }
+.hermes-atlas .athena-object { background: #fff; }
+.hermes-atlas .athena-object figure img {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  object-fit: contain;
+}
+.hermes-read-more {
+  justify-self: start;
+  padding: .35rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--electric-coral);
+  color: var(--deep-petrol);
+  font-weight: 700;
+}
+.hermes-read-more:hover { background: #fff; color: var(--ink-black); }
+#characters .preview-art:has(.preview-figure[href="#character/hermes"] img[src$="-cutout.png"])::before {
+  background: var(--dusty-rose);
+  clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%);
+}
+
 #characters .preview-info {
   text-align: left;
   justify-self: stretch;

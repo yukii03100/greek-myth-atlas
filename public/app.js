@@ -80,20 +80,26 @@ function figure(item,alt){
   const status=item.transparency==='possible'?'可能含透明背景':item.transparency==='no'?'非透明格式':'透明度未檢查';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+(item.source?' · <a href="#sources">來源見資料來源</a>':'')+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
+const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png'};
 function portrait(id){
-  const cover=saved[id]?.cover||(id==='athena'?{image:'/athena-pixabay-cutout.png'}:defaultCover(id));
+  const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
 }
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
 function previewDetails(id){
-  const cues=id==='athena'?'<dl class="preview-cues"><div><dt>服裝</dt><dd>佩普洛斯長袍、高冠頭盔</dd></div><div><dt>裝備</dt><dd>長矛、艾吉斯盾</dd></div><div><dt>象徵</dt><dd>貓頭鷹、橄欖枝</dd></div></dl>':'';
+  const design={
+    athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
+    hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴']
+  }[id];
+  const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   return cues+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
 }
 function home(){
   if(filter<0)filter=0;
   const allCards=people.filter(p=>p[3][0]===filter);
-  const displayOlympians=['athena',...mainOlympians.filter(id=>id!=='athena')];
+  const featured=['athena','hermes'];
+  const displayOlympians=[...featured,...mainOlympians.filter(id=>!featured.includes(id))];
   const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
@@ -383,15 +389,75 @@ function athenaAtlas(customCover,bio){
   </section>`;
 }
 
+function hermesAtlas(customCover){
+  const portraitUrl=escapeHtml(customCover?.image||atlasPortraits.hermes);
+  return `<section class="athena-atlas hermes-atlas" aria-labelledby="hermes-atlas-title">
+    <div class="athena-switch" role="group" aria-label="赫米斯展示">
+      <button type="button" data-athena-view="hermes-person" aria-controls="hermes-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫米斯</span></button>
+      <button type="button" data-athena-view="hermes-staff" aria-controls="hermes-staff" aria-pressed="false"><span class="athena-switch-thumb"><img src="/hermes-staff.jpg" alt=""></span><span><small>裝備</small>雙蛇杖</span></button>
+    </div>
+    <div class="athena-spread" id="hermes-person">
+      <div class="athena-copy">
+        <div class="athena-identity">
+          <p class="athena-name-en" lang="en">Hermes</p>
+          <h1 id="hermes-atlas-title">赫米斯</h1>
+          <p>眾神的使者、旅人的守護者，也是亡靈的引路人。</p>
+        </div>
+        <div class="athena-atlas-grid">
+          <article class="athena-armor">
+            <h3>常見衣物與外貌</h3>
+            <div class="athena-garments">
+              <figure><img src="/hermes-hat.jpg" alt="大理石雕像頭戴有翼旅行帽" loading="lazy"><figcaption><strong>寬邊旅行帽</strong>　低冠寬邊，部分作品在帽上加翼。</figcaption></figure>
+              <figure><img src="/hermes-sandals.jpg" alt="坐姿赫米斯俯身繫涼鞋" loading="lazy"><figcaption><strong>繫帶涼鞋</strong>　先看腳踝綁帶。飛翼可作為造型元素。</figcaption></figure>
+            </div>
+          </article>
+          <button class="hermes-read-more" type="button" data-open-hermes-dossier>查看完整資料</button>
+          <article><h3>短披風</h3><p>從肩部扣起的短披風，讓手臂和雙腿保有活動空間。</p></article>
+          <article><h3>公羊與里拉琴</h3><p>公羊呼應牧羊人的守護神職。龜殼里拉琴來自他與阿波羅的故事。</p></article>
+        </div>
+      </div>
+      <div class="athena-focus"><img src="${portraitUrl}" alt="戴翼帽、坐在石上繫涼鞋的赫米斯雕像" fetchpriority="high"></div>
+    </div>
+    <section id="hermes-staff" class="athena-object" aria-labelledby="hermes-staff-title" hidden>
+      <div><h2 id="hermes-staff-title">雙蛇杖 <small lang="en">Kerykeion</small></h2>
+        <p>兩條蛇纏繞著杖身，是赫米斯作為使者的識別物。有些雕像也在杖頂雕出雙翼。</p>
+        <h3>一根能喚醒人的杖</h3><p>荷馬描寫赫米斯以金杖使人入睡或甦醒。引領亡者時，他也手持這根杖上路。</p>
+        <details class="athena-inline-sources"><summary>故事來源</summary><p>《奧德賽》第五、二十四卷。</p></details>
+      </div>
+      <figure><img src="/hermes-staff.jpg" alt="兩條蛇盤繞在杖身，頂端帶有雙翼" loading="lazy"><figcaption>雙蛇杖與短披風</figcaption></figure>
+    </section>
+    <details class="athena-full" id="hermes-full"><summary>赫米斯完整資料</summary>
+      <div class="athena-dossier">
+        <section class="athena-dossier-identity">
+          <h3>身分與神職</h3><p>赫米斯（Ἑρμῆς）也譯作赫爾墨斯，羅馬對應神祇是墨丘利。他是宙斯與邁亞的兒子，出生於阿卡迪亞的庫勒涅山。</p>
+          <h3>走在界線上的神</h3><p>他替宙斯傳令，庇護道路上的旅人與商人，也把亡靈從人間帶往冥界。古希臘人會在路口或入口設置赫爾瑪石柱，標示並守護界線。</p>
+          <h3>兩種常見形象</h3><p>早期作品可見留鬍鬚的成熟使者，古典時期和後世也常把他畫成無鬚、體格勻稱的青年。羅馬墨丘利的形象還常帶有錢袋。</p>
+          <h3>稱號與象徵</h3><p>Psychopompos 指引導亡靈的職責，Kriophoros 意為扛羊者，Agoraios 則和市集有關。公羊、野兔、番紅花和草莓樹也出現在與他相關的傳說與象徵中。</p>
+        </section>
+        <section class="athena-dossier-stories">
+          <h3>偷走阿波羅的牛</h3><p>赫米斯出生當天便用龜殼做了里拉琴，接著偷走阿波羅的牛群。事情鬧到宙斯面前，兩人最後以里拉琴化解紛爭。在巴托斯的故事裡，他變裝測試目擊者，並把洩密的巴托斯變成石頭。</p>
+          <h3>讓百眼巨人閉上眼</h3><p>宙斯派赫米斯解救伊俄。有一個版本裡，他用樂聲和故事讓看守伊俄的阿爾戈斯睡著。</p>
+          <h3>替眾神與英雄引路</h3><p>他帶三位女神去見帕里斯，也與雅典娜協助珀爾修斯。特洛伊戰爭末期，他護送普里阿摩斯穿過營地，讓國王能向阿基里斯領回兒子的遺體。</p>
+          <h3>兩次幫助奧德修斯</h3><p>面對喀耳刻時，赫米斯帶來能抵禦魔法的草藥。奧德修斯困在卡呂普索島上時，他又送來宙斯要求放行的命令。</p>
+          <h3>引領亡者</h3><p>奧德修斯回到家後，赫米斯引領死去的求婚者穿越通往冥界的道路。</p>
+        </section>
+        <aside class="athena-dossier-sources" aria-label="資料來源"><h3>資料來源</h3>
+          <ul><li>《荷馬頌歌》第四首</li><li>《伊利亞德》第二十四卷</li><li>《奧德賽》第五、十、二十四卷</li><li>奧維德《變形記》第一、二卷</li><li>《書庫》第二卷</li></ul>
+          <h3>圖像來源</h3><p>Pixabay · peterkraayvanger、naknaknak、rilkerainer</p>
+        </aside>
+      </div>
+    </details>
+  </section>`;
+}
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
-${id==='athena'?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):id==='hermes'?hermesAtlas(custom.cover):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+${atlasPortraits[id]?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
-${id==='athena'?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
+${atlasPortraits[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
 function editor(cover){
   return `<details><summary>${cover?"新增參考圖或更換主圖":"新增服裝參考"}</summary><p><small>圖片與筆記會持久保存，可跨裝置使用。透明立繪建議上傳 PNG 或 WebP。</small></p>
@@ -563,12 +629,12 @@ function bindNotes(){
 }
 function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pet)return;pet.querySelector('[data-hermes-talk]')?.addEventListener('click',()=>pet.classList.toggle('is-speaking'));pet.querySelector('[data-hermes-got-it]')?.addEventListener('click',()=>{localStorage.setItem('myths-hermes-intro-seen','1');pet.classList.remove('is-speaking')});pet.querySelector('[data-hermes-minimize]')?.addEventListener('click',()=>pet.classList.toggle('is-minimized'));pet.querySelector('[data-hermes-disable]')?.addEventListener('click',()=>{if(confirm('之後不再顯示赫米斯導覽？可在瀏覽器清除網站資料後恢復。')){localStorage.setItem('myths-hermes-disabled','1');pet.remove()}})}
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function bindCharacterSearch(){document.querySelector('#character-search')?.addEventListener('submit',e=>{e.preventDefault();const value=e.currentTarget.querySelector('input').value.trim().toLowerCase();const hit=people.find(([,name,en])=>name.includes(value)||en.toLowerCase().includes(value));if(hit)location.hash='character/'+hit[0];else alert('找不到這個角色。')})}
+function bindCharacterSearch(){document.querySelector('#character-search')?.addEventListener('submit',e=>{e.preventDefault();const value=e.currentTarget.querySelector('input').value.trim().toLowerCase();const hit=value&&(value==='赫爾墨斯'?person('hermes'):people.find(([,name,en])=>name.includes(value)||en.toLowerCase().includes(value)));if(hit)location.hash='character/'+hit[0];else alert('找不到這個角色。')})}
 function render(){
   const route=location.hash.slice(1);
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
   const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
-  app.classList.toggle('is-athena-page',entry?.[0]==='athena');
+  app.classList.toggle('is-athena-page',Boolean(atlasPortraits[entry?.[0]]));
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
   bindHero();
   bindCharacterPreview();
@@ -614,8 +680,9 @@ async function saveImage(e,id){
     out.textContent=error.message||'無法儲存圖片。';
   }
 }
-function openAthenaFromPreview(event){
-  const link=event.target.closest(':is(.preview-figure,.preview-detail-link)[href="#character/athena"]');
+function openAtlasFromPreview(event){
+  const link=event.target.closest(':is(.preview-figure,.preview-detail-link)');
+  if(!atlasPortraits[link?.hash.split('/')[1]])return false;
   if(!link || event.defaultPrevented || event.button!==0 || event.metaKey ||
     event.ctrlKey || event.shiftKey || event.altKey || !document.startViewTransition ||
     matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -642,7 +709,14 @@ function openAthenaFromPreview(event){
 }
 
 app.addEventListener('click',e=>{
-  if(openAthenaFromPreview(e))return;
+  if(openAtlasFromPreview(e))return;
+  if(e.target.closest('[data-open-hermes-dossier]')){
+    const dossier=document.getElementById('hermes-full');
+    dossier.open=true;
+    dossier.scrollIntoView();
+    dossier.querySelector('summary').focus({preventScroll:true});
+    return;
+  }
   const del=e.target.closest('[data-delete]');if(del){if(confirm('確定刪除這張圖與筆記？'))fetch('/api/references/'+del.dataset.delete,{method:'DELETE'}).then(loadSaved).then(render);return}
   const edit=e.target.closest('[data-edit]');if(edit){const item=Object.values(saved).flatMap(x=>[x.cover,...x.refs].filter(Boolean)).find(x=>x.id===edit.dataset.edit);if(!item)return;const note=prompt('修改筆記',item.note||'');if(note===null)return;const source=prompt('修改來源連結',item.source||'');if(source===null)return;const license=prompt('修改授權資訊',item.license||'');if(license===null)return;fetch('/api/references/'+item.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note,source,license})}).then(loadSaved).then(render);return}
   const button=e.target.closest('[data-filter]');
