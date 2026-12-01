@@ -601,7 +601,35 @@ async function saveImage(e,id){
     out.textContent=error.message||'無法儲存圖片。';
   }
 }
+function openAthenaFromPreview(event){
+  const link=event.target.closest('.preview-figure[href="#character/athena"]');
+  if(!link || event.defaultPrevented || event.button!==0 || event.metaKey ||
+    event.ctrlKey || event.shiftKey || event.altKey || !document.startViewTransition ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+
+  const portrait=link.querySelector('img');
+  if(!portrait?.naturalWidth) return false;
+
+  event.preventDefault();
+  const root=document.documentElement;
+  root.classList.add('athena-travel');
+  portrait.classList.add('athena-travel-portrait');
+  const transition=document.startViewTransition(()=>{
+    history.pushState(null,'',link.hash);
+    render();
+    window.scrollTo({top:0,behavior:'instant'});
+    app.querySelector('.athena-focus img')?.classList.add('athena-travel-portrait');
+  });
+  const cleanup=()=>{
+    root.classList.remove('athena-travel');
+    app.querySelectorAll('.athena-travel-portrait').forEach(image=>image.classList.remove('athena-travel-portrait'));
+  };
+  transition.finished.then(cleanup,cleanup);
+  return true;
+}
+
 app.addEventListener('click',e=>{
+  if(openAthenaFromPreview(e))return;
   const del=e.target.closest('[data-delete]');if(del){if(confirm('確定刪除這張圖與筆記？'))fetch('/api/references/'+del.dataset.delete,{method:'DELETE'}).then(loadSaved).then(render);return}
   const edit=e.target.closest('[data-edit]');if(edit){const item=Object.values(saved).flatMap(x=>[x.cover,...x.refs].filter(Boolean)).find(x=>x.id===edit.dataset.edit);if(!item)return;const note=prompt('修改筆記',item.note||'');if(note===null)return;const source=prompt('修改來源連結',item.source||'');if(source===null)return;const license=prompt('修改授權資訊',item.license||'');if(license===null)return;fetch('/api/references/'+item.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note,source,license})}).then(loadSaved).then(render);return}
   const button=e.target.closest('[data-filter]');

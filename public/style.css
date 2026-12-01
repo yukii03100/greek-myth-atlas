@@ -687,3 +687,43 @@ main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline
   animation-duration:.46s;
   animation-delay:calc(55ms + var(--char) * 16ms);
 }
+
+/* Lower only the large statue in the detail view. */
+.is-athena-page #athena-person .athena-focus > img {
+  top: clamp(14px, 1.8vw, 32px);
+}
+
+/* Carry the same Athena portrait from the homepage into the dossier. */
+html.athena-travel .athena-travel-portrait {
+  view-transition-name: athena-portrait;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+html.athena-travel .athena-copy {
+  view-transition-name: athena-dossier-copy;
+}
+html.athena-travel::view-transition-group(athena-portrait) {
+  animation-duration: 1050ms;
+  animation-timing-function: cubic-bezier(.3,.04,.19,1);
+  z-index: 3;
+}
+html.athena-travel::view-transition-old(athena-portrait) {
+  animation-duration: 800ms;
+}
+html.athena-travel::view-transition-new(athena-portrait) {
+  animation-duration: 800ms;
+}
+html.athena-travel::view-transition-group(root) {
+  animation-duration: 380ms;
+}
+html.athena-travel::view-transition-group(athena-dossier-copy) {
+  z-index: 2;
+}
+html.athena-travel::view-transition-new(athena-dossier-copy) {
+  animation: athena-dossier-arrive 580ms 360ms cubic-bezier(.2,.65,.25,1) both;
+}
+@keyframes athena-dossier-arrive {
+  from { opacity: 0; transform: translateX(-32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
