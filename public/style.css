@@ -817,6 +817,9 @@ header nav a[aria-current="page"] {
 }
 
 /* Carry the same Athena portrait from the homepage into the dossier. */
+#app.shared-atlas-entry :is(.athena-focus > img, .athena-identity, .athena-spread .athena-atlas-grid article) {
+  animation: none;
+}
 html.athena-travel .athena-travel-portrait {
   view-transition-name: athena-portrait;
   animation: none !important;

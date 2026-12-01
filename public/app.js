@@ -633,11 +633,12 @@ function bindNotes(){
 function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pet)return;pet.querySelector('[data-hermes-talk]')?.addEventListener('click',()=>pet.classList.toggle('is-speaking'));pet.querySelector('[data-hermes-got-it]')?.addEventListener('click',()=>{localStorage.setItem('myths-hermes-intro-seen','1');pet.classList.remove('is-speaking')});pet.querySelector('[data-hermes-minimize]')?.addEventListener('click',()=>pet.classList.toggle('is-minimized'));pet.querySelector('[data-hermes-disable]')?.addEventListener('click',()=>{if(confirm('之後不再顯示赫米斯導覽？可在瀏覽器清除網站資料後恢復。')){localStorage.setItem('myths-hermes-disabled','1');pet.remove()}})}
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function bindCharacterSearch(){document.querySelector('#character-search')?.addEventListener('submit',e=>{e.preventDefault();const value=e.currentTarget.querySelector('input').value.trim().toLowerCase();const hit=value&&(value==='赫爾墨斯'?person('hermes'):people.find(([,name,en])=>name.includes(value)||en.toLowerCase().includes(value)));if(hit)location.hash='character/'+hit[0];else alert('找不到這個角色。')})}
-function render(){
+function render({sharedAtlasEntry=false}={}){
   const route=location.hash.slice(1);
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
   const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
   app.classList.toggle('is-athena-page',Boolean(atlasPortraits[entry?.[0]]));
+  app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
   bindHero();
   bindCharacterPreview();
@@ -699,7 +700,7 @@ function openAtlasFromPreview(event){
   portrait.classList.add('athena-travel-portrait');
   const transition=document.startViewTransition(()=>{
     history.pushState(null,'',link.hash);
-    render();
+    render({sharedAtlasEntry:true});
     window.scrollTo({top:0,behavior:'instant'});
     app.querySelector('.athena-focus img')?.classList.add('athena-travel-portrait');
   });
