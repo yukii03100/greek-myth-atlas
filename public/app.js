@@ -94,7 +94,7 @@ function home(){
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
-    <img class="hero-composite" src="/hero-myths-serif.png" alt="雅典娜、神殿、盾牌、長矛、橄欖枝與 MYTHS 組成的封面拼貼">
+    <img class="hero-composite" src="/hero-myths-pottery.png" alt="雅典娜、紅繪陶器、石柱、盾牌和橄欖枝組成的 MYTHS 封面拼貼">
     <div class="hero-collage" id="heroScene" aria-hidden="true">
       <span class="collage-layer layer-blue" data-depth="0.02"><i></i></span>
       <span class="collage-layer layer-pediment" data-depth="0.045"><img src="/hero-assets/pediment.png" alt=""></span>
@@ -119,6 +119,7 @@ function home(){
       <img class="s-vine-real vine-back" src="/s-vine-real.png" alt="" aria-hidden="true">
       <img class="s-vine-real vine-front" src="/s-vine-real.png" alt="" aria-hidden="true">
     </div>
+  <a class="hero-archive-link" href="#characters">瀏覽角色檔案</a>
   </section>
   <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
   <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
@@ -438,7 +439,7 @@ async function exportReferenceBoard(board,status,printCopy=false){
   }
   const notesHeight=lines.length?48+24*lines.length:0;
   canvas.height=(board.clientHeight+notesHeight)*scale;
-  const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle='#191919';context.fillRect(0,0,board.clientWidth,board.clientHeight);
+  const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle=getComputedStyle(board).backgroundColor;context.fillRect(0,0,board.clientWidth,board.clientHeight);
   const items=[...board.querySelectorAll('.board-item')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
   try{
     for(const item of items){const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
@@ -473,6 +474,11 @@ function bindBoard(){
   const owner=board.dataset.owner;
   const toolbar=document.querySelector('.board-toolbar'),status=toolbar?.querySelector('output');
   const workspace=board.closest('.board-section');
+  board.addEventListener('pointerdown',event=>{
+    const selected=event.target.closest('.board-item');
+    board.querySelector('.is-selected')?.classList.remove('is-selected');
+    selected?.classList.add('is-selected');
+  });
   workspace?.querySelectorAll('[data-creator-panel]').forEach(button=>button.addEventListener('click',()=>{
     const panel=workspace.querySelector('[data-creator-content="'+button.dataset.creatorPanel+'"]');
     panel.hidden=!panel.hidden;
@@ -575,7 +581,7 @@ function render(){
   bindChaosGenealogy();
   if(app.querySelector(".poster"))posterSeen=true;
   for(const a of document.querySelectorAll('nav a')){
-    const active=a.getAttribute('href')==='#'+(entry?'':route);
+    const active=a.getAttribute('href')==='#'+(entry||route==='characters'?'':route);
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const pivot=document.querySelector('#pivot');
