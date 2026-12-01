@@ -769,6 +769,38 @@ header nav a[aria-current="page"] {
 }
 .board-resize { border-color: var(--deep-petrol); }
 
+#characters .preview-info {
+  text-align: left;
+  justify-self: stretch;
+}
+#characters .preview-info h3 { margin: 0; }
+#characters .preview-en { margin: .35rem 0 1rem; }
+#characters .preview-bio { margin: 0 0 1rem; }
+.preview-cues { margin: 0; max-width: 22rem; font-size: .92rem; }
+.preview-cues > div {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: .75rem;
+  border-top: 1px solid #e7e7ec;
+  padding: .45rem 0;
+}
+.preview-cues dt { font-weight: 700; color: var(--deep-petrol); }
+.preview-cues dd { margin: 0; }
+.preview-detail-link {
+  display: inline-block;
+  margin-top: .85rem;
+  padding-block: .35rem;
+  border-bottom: 2px solid var(--electric-coral);
+  color: var(--ink-black);
+  font-weight: 700;
+  text-decoration: none;
+}
+.preview-detail-link:hover { color: var(--deep-petrol); }
+@media (max-width: 760px) {
+  #characters .character-preview { grid-template-columns: minmax(0, 1fr); }
+  #characters .preview-info { padding: 1rem 0; }
+}
+
 /* Carry the same Athena portrait from the homepage into the dossier. */
 html.athena-travel .athena-travel-portrait {
   view-transition-name: athena-portrait;
