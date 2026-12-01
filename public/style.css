@@ -382,6 +382,21 @@ html,body{overflow-x:hidden}
 .athena-switch{display:flex;gap:8px;margin-bottom:12px}
 .athena-switch button{min-height:44px;padding-inline:1rem}
 .athena-switch button[aria-pressed="true"]{background:#142779;color:white}
+.athena-switch button[data-athena-view]{
+  display:flex;align-items:center;gap:.55rem;min-width:0;
+  min-height:58px;padding:5px .8rem 5px 5px;text-align:left;
+  border:1px solid #abb4c6;border-bottom:3px solid #abb4c6;
+  background:#f3f5fa;color:#142779;line-height:1.25;
+}
+.athena-switch button[data-athena-view][aria-pressed="true"]{
+  background:#142779;color:#fff;border-bottom-color:#d4b377;
+}
+.athena-switch button small{display:block;color:inherit;font-size:.75rem}
+.athena-switch-thumb{display:block;flex:0 0 44px;height:44px;overflow:hidden;background:#e2e8f5}
+.athena-switch-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:left center}
+.athena-switch button:first-child img{object-position:50% 10%}
+.athena-copy .athena-atlas-grid>.athena-armor{grid-column:1 / -1!important}
+.athena-copy .athena-armor strong{color:#142779}
 .athena-atlas [hidden]{display:none!important}
 .athena-object{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,48px);padding:clamp(14px,3vw,36px);border-block:1px solid #ad9463;background:#f3f5fa}
 .athena-object h2{margin-top:0}

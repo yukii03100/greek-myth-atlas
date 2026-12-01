@@ -295,8 +295,8 @@ function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')retu
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-switch" role="group" aria-label="雅典娜展示">
-      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true">雅典娜</button>
-      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false">艾吉斯盾</button>
+      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="/athena-pixabay-cutout.png" alt=""></span><span><small>角色</small>雅典娜</span></button>
+      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="/athena-shield-photo.jpg" alt=""></span><span><small>武器</small>艾吉斯盾</span></button>
     </div>
     <div class="athena-spread" id="athena-person">
       <div class="athena-copy">
@@ -308,15 +308,11 @@ function athenaAtlas(customCover,bio){
     <div class="athena-atlas-grid">
       <article class="athena-armor">
         <img src="/athena-pixabay-detail.jpg" alt="由下往上看雅典娜的頭盔、眼部與衣褶" loading="lazy">
-        <div><h3>常見衣物與外貌</h3><p>長袍常以佩普洛斯呈現，搭配高冠頭盔與胸前護具。「灰眼」也可譯作「閃亮之眼」。</p></div>
+        <div><h3>常見衣物與外貌</h3><p>長袍常以佩普洛斯呈現，搭配高冠頭盔和胸前護具。「灰眼」也可譯作「閃亮之眼」。</p><p><strong>代表裝備</strong>　長矛、頭盔與艾吉斯盾。</p></div>
       </article>
       <a class="athena-read-more" href="#character/athena" onclick="event.preventDefault();const panel=document.getElementById(\'athena-full\');panel.open=true;panel.scrollIntoView()">查看完整資料</a>
-      <article class="athena-aegis">
-        <img src="/athena-shield-photo.jpg" alt="雕像圓盾上的美杜莎浮雕" loading="lazy">
-        <div><h3>代表裝備</h3><p>長矛、頭盔與艾吉斯。點上方「艾吉斯盾」看盾面特寫和故事。</p></div>
-      </article>
-      <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3></article>
-      <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3></article>
+      <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>神話中由雅典娜創造並贈給雅典城，是她的專屬象徵。</p></article>
+      <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的聖獸。</p></article>
     </div>
     </div>
       <div class="athena-focus">
