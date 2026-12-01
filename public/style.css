@@ -379,6 +379,23 @@ html,body{overflow-x:hidden}
 .athena-full{padding:1.1rem 0;border-block:1px solid #b6bdc9;scroll-margin-top:24px}
 .athena-full summary{cursor:pointer;font-weight:700}
 .athena-full p{max-width:68ch}
+.athena-full>summary{min-height:44px;padding:.65rem .85rem;background:#eef1fa;color:#142779}
+.athena-dossier{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.56fr);
+  gap:clamp(18px,3vw,36px);padding:clamp(14px,3vw,32px) 0;
+  grid-template-areas:"identity sources" "stories sources";
+}
+.athena-dossier-identity{grid-area:identity}
+.athena-dossier-stories{grid-area:stories}
+.athena-dossier-sources{grid-area:sources;background:#eef1fa;padding:clamp(14px,2vw,24px);align-self:start}
+.athena-dossier>:is(section,aside){min-width:0;border-top:2px solid #ad9463}
+.athena-dossier>section{padding:14px 0 0;border-bottom:0}
+.athena-dossier h3{font-size:1.15rem;color:#142779;margin:1.15rem 0 .4rem}
+.athena-dossier h3:first-child{margin-top:0}
+.athena-dossier p{margin:0;line-height:1.75;overflow-wrap:break-word}
+@media(max-width:680px){
+  .athena-dossier{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "stories" "sources"}
+}
 .creator-tools{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 .9rem}
 .creator-tools button{
   min-height:44px;padding:.5rem .85rem;border:1px solid #a9b3c4;

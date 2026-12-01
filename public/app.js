@@ -321,20 +321,29 @@ function athenaAtlas(customCover,bio){
     </div>
     <details id="athena-full" class="athena-full">
       <summary>雅典娜完整資料</summary>
+      <div class="athena-dossier">
+      <section class="athena-dossier-identity" aria-label="基本設定">
       <h3>身分與神職</h3>
       <p>希臘名 Ἀθηνᾶ，羅馬對應神祇為密涅瓦。雅典娜是奧林帕斯主神之一，守護雅典城，也掌管戰略、紡織、手工業與農業。她象徵智慧、理性與純潔，在傳說裡也會嚴厲處罰冒犯她的人。</p>
       <h3>親屬與誕生</h3>
       <p>《神譜》稱墨提斯為她的母親。宙斯吞下墨提斯後，雅典娜從他的頭顱誕生。《荷馬頌歌》第 28 首描述她披甲出世。雅典娜沒有配偶或親生子女，部分傳說中撫養厄里克托尼俄斯。</p>
+      </section>
+      <section class="athena-dossier-stories" aria-label="神話故事">
       <h3>雅典城的守護權</h3>
       <p>雅典娜以橄欖樹爭取守護權。阿波羅多洛斯《書庫》3.14.1 記載波賽頓以三叉戟打出海水。維吉爾《農事詩》1.12–14 另有海神使馬從大地躍出的典故。</p>
       <h3>阿拉克涅與英雄</h3>
       <p>奧維德《變形記》第六卷記述她與阿拉克涅比試織藝。另有神話描述她協助珀爾修斯對抗美杜莎，也曾幫助赫拉克勒斯。</p>
-      <h3>古典文獻與索引</h3>
-      <p>雅典與阿提卡是她的重要崇拜地。頭盔、長矛與艾吉斯是常見的裝備，貓頭鷹、橄欖樹與蛇是她的象徵。古典藝術中也常見她穿佩普洛斯長袍，或與勝利女神妮刻一同出現。</p>
       <h3>帕里斯的評判與特洛伊戰爭</h3>
       <p>帕里斯把金蘋果判給阿芙蘿黛蒂，這場評判在神話中是特洛伊戰爭的起因之一。戰爭期間雅典娜支持希臘聯軍，也是奧德修斯返鄉路上的盟友。</p>
+      </section>
+      <aside class="athena-dossier-sources">
+      <h3>形象與崇拜</h3>
+      <p>雅典與阿提卡是她的重要崇拜地。頭盔、長矛與艾吉斯是常見的裝備，貓頭鷹、橄欖樹與蛇是她的象徵。古典藝術中也常見她穿佩普洛斯長袍，或與勝利女神妮刻一同出現。</p>
+      <h3>古典文獻與索引</h3>
       <p>延伸文獻包括《荷馬頌歌》第 11、28 首、埃斯庫羅斯《慈善女神》與保薩尼亞斯《希臘志》。</p>
       <p>${link('https://www.theoi.com/Olympios/AthenaMyths.html','誕生與雅典城')} · ${link('https://www.theoi.com/Olympios/AthenaWrath.html','阿拉克涅')} · ${link('https://www.theoi.com/Olympios/AthenaFavour2.html','英雄故事')}</p>
+      </aside>
+      </div>
     </details>
     <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p>
   </section>`;
