@@ -376,6 +376,43 @@ html,body{overflow-x:hidden}
 .athena-atlas-grid svg{max-width:100px;color:#1738d0}
 .athena-atlas-grid .athena-armor img{height:clamp(160px,24vw,280px);object-position:center}
 .athena-atlas-sources{font-size:.875rem}
+.athena-spread{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,.9fr);
+  grid-template-areas:"identity focus armor" "origin focus armor" "city focus aegis" "values focus aegis" "olive olive owl";
+  gap:clamp(12px,2vw,26px);
+  align-items:stretch;
+}
+.athena-spread .athena-atlas-grid{display:contents}
+.athena-spread article,.athena-identity,.athena-focus{min-width:0}
+.athena-identity{grid-area:identity;align-self:end}
+.athena-identity h1{font-size:clamp(2.6rem,5vw,5rem);line-height:1.05;margin:.1em 0 .35em}
+.athena-name-en{color:#1738d0;font-family:Georgia,serif;font-size:1.45rem;margin:0}
+.athena-focus{grid-area:focus;position:relative;background:#e9eef8}
+.athena-focus>img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:49% 50%}
+.athena-focus figure{margin:0}
+.athena-spread .athena-atlas-grid article{padding:14px 0;background:transparent;color:#202329;border-top:1px solid #b6bdc9}
+.athena-spread .athena-atlas-grid .athena-armor{grid-area:armor;padding-top:0;border:none}
+.athena-spread .athena-armor img{height:clamp(180px,24vw,320px);object-fit:cover;object-position:center 36%}
+.athena-spread .athena-atlas-grid .athena-origin{grid-area:origin}
+.athena-spread .athena-atlas-grid article:nth-child(3){grid-area:city}
+.athena-spread .athena-atlas-grid article:nth-child(4){grid-area:values}
+.athena-spread .athena-atlas-grid .athena-aegis{grid-area:aegis}
+.athena-spread .athena-atlas-grid article:nth-child(6){grid-area:olive}
+.athena-spread .athena-atlas-grid article:nth-child(7){grid-area:owl}
+@media(max-width:980px){
+  .athena-spread{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"identity focus" "origin focus" "city focus" "values focus" "armor aegis" "olive owl";
+  }
+}
+@media(max-width:580px){
+  .athena-spread{
+    grid-template-areas:"identity identity" "focus focus" "origin origin" "city values" "armor armor" "aegis aegis" "olive owl";
+  }
+  .athena-focus>img{position:relative;display:block;height:auto;max-height:530px;object-fit:contain}
+  .athena-spread .athena-armor img{height:230px}
+}
 @media(max-width:760px){
   .athena-atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .athena-atlas-grid .athena-armor{grid-row:auto;grid-column:span 2}
