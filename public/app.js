@@ -80,18 +80,22 @@ function figure(item,alt){
   const status=item.transparency==='possible'?'可能含透明背景':item.transparency==='no'?'非透明格式':'透明度未檢查';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+(item.source?' · <a href="#sources">來源見資料來源</a>':'')+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
-const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png'};
+const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png'};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
 }
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
-const previewBio=([id,,,,bio])=>id==='hermes'?'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。':bio;
+const previewBio=([id,,,,bio])=>({
+  hermes:'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。',
+  zeus:'奧林匹斯的眾神之王，掌管天空、雷霆與秩序。'
+}[id]||bio);
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
-    hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴']
+    hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴'],
+    zeus:['厚重披布、濃密鬍鬚','束狀雷霆、王權權杖','雄鷹、橡樹']
   }[id];
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   return cues+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
@@ -452,12 +456,74 @@ function hermesAtlas(customCover){
     </details>
   </section>`;
 }
+const zeusWars=[
+  ['泰坦之戰','宙斯與兄姊對抗克羅諾斯和泰坦神族，戰後建立奧林匹斯眾神的統治。','https://adfonteslibrary.org/work-hesiod-theogony','赫西俄德《神譜》'],
+  ['巨人之戰','奧林匹斯眾神與巨人族交戰，凡人英雄赫拉克勒斯也參與其中。','https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0548.tlg001.perseus-eng2:1.6/','《書庫》1.6']
+];
+function zeusAtlas(customCover){
+  const portraitUrl=escapeHtml(customCover?.image||atlasPortraits.zeus);
+  return `<section class="athena-atlas zeus-atlas" aria-labelledby="zeus-atlas-title">
+    <div class="athena-switch" role="group" aria-label="宙斯展示">
+      <button type="button" data-athena-view="zeus-person" aria-controls="zeus-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>宙斯</span></button>
+      <button type="button" data-athena-view="zeus-gear" aria-controls="zeus-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="/zeus-thunderbolt.jpg" alt=""></span><span><small>裝備</small>雷霆與權杖</span></button>
+    </div>
+    <div class="athena-spread" id="zeus-person">
+      <div class="athena-copy">
+        <div class="athena-identity">
+          <p class="athena-name-en" lang="en">Zeus</p>
+          <h1 id="zeus-atlas-title">宙斯</h1>
+          <p>眾神之王，掌管天空與雷霆，也守護誓言、待客之道與秩序。</p>
+        </div>
+        <div class="athena-atlas-grid">
+          <article class="athena-armor">
+            <h3>常見衣物與外貌</h3>
+            <div class="athena-garments">
+              <figure><img src="/zeus.jpg" alt="宙斯雕像頭部的波浪捲髮與鬍鬚" loading="lazy"><figcaption><strong>波浪捲髮與鬍鬚</strong>　成熟面容、濃髮與厚鬍鬚能抓出他的輪廓。</figcaption></figure>
+              <figure><img src="/zeus-marbury.jpg" alt="朱庇特大理石坐像，披布從肩頭垂到腿部" loading="lazy"><figcaption><strong>厚重披布與王座</strong>　布料從肩頭垂到膝上，坐姿讓輪廓更沉穩。</figcaption></figure>
+            </div>
+          </article>
+          <button class="atlas-read-more" type="button" data-open-atlas-dossier="zeus-full" aria-controls="zeus-full">查看完整資料</button>
+          <article><h3>雄鷹</h3><p>宙斯的代表動物。畫髮冠或肩部剪影時，可以取鷹翼的形狀。</p></article>
+          <article><h3>橡樹</h3><p>多多納的宙斯神諭與聖橡相連。橡葉可成為冠飾或圖紋的線索。</p></article>
+        </div>
+      </div>
+      <div class="athena-focus"><img src="${portraitUrl}" alt="馬伯里莊園朱庇特大理石坐像" fetchpriority="high"></div>
+    </div>
+    <section id="zeus-gear" class="athena-object" aria-labelledby="zeus-gear-title" hidden>
+      <div><h2 id="zeus-gear-title">雷霆與權杖</h2>
+        <h3>獨眼巨人交付的雷霆</h3><p>宙斯解放獨眼巨人後，他們將雷霆交給他。古典造像常把雷霆做成可握在手裡的束狀物。</p>
+        <h3>長權杖</h3><p>權杖象徵王權。右圖的朱庇特左手立起長權杖，右手把雷霆握在身前。</p>
+        <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
+      </div>
+      <figure><img src="/zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>羅馬朱庇特青銅像 · 右手雷霆、左手權杖</figcaption></figure>
+    </section>
+    <details class="athena-full" id="zeus-full"><summary>宙斯完整資料</summary>
+      <div class="athena-dossier">
+        <section class="athena-dossier-identity">
+          <h3>身分與神職</h3><p>宙斯（Ζεύς）的羅馬對應神祇是朱庇特。他是克羅諾斯與瑞亞的兒子，赫拉是他的妻子。他統御奧林匹斯眾神，也守護誓言、正義與待客之道。</p>
+          <h3>家族與預言</h3><p>雅典娜出自宙斯與墨提斯的故事。預言指向墨提斯在雅典娜之後可能生下的兒子。勒托與宙斯的子女是阿波羅和阿爾忒彌斯，邁亞與宙斯的兒子是赫米斯。</p>
+          <h3>稱號與崇拜</h3><p>Xenios 對應待客之道，Horkios 與誓言有關。奧林匹亞以宙斯的神殿和每四年舉行的運動會聞名，多多納則以聖橡與神諭著稱。</p>
+        </section>
+        <section class="athena-dossier-stories">
+          <h3>瑞亞藏起孩子</h3><p>克羅諾斯吞下自己的子女，瑞亞便用襁褓裹住石頭交給他，將宙斯藏起來。宙斯長大後救出兄姊。</p>
+          <h3>天空、海洋與冥界</h3><p>在抽籤分配世界的故事裡，宙斯分得天空，波賽頓分得海洋，黑帝斯分得冥界。</p>
+          ${zeusWars.map(([title,story])=>`<h3>${title}</h3><p>${story}</p>`).join('')}
+          <h3>化身與懲罰</h3><p>宙斯曾化為公牛帶走歐羅芭。普羅米修斯取火給人類後則遭到懲罰。潘朵拉的故事裡，災禍從她掀開的陶甕散出。</p>
+        </section>
+        <aside class="athena-dossier-sources" aria-label="資料來源"><h3>古典文獻與延伸閱讀</h3>
+          <ul>${zeusWars.map(([, ,url,label])=>`<li>${link(url,label)}</li>`).join('')}<li>${link('https://www.theoi.com/Olympios/Zeus.html','Theoi · 宙斯資料索引')}</li></ul>
+          <h3>圖像來源</h3><ul><li>${link('https://www.getty.edu/art/collection/object/103QST','Getty · 馬伯里莊園朱庇特像（立繪為去背處理）')}</li><li>${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</li></ul>
+        </aside>
+      </div>
+    </details>
+  </section>`;
+}
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):id==='hermes'?hermesAtlas(custom.cover):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):id==='hermes'?hermesAtlas(custom.cover):id==='zeus'?zeusAtlas(custom.cover):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlasPortraits[id]?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
 ${atlasPortraits[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
@@ -615,7 +681,8 @@ function bindRelationMap(){
   });
 }
 function timeline(){
-  return '<div class="diagram-heading"><div><small>EPIC SEQUENCE</small><h1>時間線</h1><p>依故事順序整理成兩條清楚主線，卷數可連到史詩英譯。</p></div></div><div class="epic-timelines">'+[1,2].map(work=>'<section class="epic-line"><header><h2>'+groups[work]+'</h2></header><div class="timeline-track">'+events.filter(([w])=>w===work).map(([w,n,summary],index)=>'<article class="timeline-event" style="--event:'+index+'"><small>'+volume(w,n)+'</small><p>'+escapeHtml(summary)+'</p></article>').join('')+'</div></section>').join('')+'</div>';
+  const mythEvents=`<section class="epic-line myth-wars"><header><h2>奧林匹斯神話</h2></header><div class="timeline-track">${zeusWars.map(([title,story,url,label])=>`<article class="timeline-event"><h3>${title}</h3><p>${story}</p><small>${link(url,label)}</small></article>`).join('')}</div></section>`;
+  return '<div class="diagram-heading"><div><small>EPIC SEQUENCE</small><h1>時間線</h1><p>依序瀏覽奧林匹斯神話與兩部史詩，卷數可連到英譯。</p></div></div><div class="epic-timelines">'+mythEvents+[1,2].map(work=>'<section class="epic-line"><header><h2>'+groups[work]+'</h2></header><div class="timeline-track">'+events.filter(([w])=>w===work).map(([w,n,summary],index)=>'<article class="timeline-event" style="--event:'+index+'"><small>'+volume(w,n)+'</small><p>'+escapeHtml(summary)+'</p></article>').join('')+'</div></section>').join('')+'</div>';
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');

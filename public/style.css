@@ -763,6 +763,8 @@ header nav a[aria-current="page"] {
 .board-resize { border-color: var(--deep-petrol); }
 
 .hermes-atlas .athena-focus::before { background: var(--dusty-rose); }
+.zeus-atlas .athena-focus::before { background: #354a6b; }
+.myth-wars .timeline-track { --count: 2; }
 .athena-object figure img { background: transparent; }
 .athena-object figure > img {
   display: block;
