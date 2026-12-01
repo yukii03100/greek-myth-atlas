@@ -308,17 +308,28 @@ function athenaAtlas(customCover,bio){
         <img src="/athena-pixabay-detail.jpg" alt="由下往上看雅典娜的頭盔、眼部與衣褶" loading="lazy">
         <div><h3>甲冑與灰眼</h3><p>雅典娜常身穿甲冑、戴頭盔。「灰眼」也可譯為「閃亮之眼」。</p></div>
       </article>
-      <article class="athena-origin"><h3>從宙斯頭上誕生</h3><p>神話中，雅典娜從宙斯的頭顱出生，出場時已披掛甲冑。</p></article>
-      <article><h3>城市的守護神</h3><p>她守護城市，也照看手工業與農業。</p></article>
-      <article><h3>智慧、理性與純潔</h3><p>她象徵智慧與理性，作為處女神也象徵純潔。</p></article>
+      <a class="athena-read-more" href="#character/athena" onclick="event.preventDefault();const panel=document.getElementById(\'athena-full\');panel.open=true;panel.scrollIntoView()">查看完整資料</a>
       <article class="athena-aegis">
         <img src="/athena-shield-photo.jpg" alt="雕像圓盾上的美杜莎浮雕" loading="lazy">
         <div><h3>艾吉斯與雷電</h3><p>雅典娜能使用宙斯的艾吉斯與雷電。艾吉斯也被描繪為披覆在肩胸的護具，圖中以圓盾呈現。</p></div>
       </article>
-      <article><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>雅典娜送給雅典城的禮物。</p></article>
-      <article><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的代表動物。</p></article>
+      <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3></article>
+      <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3></article>
     </div>
     </div>
+    <details id="athena-full" class="athena-full">
+      <summary>雅典娜完整資料</summary>
+      <h3>身分與神職</h3>
+      <p>希臘名 Ἀθηνᾶ，羅馬對應神祇為密涅瓦。雅典娜是奧林帕斯主神之一，守護雅典城，也掌管戰略、紡織、手工業與農業。她象徵智慧、理性與純潔，在傳說裡也會嚴厲處罰冒犯她的人。</p>
+      <h3>親屬與誕生</h3>
+      <p>《神譜》稱墨提斯為她的母親。宙斯吞下墨提斯後，雅典娜從他的頭顱誕生。《荷馬頌歌》第 28 首描述她披甲出世。雅典娜沒有配偶或親生子女，部分傳說中撫養厄里克托尼俄斯。</p>
+      <h3>雅典城的守護權</h3>
+      <p>雅典娜以橄欖樹爭取守護權。阿波羅多洛斯《書庫》3.14.1 記載波賽頓以三叉戟打出海水。維吉爾《農事詩》1.12–14 另有海神使馬從大地躍出的典故。</p>
+      <h3>阿拉克涅與英雄</h3>
+      <p>奧維德《變形記》第六卷記述她與阿拉克涅比試織藝。另有神話描述她協助珀爾修斯對抗美杜莎，也曾幫助赫拉克勒斯。</p>
+      <h3>古典文獻與索引</h3>
+      <p>${link('https://www.theoi.com/Olympios/AthenaMyths.html','誕生與雅典城')} · ${link('https://www.theoi.com/Olympios/AthenaWrath.html','阿拉克涅')} · ${link('https://www.theoi.com/Olympios/AthenaFavour2.html','英雄故事')}</p>
+    </details>
     <p class="athena-atlas-sources">參考資料：${link('https://www.theoi.com/Olympios/Athena.html','Theoi 雅典娜條目')} · ${link('https://www.clevelandart.org/art/1916.992.b','克里夫蘭藝術博物館：雅典銀幣')}</p>
   </section>`;
 }

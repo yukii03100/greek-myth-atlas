@@ -376,6 +376,10 @@ html,body{overflow-x:hidden}
 .athena-atlas-grid svg{max-width:100px;color:#1738d0}
 .athena-atlas-grid .athena-armor img{height:clamp(160px,24vw,280px);object-position:center}
 .athena-atlas-sources{font-size:.875rem}
+.athena-full{padding:1.1rem 0;border-block:1px solid #b6bdc9;scroll-margin-top:24px}
+.athena-full summary{cursor:pointer;font-weight:700}
+.athena-full p{max-width:68ch}
+.athena-read-more{grid-area:more;align-self:start;color:#1738d0;font-weight:700}
 .athena-spread{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,.9fr);
@@ -428,7 +432,7 @@ html,body{overflow-x:hidden}
 }
 .athena-spread{
   grid-template-columns:minmax(0,1fr) minmax(0,.86fr) minmax(0,2.5fr);
-  grid-template-areas:"identity identity focus" "origin armor focus" "city armor focus" "values aegis focus" "olive owl focus";
+  grid-template-areas:"identity identity focus" "armor aegis focus" "olive owl focus" "more more focus";
 }
 @media(min-width:981px){
   .athena-focus{align-self:start;height:clamp(560px,76vw,860px)}
@@ -437,7 +441,7 @@ html,body{overflow-x:hidden}
 @media(min-width:581px) and (max-width:980px){
   .athena-spread{
     grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
-    grid-template-areas:"identity focus" "origin focus" "city focus" "values focus" "armor focus" "aegis focus" "olive focus" "owl focus";
+    grid-template-areas:"identity focus" "armor focus" "aegis focus" "olive focus" "owl focus" "more focus";
   }
   .athena-focus{align-self:start;height:clamp(390px,82vw,720px)}
   .athena-focus>img{inset:0;object-position:center top}
@@ -445,12 +449,15 @@ html,body{overflow-x:hidden}
 @media(max-width:580px){
   .athena-spread{
     grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"identity identity" "focus focus" "origin origin" "city values" "armor armor" "aegis aegis" "olive owl";
+    grid-template-areas:"identity identity" "focus focus" "armor armor" "aegis aegis" "olive owl" "more more";
   }
   .athena-focus>img{position:relative;display:block;height:auto;max-height:620px;object-fit:contain}
   .athena-focus{min-height:0}
   .athena-spread .athena-armor img{height:230px}
 }
+.athena-spread .athena-atlas-grid .athena-olive{grid-area:olive}
+.athena-spread .athena-atlas-grid .athena-owl{grid-area:owl}
+.athena-spread .athena-atlas-grid .athena-aegis{grid-area:aegis}
 @media(max-width:760px){
   .athena-atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .athena-atlas-grid .athena-armor{grid-row:auto;grid-column:span 2}
