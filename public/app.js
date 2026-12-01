@@ -94,7 +94,7 @@ function home(){
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
-    <img class="hero-composite" src="/hero-myths-pottery.png" alt="雅典娜、紅繪陶器、石柱、盾牌和橄欖枝組成的 MYTHS 封面拼貼">
+    <img class="hero-composite" src="/hero-myths-serif.png" alt="雅典娜、神殿、盾牌、長矛、橄欖枝與 MYTHS 組成的封面拼貼">
     <div class="hero-collage" id="heroScene" aria-hidden="true">
       <span class="collage-layer layer-blue" data-depth="0.02"><i></i></span>
       <span class="collage-layer layer-pediment" data-depth="0.045"><img src="/hero-assets/pediment.png" alt=""></span>
