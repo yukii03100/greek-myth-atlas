@@ -1,5 +1,5 @@
 import {groups,met,gods,book,people,events,relations} from './data.js';
-import {olympianAtlases} from './olympian-atlases.js?v=1';
+import {olympianAtlases} from './olympian-atlases.js?v=2';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,8 +21,8 @@ const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/fi
 const art={
   athena:['athena-figure-cutout.png','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
-  apollo:['apollo-figure.jpg','阿波羅青銅小像 · The Met · 公共領域',metObject(247971)],
-  poseidon:['poseidon-figure.jpg','青銅神像，館方暫定可能是波賽頓 · The Met · 公共領域',metObject(252529)],
+  apollo:['/apollo-versailles.jpg','凡爾賽阿波羅像 · Guapsie / Pixabay','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
+  poseidon:['/poseidon-trident-cutout.png','尼普頓持三叉戟像 · PublicDomainPictures / Pixabay · 去背處理','https://pixabay.com/photos/god-315137/','https://pixabay.com/service/license-summary/'],
   aphrodite:['venus-figure.jpg','阿芙蘿黛蒂大理石像 · The Met · 公共領域',metObject(253372)],
   zeus:['zeus-figure.jpg','宙斯／朱庇特青銅小像 · The Met · 公共領域',metObject(246539)],
   hera:['/hera-campana-louvre.jpg','坎帕納赫拉像 · Marie-Lan Nguyen 攝 · 公共領域',commons('Hera_Campana_Louvre_Ma2283.jpg')],
