@@ -23,7 +23,7 @@ const art={
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
   apollo:['/apollo-versailles.jpg','凡爾賽阿波羅像 · Guapsie / Pixabay','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
   poseidon:['/poseidon-trident-cutout.png','尼普頓持三叉戟像 · PublicDomainPictures / Pixabay · 去背處理','https://pixabay.com/photos/god-315137/','https://pixabay.com/service/license-summary/'],
-  aphrodite:['venus-figure.jpg','阿芙蘿黛蒂大理石像 · The Met · 公共領域',metObject(253372)],
+  aphrodite:['/venus-arles.jpg','《阿爾勒維納斯》 · Marie-Lan Nguyen 攝 · CC BY 2.5',commons('Venus_of_Arles_Louvre_Ma439_n01.jpg'),'https://creativecommons.org/licenses/by/2.5/','https://collections.louvre.fr/ark:/53355/cl010277986'],
   zeus:['zeus-figure.jpg','宙斯／朱庇特青銅小像 · The Met · 公共領域',metObject(246539)],
   hera:['/hera-campana-louvre.jpg','坎帕納赫拉像 · Marie-Lan Nguyen 攝 · 公共領域',commons('Hera_Campana_Louvre_Ma2283.jpg')],
   achilles:['achilles-figure.jpg','阿基里斯雕像 · LJeandupeux · CC BY-SA 4.0 · 縮圖',commons('Achille_Achilleon.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/'],
@@ -68,7 +68,7 @@ const profiles={
 };
 function defaultCover(id){
   const item=art[id];
-  return item?{image:item[0],note:item[1],source:item[2],license:item[3],...(id==='hera'?{collection:'https://collections.louvre.fr/en/ark:/53355/cl010276212'}:{})}:null;
+  return item?{image:item[0],note:item[1],source:item[2],license:item[3],collection:id==='hera'?'https://collections.louvre.fr/en/ark:/53355/cl010276212':item[4]}:null;
 }
 let saved={};
 async function loadSaved(){
@@ -573,7 +573,9 @@ function olympianAtlas([id,name,en,,,volumes,source],customCover){
   const portraitUrl=escapeHtml(customCover?.image||cover.image);
   const [icon,,attributeSource]=symbolMeta[id];
   const symbol=`<svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${icon}"></use></svg>`;
-  const imageCredit=link(cover.source,cover.note)+(cover.license?' · '+link(cover.license,'授權條款'):'');
+  const imageCredit=link(cover.source,cover.note)
+    +(cover.license?' · '+link(cover.license,'授權條款'):'')
+    +(cover.collection?' · '+link(cover.collection,'羅浮宮館藏 Ma 439'):'');
   const primary=entry.primary?link(...entry.primary):volumes.map(([work,n])=>link(book(work,n),groups[work]+' 第 '+n+' 卷')).join(' · ');
   return `<section class="athena-atlas olympian-atlas" aria-labelledby="atlas-title">
     <div class="athena-switch" role="group" aria-label="${name}展示">
@@ -635,7 +637,7 @@ const dressRefs=[
 function wardrobe(){
   return `<h1>希臘服裝參考</h1><div class="wardrobe-layout"><div><section><h2>服裝結構與穿法</h2><div class="dress-notes"><article><b>Chiton</b><p>肩部固定、腰部束帶。Doric 式布料較厚、固定點較少；Ionic 式從肩到手臂可有多個固定點，形成較密的垂直褶線。</p></article><article><b>Peplos</b><p>上緣先向外翻折，再於雙肩固定並繫腰帶。設計時先抓胸前雙層布、腰線和側邊開口。</p></article><article><b>Himation／Chlamys</b><p>Himation 是大面積披裹外衣；Chlamys 較短，常在單肩固定，適合需要活動性的角色。</p></article></div></section>
   <section><h2>服裝圖解</h2><div class="dress-image-grid"><figure><img src="/dress-women-01.jpg" alt="多利安式 Peplos 女裝圖解"><figcaption>Peplos：肩部固定、腰帶與上緣翻折。</figcaption></figure><figure><img src="/dress-women-02.jpg" alt="Ionic Chiton 與 Himation 女裝圖解"><figcaption>Ionic Chiton 搭配 Himation。</figcaption></figure><figure><img src="/dress-men-01.jpg" alt="古希臘短袍男裝圖解"><figcaption>短袍與腰帶，便於活動。</figcaption></figure><figure><img src="/dress-men-02.jpg" alt="古希臘 Himation 男裝圖解"><figcaption>Himation 的大片斜披輪廓。</figcaption></figure></div></section></div><aside class="wardrobe-sources"><h2>資料來源</h2><a href="${dressSource}" target="_blank" rel="noreferrer"><b>The Met</b><span>Ancient Greek Dress</span></a>${dressRefs.map(([title,url,note],index)=>`<a href="${url}" target="_blank" rel="noreferrer"><small>REFERENCE 0${index+1}</small><b>${title}</b><span>${note}</span></a>`).join('')}</aside></div>
-  <section><h2>文物穿法</h2><div class="grid">${figure(starter.athena[1],"穿愛奧尼式 Chiton 的雅典娜")}${figure({...defaultCover("aphrodite"),note:"觀察貼身 Chiton 的垂墜。"+defaultCover("aphrodite").note},"穿 Chiton 的阿芙蘿黛蒂像")}</div></section>`;
+  <section><h2>文物穿法</h2><div class="grid">${figure(starter.athena[1],"穿愛奧尼式 Chiton 的雅典娜")}${figure({image:"venus-figure.jpg",note:"觀察貼身 Chiton 的垂墜。The Met · 公共領域",source:metObject(253372)},"穿 Chiton 的阿芙蘿黛蒂像")}</div></section>`;
 }
 
 function boardLayout(item,index){try{const data=JSON.parse(item.note||'{}');return {x:Number(data.x)||30+(index%4)*190,y:Number(data.y)||30+Math.floor(index/4)*180,w:Number(data.w)||170,z:Number(data.z)||index+1}}catch{return {x:30+(index%4)*190,y:30+Math.floor(index/4)*180,w:170,z:index+1}}}
