@@ -24,7 +24,7 @@ const art={
   poseidon:['poseidon-figure.jpg','青銅神像，館方暫定可能是波賽頓 · The Met · 公共領域',metObject(252529)],
   aphrodite:['venus-figure.jpg','阿芙蘿黛蒂大理石像 · The Met · 公共領域',metObject(253372)],
   zeus:['zeus-figure.jpg','宙斯／朱庇特青銅小像 · The Met · 公共領域',metObject(246539)],
-  hera:['hera-figure.jpg','巴貝里尼赫拉像 · 公共領域',commons('Barberini_Hera.jpg')],
+  hera:['/hera-campana-louvre.jpg','坎帕納赫拉像 · Marie-Lan Nguyen 攝 · 公共領域',commons('Hera_Campana_Louvre_Ma2283.jpg')],
   achilles:['achilles-figure.jpg','阿基里斯雕像 · LJeandupeux · CC BY-SA 4.0 · 縮圖',commons('Achille_Achilleon.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/'],
   hector:['hector-figure.jpg','依卡諾瓦的赫克托耳雕像製作的版畫 · Rijksmuseum · 公共領域','https://id.rijksmuseum.nl/200146850'],
   odysseus:['odysseus-figure.jpg','羅馬大理石奧德修斯像 · Mark Landon / Wikimedia Commons · CC BY 4.0 · 縮圖',commons('Venice_MAN_98_Statue_of_Odysseus_01.jpg'),'https://creativecommons.org/licenses/by/4.0/'],
@@ -67,7 +67,7 @@ const profiles={
 };
 function defaultCover(id){
   const item=art[id];
-  return item?{image:item[0],note:item[1],source:item[2],license:item[3]}:null;
+  return item?{image:item[0],note:item[1],source:item[2],license:item[3],...(id==='hera'?{collection:'https://collections.louvre.fr/en/ark:/53355/cl010276212'}:{})}:null;
 }
 let saved={};
 async function loadSaved(){
@@ -78,7 +78,10 @@ function safeUrl(value){
 }
 function figure(item,alt){
   const status=item.transparency==='possible'?'可能含透明背景':item.transparency==='no'?'非透明格式':'透明度未檢查';
-  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+(item.source?' · <a href="#sources">來源見資料來源</a>':'')+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
+  const credit=item.collection
+    ? ' · '+link(item.source,'照片來源與授權')+' · '+link(item.collection,'羅浮宮館藏 Ma 2283')
+    : item.source?' · <a href="#sources">來源見資料來源</a>':'';
+  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
 const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png'};
 function portrait(id){
