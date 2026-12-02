@@ -492,10 +492,13 @@ function zeusAtlas(customCover){
     <section id="zeus-gear" class="athena-object" aria-labelledby="zeus-gear-title" hidden>
       <div><h2 id="zeus-gear-title">雷霆與權杖</h2>
         <h3>獨眼巨人交付的雷霆</h3><p>宙斯解放獨眼巨人後，他們將雷霆交給他。古典造像常把雷霆做成可握在手裡的束狀物。</p>
-        <h3>長權杖</h3><p>權杖象徵王權。右圖的朱庇特左手立起長權杖，右手把雷霆握在身前。</p>
+        <h3>長權杖</h3><p>權杖象徵王權。羅浮宮的朱庇特立像可以看出杖頂與握姿。館方註明，雕像的配件經過後世補作，權杖下段缺失。</p>
         <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
       </div>
-      <figure><img src="/zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>羅馬朱庇特青銅像 · 右手雷霆、左手權杖</figcaption></figure>
+      <div class="zeus-gear-photos">
+        <figure><img src="/zeus-louvre-scepter.jpg" alt="羅浮宮朱庇特大理石立像，左手持長權杖，腳邊有鷹" loading="lazy"><figcaption><a href="https://collections.louvre.fr/en/ark:/53355/cl010277023" target="_blank" rel="noopener">羅浮宮《朱庇特》Ma 33</a><br>${link('https://commons.wikimedia.org/wiki/File:Roman_Marble_Statue_of_Jupiter_(Zeus)_Accompanied_by_Eagle,_2nd_C._AD_(27683776204).jpg','Gary Todd 攝 · Wikimedia Commons')} · ${link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0')}</figcaption></figure>
+        <figure><img src="/zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}<br>公有領域</figcaption></figure>
+      </div>
     </section>
     <details class="athena-full" id="zeus-full"><summary>宙斯完整資料</summary>
       <div class="athena-dossier">
