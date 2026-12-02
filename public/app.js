@@ -83,7 +83,7 @@ function figure(item,alt){
     : item.source?' · <a href="#sources">來源見資料來源</a>':'';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
-const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:art.hera[0]};
+const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:'/hera-campana-cutout.png'};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
@@ -531,9 +531,9 @@ function zeusAtlas(customCover){
 }
 function heraAtlas(customCover){
   const cover=customCover||defaultCover('hera');
-  const portraitUrl=escapeHtml(cover.image);
+  const portraitUrl=escapeHtml(customCover?.image||atlasPortraits.hera);
   const credit=cover.collection
-    ? `${link(cover.collection,'羅浮宮《坎帕納赫拉》Ma 2283')} · ${link(cover.source,'Marie-Lan Nguyen 攝 · 公共領域')}`
+    ? `${link(cover.collection,'羅浮宮《坎帕納赫拉》Ma 2283')} · ${link(cover.source,'Marie-Lan Nguyen 原照 · 公共領域')} · 去背處理`
     : escapeHtml(cover.note||'');
   return `<section class="athena-atlas hera-atlas" aria-labelledby="hera-atlas-title">
     <div class="athena-switch" role="group" aria-label="赫拉展示">
