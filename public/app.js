@@ -89,13 +89,13 @@ const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--cha
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
 const previewBio=([id,,,,bio])=>({
   hermes:'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。',
-  zeus:'奧林匹斯的眾神之王，掌管天空、雷霆與秩序。'
+  zeus:'尊貴而風流的眾神之王，掌管天空、雷霆與秩序。'
 }[id]||bio);
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
     hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴'],
-    zeus:['厚重披布、濃密鬍鬚','束狀雷霆、王權權杖','雄鷹、橡樹']
+    zeus:['厚重披布、濃密鬍鬚','雷霆、權杖、艾吉斯','雄鷹、橡樹']
   }[id];
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   return cues+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
@@ -472,7 +472,7 @@ function zeusAtlas(customCover){
         <div class="athena-identity">
           <p class="athena-name-en" lang="en">Zeus</p>
           <h1 id="zeus-atlas-title">宙斯</h1>
-          <p>眾神之王，掌管天空與雷霆，也守護誓言、待客之道與秩序。</p>
+          <p>尊貴而風流的眾神之王，掌管天空與雷霆，也守護誓言、待客之道與秩序。</p>
         </div>
         <div class="athena-atlas-grid">
           <article class="athena-armor">
@@ -493,7 +493,8 @@ function zeusAtlas(customCover){
       <div><h2 id="zeus-gear-title">雷霆與權杖</h2>
         <h3>獨眼巨人交付的雷霆</h3><p>宙斯解放獨眼巨人後，他們將雷霆交給他。古典造像常把雷霆做成可握在手裡的束狀物。</p>
         <h3>長權杖</h3><p>權杖象徵王權。羅浮宮的朱庇特立像可以看出杖頂與握姿。館方註明，雕像的配件經過後世補作，權杖下段缺失。</p>
-        <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
+        <h3>艾吉斯神盾</h3><p>艾吉斯是宙斯的神聖護具，也有披覆肩胸的形象。《伊利亞德》描寫雅典娜把它披上肩頭。可到${link('#character/athena','雅典娜頁')}切換到艾吉斯盾，查看盾形版本。</p>
+        <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.733–742 · 艾吉斯')} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
       </div>
       <div class="zeus-gear-photos">
         <figure><img src="/zeus-louvre-scepter.jpg" alt="羅浮宮朱庇特大理石立像，左手持長權杖，腳邊有鷹" loading="lazy"><figcaption><a href="https://collections.louvre.fr/en/ark:/53355/cl010277023" target="_blank" rel="noopener">羅浮宮《朱庇特》Ma 33</a><br>${link('https://commons.wikimedia.org/wiki/File:Roman_Marble_Statue_of_Jupiter_(Zeus)_Accompanied_by_Eagle,_2nd_C._AD_(27683776204).jpg','Gary Todd 攝 · Wikimedia Commons')} · ${link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0')}</figcaption></figure>
@@ -504,6 +505,7 @@ function zeusAtlas(customCover){
       <div class="athena-dossier">
         <section class="athena-dossier-identity">
           <h3>身分與神職</h3><p>宙斯（Ζεύς）的羅馬對應神祇是朱庇特。他是克羅諾斯與瑞亞的兒子，赫拉是他的妻子。他統御奧林匹斯眾神，也守護誓言、正義與待客之道。</p>
+          <h3>眾神之王的權力</h3><p>宙斯在奧林匹斯擁有最高權力。他的能力與所知仍有界限，故事裡也會被其他神祇蒙蔽。</p>
           <h3>家族與預言</h3><p>雅典娜出自宙斯與墨提斯的故事。預言指向墨提斯在雅典娜之後可能生下的兒子。勒托與宙斯的子女是阿波羅和阿爾忒彌斯，邁亞與宙斯的兒子是赫米斯。</p>
           <h3>稱號與崇拜</h3><p>Xenios 對應待客之道，Horkios 與誓言有關。奧林匹亞以宙斯的神殿和每四年舉行的運動會聞名，多多納則以聖橡與神諭著稱。</p>
         </section>
@@ -511,7 +513,8 @@ function zeusAtlas(customCover){
           <h3>瑞亞藏起孩子</h3><p>克羅諾斯吞下自己的子女，瑞亞便用襁褓裹住石頭交給他，將宙斯藏起來。宙斯長大後救出兄姊。</p>
           <h3>天空、海洋與冥界</h3><p>在抽籤分配世界的故事裡，宙斯分得天空，波賽頓分得海洋，黑帝斯分得冥界。</p>
           ${zeusWars.map(([title,story])=>`<h3>${title}</h3><p>${story}</p>`).join('')}
-          <h3>化身與懲罰</h3><p>宙斯曾化為公牛帶走歐羅芭。普羅米修斯取火給人類後則遭到懲罰。潘朵拉的故事裡，災禍從她掀開的陶甕散出。</p>
+          <h3>風流與化身</h3><p>神話中，宙斯與赫拉的婚姻之外還有許多情事，有時會化成別的模樣接近對方。他曾化為公牛帶走歐羅芭。</p>
+          <h3>普羅米修斯與潘朵拉</h3><p>普羅米修斯取火給人類後遭到懲罰。潘朵拉的故事裡，災禍從她掀開的陶甕散出。</p>
         </section>
         <aside class="athena-dossier-sources" aria-label="資料來源"><h3>古典文獻與延伸閱讀</h3>
           <ul>${zeusWars.map(([, ,url,label])=>`<li>${link(url,label)}</li>`).join('')}<li>${link('https://www.theoi.com/Olympios/Zeus.html','Theoi · 宙斯資料索引')}</li></ul>
