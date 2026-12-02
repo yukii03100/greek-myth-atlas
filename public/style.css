@@ -765,6 +765,21 @@ header nav a[aria-current="page"] {
 .hermes-atlas .athena-focus::before { background: var(--dusty-rose); }
 .zeus-atlas .athena-focus::before { background: #354a6b; }
 .hera-atlas .athena-focus::before { content: none; }
+.olympian-atlas .athena-focus::before { content: none; }
+.olympian-atlas .athena-switch-thumb svg {
+  width: 65%;
+  height: 65%;
+  margin: auto;
+}
+.olympian-atlas .athena-switch-thumb:has(svg) {
+  display: grid;
+}
+.olympian-gear-symbol svg {
+  display: block;
+  width: min(100%, 18rem);
+  margin: 0 auto;
+  color: var(--deep-petrol);
+}
 .is-athena-page .hera-atlas #hera-person .athena-focus > img {
   position: relative;
   display: block;

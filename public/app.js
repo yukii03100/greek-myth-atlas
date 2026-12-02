@@ -1,4 +1,5 @@
 import {groups,met,gods,book,people,events,relations} from './data.js';
+import {olympianAtlases} from './olympian-atlases.js?v=1';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,11 +32,11 @@ const art={
   patroclus:['patroclus-figure.jpg','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
   penelope:['penelope-figure.jpg','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
   ,demeter:[commonsImage('Marble Statue of Demeter.jpg'),'克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
-  ,ares:[commonsImage('Ares Borghese MNBA 01.jpg'),'博爾蓋塞式阿瑞斯像 · Wikimedia Commons',commons('Ares Borghese MNBA 01.jpg')]
-  ,artemis:[commonsImage('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'狩獵女神阿耳忒彌斯像 · Wikimedia Commons',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg')]
+  ,ares:[commonsImage('Ares Borghese MNBA 01.jpg'),'博爾蓋塞式阿瑞斯像石膏翻製 · Dornicke · CC BY-SA 4.0',commons('Ares Borghese MNBA 01.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
+  ,artemis:[commonsImage('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'狩獵女神阿耳忒彌斯像 · Carole Raddato · CC BY-SA 2.0',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
   ,hephaestus:[commonsImage('Statue of Vulcan-Hephaestus.jpg'),'赫菲斯托斯像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Vulcan-Hephaestus.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
   ,hestia:[commonsImage('Hestia Giustiniani.jpg'),'賈斯蒂尼亞尼式赫斯提亞像 · 公共領域',commons('Hestia Giustiniani.jpg')]
-  ,dionysus:[commonsImage('Dionysos Sardanapalus.jpg'),'薩達納帕魯斯式戴歐尼修斯像 · 公共領域',commons('Dionysos Sardanapalus.jpg')]
+  ,dionysus:[commonsImage('Dionysos Sardanapalus.jpg'),'薩達納帕魯斯式戴歐尼修斯像 · RyanFreisling · 公共領域',commons('Dionysos Sardanapalus.jpg')]
   ,hades:[commonsImage('Hades with cerberus.jpg'),'黑帝斯與刻耳柏洛斯像 · Mark Zamoyski',commons('Hades with cerberus.jpg')]
   ,persephone:[commonsImage('Statue of Persephone.jpg'),'珀耳塞福涅大理石像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Persephone.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
   ,agamemnon:[commonsImage('The mask of agamemnon.jpg'),'阿伽門農面具 · Xuan Che · CC BY 2.0',commons('The mask of agamemnon.jpg'),'https://creativecommons.org/licenses/by/2.0/']
@@ -94,14 +95,14 @@ const previewBio=([id,,,,bio])=>({
   hermes:'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。',
   zeus:'尊貴而風流的眾神之王，掌管天空、雷霆與秩序。',
   hera:'奧林匹斯眾神之后，守護婚姻與女性。'
-}[id]||bio);
+}[id]||olympianAtlases[id]?.intro||bio);
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
     hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴'],
     zeus:['厚重披布、濃密鬍鬚','雷霆、權杖、艾吉斯','雄鷹、橡樹'],
     hera:['長袍、披衣','王冠、皇家權杖','孔雀、石榴']
-  }[id];
+  }[id]||olympianAtlases[id]?.cues;
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   return cues+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
 }
@@ -566,15 +567,53 @@ function heraAtlas(customCover){
   </section>`;
 }
 const characterAtlases={athena:athenaAtlas,hermes:hermesAtlas,zeus:zeusAtlas,hera:heraAtlas};
-function detail([id,name,en,tags,bio,volumes,source]){
+function olympianAtlas([id,name,en,,,volumes,source],customCover){
+  const entry=olympianAtlases[id];
+  const cover=defaultCover(id);
+  const portraitUrl=escapeHtml(customCover?.image||cover.image);
+  const [icon,,attributeSource]=symbolMeta[id];
+  const symbol=`<svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${icon}"></use></svg>`;
+  const imageCredit=link(cover.source,cover.note)+(cover.license?' · '+link(cover.license,'授權條款'):'');
+  const primary=entry.primary?link(...entry.primary):volumes.map(([work,n])=>link(book(work,n),groups[work]+' 第 '+n+' 卷')).join(' · ');
+  return `<section class="athena-atlas olympian-atlas" aria-labelledby="atlas-title">
+    <div class="athena-switch" role="group" aria-label="${name}展示">
+      <button type="button" data-athena-view="olympian-person" aria-controls="olympian-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>${name}</span></button>
+      <button type="button" data-athena-view="olympian-gear" aria-controls="olympian-gear" aria-pressed="false"><span class="athena-switch-thumb">${symbol}</span><span><small>裝備</small>${entry.gear}</span></button>
+    </div>
+    <div class="athena-spread" id="olympian-person">
+      <div class="athena-copy">
+        <div class="athena-identity"><p class="athena-name-en" lang="en">${en}</p><h1 id="atlas-title">${name}</h1><p>${entry.intro}</p></div>
+        <div class="athena-atlas-grid">
+          <article class="athena-armor"><h3>常見衣物與外貌</h3><p>${entry.appearance}</p></article>
+          <button class="atlas-read-more" type="button" data-open-atlas-dossier="olympian-full" aria-controls="olympian-full">查看完整資料</button>
+          ${entry.motifs.map(([title,description])=>`<article><h3>${title}</h3><p>${description}</p></article>`).join('')}
+        </div>
+      </div>
+      <div class="athena-focus"><img src="${portraitUrl}" alt="${name}的角色造像" fetchpriority="high"><p class="hera-portrait-credit">${customCover?escapeHtml(customCover.note):imageCredit}</p></div>
+    </div>
+    <section id="olympian-gear" class="athena-object" aria-labelledby="olympian-gear-title" hidden>
+      <div><h2 id="olympian-gear-title">${entry.gear}</h2><p>${entry.gearText}</p><details class="athena-inline-sources"><summary>資料來源</summary><p>${link(attributeSource,'Theoi · 裝備與象徵')}</p></details></div>
+      <figure class="olympian-gear-symbol">${symbol}<figcaption>象徵圖示</figcaption></figure>
+    </section>
+    <details class="athena-full" id="olympian-full"><summary>${name}完整資料</summary><div class="athena-dossier">
+      <section class="athena-dossier-identity"><h3>身分與神職</h3><p>${entry.intro}</p><h3>親屬</h3><p>${profiles[id].family}</p><h3>羅馬對應神祇</h3><p>${entry.roman}</p></section>
+      <section class="athena-dossier-stories"><h3>${entry.story}</h3><p>${entry.text}</p>${primary?`<p>${primary}</p>`:''}</section>
+      <aside class="athena-dossier-sources" aria-label="資料來源"><h3>古典文獻與延伸閱讀</h3><p>${link(source||attributeSource,'Theoi · '+name+'資料索引')}</p><h3>圖像來源</h3><p>${imageCredit}</p></aside>
+    </div></details>
+  </section>`;
+}
+function detail(character){
+  const [id,name,en,tags,bio,volumes,source]=character;
+  const atlas=characterAtlases[id]?.(saved[id]?.cover,bio)
+    ?? (olympianAtlases[id]?olympianAtlas(character,saved[id]?.cover):null);
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${characterAtlases[id]?characterAtlases[id](custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
-${atlasPortraits[id]?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
-${atlasPortraits[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
+${atlas?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
 function editor(cover){
   return `<details><summary>${cover?"新增參考圖或更換主圖":"新增服裝參考"}</summary><p><small>圖片與筆記會持久保存，可跨裝置使用。透明立繪建議上傳 PNG 或 WebP。</small></p>
@@ -752,7 +791,7 @@ function render({sharedAtlasEntry=false}={}){
   const route=location.hash.slice(1);
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
   const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
-  app.classList.toggle('is-athena-page',Boolean(atlasPortraits[entry?.[0]]));
+  app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
   bindHero();
