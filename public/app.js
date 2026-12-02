@@ -83,7 +83,7 @@ function figure(item,alt){
     : item.source?' · <a href="#sources">來源見資料來源</a>':'';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
 }
-const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png'};
+const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:art.hera[0]};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
@@ -92,13 +92,15 @@ const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--cha
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
 const previewBio=([id,,,,bio])=>({
   hermes:'宙斯的神使，行動優雅而迅速，也是眾神中最精明、最狡猾的一位。',
-  zeus:'尊貴而風流的眾神之王，掌管天空、雷霆與秩序。'
+  zeus:'尊貴而風流的眾神之王，掌管天空、雷霆與秩序。',
+  hera:'奧林匹斯眾神之后，守護婚姻與女性。'
 }[id]||bio);
 function previewDetails(id){
   const design={
     athena:['佩普洛斯長袍、高冠頭盔','長矛、艾吉斯盾','貓頭鷹、橄欖枝'],
     hermes:['寬邊旅行帽、短披風','雙蛇杖、飛翼涼鞋','公羊、龜殼里拉琴'],
-    zeus:['厚重披布、濃密鬍鬚','雷霆、權杖、艾吉斯','雄鷹、橡樹']
+    zeus:['厚重披布、濃密鬍鬚','雷霆、權杖、艾吉斯','雄鷹、橡樹'],
+    hera:['長袍、披衣','王冠、皇家權杖','孔雀、石榴']
   }[id];
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   return cues+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
@@ -527,12 +529,49 @@ function zeusAtlas(customCover){
     </details>
   </section>`;
 }
+function heraAtlas(customCover){
+  const cover=customCover||defaultCover('hera');
+  const portraitUrl=escapeHtml(cover.image);
+  const credit=cover.collection
+    ? `${link(cover.collection,'羅浮宮《坎帕納赫拉》Ma 2283')} · ${link(cover.source,'Marie-Lan Nguyen 攝 · 公共領域')}`
+    : escapeHtml(cover.note||'');
+  return `<section class="athena-atlas hera-atlas" aria-labelledby="hera-atlas-title">
+    <div class="athena-switch" role="group" aria-label="赫拉展示">
+      <button type="button" data-athena-view="hera-person" aria-controls="hera-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫拉</span></button>
+      <button type="button" data-athena-view="hera-gear" aria-controls="hera-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="/hera-figure.jpg" alt=""></span><span><small>裝備</small>王冠與權杖</span></button>
+    </div>
+    <div class="athena-spread" id="hera-person">
+      <div class="athena-copy">
+        <div class="athena-identity"><p class="athena-name-en" lang="en">Hera</p><h1 id="hera-atlas-title">赫拉</h1><p>奧林匹斯眾神之后，守護婚姻與女性。</p></div>
+        <div class="athena-atlas-grid">
+          <article class="athena-armor"><h3>常見衣物與外貌</h3><p>長袍與披衣形成層疊的褶線。赫拉常戴高冠，造像多呈現成熟、端莊的面容。</p></article>
+          <button class="atlas-read-more" type="button" data-open-atlas-dossier="hera-full" aria-controls="hera-full">查看完整資料</button>
+          <article><h3>孔雀</h3><p>赫拉的代表動物。孔雀尾羽上的眼斑與百眼守衛阿耳戈斯的故事相連。</p></article>
+          <article><h3>石榴</h3><p>阿爾戈斯的赫拉神像手持石榴與權杖。</p></article>
+        </div>
+      </div>
+      <div class="athena-focus"><img src="${portraitUrl}" alt="赫拉全身雕像" fetchpriority="high"><p class="hera-portrait-credit">${credit}</p></div>
+    </div>
+    <section id="hera-gear" class="athena-object" aria-labelledby="hera-gear-title" hidden>
+      <div><h2 id="hera-gear-title">王冠與權杖</h2><h3>王冠</h3><p>高冠凸顯赫拉作為神后的身分。</p><h3>皇家權杖</h3><p>權杖象徵神后的權威。保薩尼亞記載，阿爾戈斯的赫拉神像權杖頂端有一隻杜鵑。</p><details class="athena-inline-sources"><summary>資料來源</summary><p>${link(symbolMeta.hera[2],'Theoi · 赫拉資料與古典文獻')}</p></details></div>
+      <figure><img src="/hera-figure.jpg" alt="戴高冠的巴貝里尼赫拉像" loading="lazy"><figcaption>${link(commons('Barberini_Hera.jpg'),'巴貝里尼赫拉像 · Wikimedia Commons')} · 公共領域</figcaption></figure>
+    </section>
+    <details class="athena-full" id="hera-full"><summary>赫拉完整資料</summary>
+      <div class="athena-dossier">
+        <section class="athena-dossier-identity"><h3>身分與神職</h3><p>赫拉（Ἥρα）是克羅諾斯與瑞亞的女兒，也是宙斯的姊妹與妻子。她守護婚姻與女性，羅馬對應神祇為朱諾。</p><h3>崇拜</h3><p>阿爾戈斯與薩摩斯島都有重要的赫拉神殿。</p></section>
+        <section class="athena-dossier-stories"><h3>特洛伊戰爭</h3><p>赫拉支持希臘聯軍。《伊利亞德》開篇，她派雅典娜制止阿基里斯與阿伽門農的衝突。</p><h3>伊阿宋與金羊毛</h3><p>赫拉庇護伊阿宋，並在他尋找金羊毛的旅途中提供幫助。</p></section>
+        <aside class="athena-dossier-sources" aria-label="資料來源"><h3>古典文獻與延伸閱讀</h3><p>${link(symbolMeta.hera[2],'Theoi · 赫拉資料索引')} · ${link(book(1,1),'《伊利亞德》第一卷')}</p><h3>圖像來源</h3><p>${credit}</p></aside>
+      </div>
+    </details>
+  </section>`;
+}
+const characterAtlases={athena:athenaAtlas,hermes:hermesAtlas,zeus:zeusAtlas,hera:heraAtlas};
 function detail([id,name,en,tags,bio,volumes,source]){
   const custom=saved[id]||{refs:[]};
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${id==='athena'?athenaAtlas(custom.cover,bio):id==='hermes'?hermesAtlas(custom.cover):id==='zeus'?zeusAtlas(custom.cover):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${characterAtlases[id]?characterAtlases[id](custom.cover,bio):`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlasPortraits[id]?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
 ${atlasPortraits[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
