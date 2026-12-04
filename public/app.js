@@ -697,7 +697,7 @@ async function exportReferenceBoard(board,status,printCopy=false){
   const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle=getComputedStyle(board).backgroundColor;context.fillRect(0,0,board.clientWidth,board.clientHeight);
   const items=[...board.querySelectorAll('.board-item,.board-swatch')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
   try{
-    for(const item of items){if(item.dataset.hex){const {offsetLeft:x,offsetTop:y,offsetWidth:w,offsetHeight:h}=item;context.fillStyle='#fff';context.fillRect(x,y,w,h);context.fillStyle=item.dataset.hex;const chip=item.querySelector('.swatch-copy span');const chipBounds=chip.getBoundingClientRect(),cardBounds=item.getBoundingClientRect();context.fillRect(x+chipBounds.left-cardBounds.left,y+chipBounds.top-cardBounds.top,chipBounds.width,chipBounds.height);context.fillStyle='#171717';context.font='12px monospace';context.fillText(item.dataset.hex,x+chipBounds.right-cardBounds.left+6,y+h/2+4);continue}const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
+    for(const item of items){if(item.dataset.hex){const {offsetLeft:x,offsetTop:y,offsetHeight:h}=item;context.fillStyle=item.dataset.hex;const chip=item.querySelector('.swatch-move');const chipBounds=chip.getBoundingClientRect(),cardBounds=item.getBoundingClientRect();context.fillRect(x+chipBounds.left-cardBounds.left,y+chipBounds.top-cardBounds.top,chipBounds.width,chipBounds.height);context.fillStyle='#fff';context.font='12px monospace';context.fillText(item.dataset.hex,x+4,y+h-3);continue}const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
     if(notesHeight){
       context.fillStyle='#fff';context.fillRect(0,board.clientHeight,board.clientWidth,notesHeight);
       context.fillStyle='#191919';context.font='bold 16px sans-serif';context.fillText('創作筆記',16,board.clientHeight+26);
@@ -758,7 +758,7 @@ function bindBoardSwatches(board,status){
     card.dataset.hex=swatch.hex;
     card.style.setProperty('--swatch',swatch.hex);
     card.style.zIndex=String(swatch.z||1);
-    card.innerHTML=`<button type="button" class="swatch-move" aria-label="移動色票 ${swatch.hex}，也可使用方向鍵">⠿</button><button type="button" class="swatch-copy" aria-label="複製色碼 ${swatch.hex}"><span></span>${swatch.hex}</button><button type="button" class="swatch-remove" aria-label="移除色票 ${swatch.hex}">×</button>`;
+    card.innerHTML=`<button type="button" class="swatch-move" aria-label="移動色票 ${swatch.hex}，也可使用方向鍵"></button><button type="button" class="swatch-copy" aria-label="複製色碼 ${swatch.hex}">${swatch.hex}</button><button type="button" class="swatch-remove" aria-label="移除色票 ${swatch.hex}">×</button>`;
     function place(x,y){
       swatch.x=Math.max(0,Math.min(x,board.clientWidth-card.offsetWidth));
       swatch.y=Math.max(0,Math.min(y,board.clientHeight-card.offsetHeight));
