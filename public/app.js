@@ -667,7 +667,7 @@ function wardrobe(){
 }
 
 function boardLayout(item,index){try{const data=JSON.parse(item.note||'{}');return {x:Number(data.x)||30+(index%4)*190,y:Number(data.y)||30+Math.floor(index/4)*180,w:Number(data.w)||170,z:Number(data.z)||index+1}}catch{return {x:30+(index%4)*190,y:30+Math.floor(index/4)*180,w:170,z:index+1}}}
-function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map((item,index)=>{const p=boardLayout(item,index);return `<article class="board-item" data-id="${item.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt=""><button class="board-delete" data-delete="${item.id}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span></article>`}).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`}
+function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<form class="board-palette"><label for="board-hex">色票</label><input id="board-hex" name="hex" placeholder="#C49A6C" maxlength="12" autocomplete="off" spellcheck="false" aria-label="HEX 色碼"><button type="submit">新增色票</button></form><div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map((item,index)=>{const p=boardLayout(item,index);return `<article class="board-item" data-id="${item.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt=""><button class="board-delete" data-delete="${item.id}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span></article>`}).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`}
 
 async function uploadBoardFile(file,owner){if(!file?.type?.startsWith('image/'))return;const data=new FormData();data.set('owner',owner);data.set('kind','reference');data.set('file',file,file.name||`pasted-${Date.now()}.png`);data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now()}));const response=await fetch('/api/references',{method:'POST',body:data});if(!response.ok)throw new Error((await response.json()).error||'圖片貼上失敗');await loadSaved();render()}
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1})})})}
@@ -695,9 +695,9 @@ async function exportReferenceBoard(board,status,printCopy=false){
   const notesHeight=lines.length?48+24*lines.length:0;
   canvas.height=(board.clientHeight+notesHeight)*scale;
   const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle=getComputedStyle(board).backgroundColor;context.fillRect(0,0,board.clientWidth,board.clientHeight);
-  const items=[...board.querySelectorAll('.board-item')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
+  const items=[...board.querySelectorAll('.board-item,.board-swatch')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
   try{
-    for(const item of items){const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
+    for(const item of items){if(item.dataset.hex){const {offsetLeft:x,offsetTop:y,offsetWidth:w,offsetHeight:h}=item;context.fillStyle='#fff';context.fillRect(x,y,w,h);context.fillStyle=item.dataset.hex;context.fillRect(x+24,y+9,20,20);context.fillStyle='#171717';context.font='12px monospace';context.fillText(item.dataset.hex,x+49,y+23);continue}const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
     if(notesHeight){
       context.fillStyle='#fff';context.fillRect(0,board.clientHeight,board.clientWidth,notesHeight);
       context.fillStyle='#191919';context.font='bold 16px sans-serif';context.fillText('創作筆記',16,board.clientHeight+26);
@@ -724,11 +724,94 @@ async function exportReferenceBoard(board,status,printCopy=false){
     const download=document.createElement('a');download.href=url;download.download=`${board.dataset.owner}-reference-board.png`;download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='PNG 已匯出。';
   }catch(error){status.textContent='有圖片來源不允許輸出，請先下載後再貼到畫布。'}
 }
+function bindBoardSwatches(board,status){
+  const key='myths-swatches-'+board.dataset.owner;
+  let swatches=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(key)||'[]');
+    if(Array.isArray(stored))swatches=stored.filter(item=>item&&/^#[0-9A-F]{6}$/.test(item.hex)&&Number.isFinite(item.x)&&Number.isFinite(item.y));
+  }catch{}
+  const form=board.previousElementSibling;
+  const input=form.elements.hex;
+  const empty=board.querySelector('.board-empty');
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify(swatches));return true}
+    catch{status.textContent='瀏覽器無法儲存色票。';return false}
+  }
+  function addCard(swatch){
+    const card=document.createElement('div');
+    card.className='board-swatch';
+    card.dataset.hex=swatch.hex;
+    card.style.setProperty('--swatch',swatch.hex);
+    card.style.zIndex=String(swatch.z||1);
+    card.innerHTML=`<button type="button" class="swatch-move" aria-label="移動色票 ${swatch.hex}，也可使用方向鍵">⠿</button><button type="button" class="swatch-copy" aria-label="複製色碼 ${swatch.hex}"><span></span>${swatch.hex}</button><button type="button" class="swatch-remove" aria-label="移除色票 ${swatch.hex}">×</button>`;
+    function place(x,y){
+      swatch.x=Math.max(0,Math.min(x,board.clientWidth-card.offsetWidth));
+      swatch.y=Math.max(0,Math.min(y,board.clientHeight-card.offsetHeight));
+      card.style.left=swatch.x+'px';
+      card.style.top=swatch.y+'px';
+    }
+    board.append(card);
+    empty.hidden=true;
+    place(swatch.x,swatch.y);
+    const handle=card.querySelector('.swatch-move');
+    let drag;
+    handle.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      handle.setPointerCapture(event.pointerId);
+      drag={id:event.pointerId,x:event.clientX-swatch.x,y:event.clientY-swatch.y};
+      swatch.z=Date.now();
+      card.style.zIndex=String(swatch.z);
+    });
+    handle.addEventListener('pointermove',event=>{
+      if(drag?.id===event.pointerId)place(event.clientX-drag.x,event.clientY-drag.y);
+    });
+    handle.addEventListener('lostpointercapture',()=>{if(drag){drag=null;save()}});
+    handle.addEventListener('keydown',event=>{
+      const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+      if(!step)return;
+      event.preventDefault();
+      place(swatch.x+step[0]*12,swatch.y+step[1]*12);
+      save();
+    });
+    card.querySelector('.swatch-copy').addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(swatch.hex);status.textContent='已複製 '+swatch.hex+'。'}
+      catch{input.value=swatch.hex;input.focus();input.select();status.textContent='色碼已選取，可手動複製。'}
+    });
+    card.querySelector('.swatch-remove').addEventListener('click',()=>{
+      swatches=swatches.filter(item=>item!==swatch);
+      card.remove();
+      empty.hidden=Boolean(swatches.length);
+      save();
+      input.focus();
+    });
+    return card;
+  }
+  swatches.forEach(addCard);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    let hex=input.value.trim().replace(/^#/,'').toUpperCase();
+    if(!/^(?:[0-9A-F]{3}|[0-9A-F]{6})$/.test(hex)){
+      status.textContent='請輸入三碼或六碼 HEX 色碼，例如 #C49A6C。';
+      input.focus();
+      return;
+    }
+    if(hex.length===3)hex=[...hex].map(character=>character.repeat(2)).join('');
+    const offset=24+swatches.length%8*16;
+    const swatch={hex:'#'+hex,x:offset,y:offset,z:Date.now()};
+    swatches.push(swatch);
+    addCard(swatch);
+    input.value='';
+    if(save())status.textContent='已新增 '+swatch.hex+'。';
+    input.focus();
+  });
+}
 function bindBoard(){
   const board=document.querySelector('.reference-board');if(!board)return;
   const owner=board.dataset.owner;
   const toolbar=document.querySelector('.board-toolbar'),status=toolbar?.querySelector('output');
   const workspace=board.closest('.board-section');
+  bindBoardSwatches(board,status);
   board.addEventListener('pointerdown',event=>{
     const selected=event.target.closest('.board-item');
     board.querySelector('.is-selected')?.classList.remove('is-selected');
