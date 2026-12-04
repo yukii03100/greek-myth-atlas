@@ -667,7 +667,7 @@ function wardrobe(){
 }
 
 function boardLayout(item,index){try{const data=JSON.parse(item.note||'{}');return {x:Number(data.x)||30+(index%4)*190,y:Number(data.y)||30+Math.floor(index/4)*180,w:Number(data.w)||170,z:Number(data.z)||index+1}}catch{return {x:30+(index%4)*190,y:30+Math.floor(index/4)*180,w:170,z:index+1}}}
-function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<form class="board-palette"><label for="board-hex">色票</label><input id="board-hex" name="hex" placeholder="#C49A6C" maxlength="12" autocomplete="off" spellcheck="false" aria-label="HEX 色碼"><button type="submit">新增色票</button></form><div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map((item,index)=>{const p=boardLayout(item,index);return `<article class="board-item" data-id="${item.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt=""><button class="board-delete" data-delete="${item.id}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span></article>`}).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`}
+function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<form class="board-palette"><label for="board-color">色票</label><input id="board-color" name="color" type="color" value="#c49a6c" aria-label="挑選色票顏色"><input id="board-hex" name="hex" value="#C49A6C" maxlength="12" autocomplete="off" spellcheck="false" aria-label="HEX 色碼"><button type="submit">新增色票</button></form><div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map((item,index)=>{const p=boardLayout(item,index);return `<article class="board-item" data-id="${item.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt=""><button class="board-delete" data-delete="${item.id}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span></article>`}).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`}
 
 async function uploadBoardFile(file,owner){if(!file?.type?.startsWith('image/'))return;const data=new FormData();data.set('owner',owner);data.set('kind','reference');data.set('file',file,file.name||`pasted-${Date.now()}.png`);data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now()}));const response=await fetch('/api/references',{method:'POST',body:data});if(!response.ok)throw new Error((await response.json()).error||'圖片貼上失敗');await loadSaved();render()}
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1})})})}
@@ -733,6 +733,20 @@ function bindBoardSwatches(board,status){
   }catch{}
   const form=board.previousElementSibling;
   const input=form.elements.hex;
+  const picker=form.elements.color;
+  function readHex(){
+    const hex=input.value.trim().replace(/^#/,'').toUpperCase();
+    if(/^[0-9A-F]{6}$/.test(hex))return '#'+hex;
+    if(/^[0-9A-F]{3}$/.test(hex))return '#'+[...hex].map(character=>character.repeat(2)).join('');
+    return '';
+  }
+  function previewHex(){
+    const hex=readHex();
+    if(hex)picker.value=hex.toLowerCase();
+    return hex;
+  }
+  input.addEventListener('input',previewHex);
+  picker.addEventListener('input',()=>{input.value=picker.value.toUpperCase()});
   const empty=board.querySelector('.board-empty');
   function save(){
     try{localStorage.setItem(key,JSON.stringify(swatches));return true}
@@ -776,7 +790,7 @@ function bindBoardSwatches(board,status){
     });
     card.querySelector('.swatch-copy').addEventListener('click',async()=>{
       try{await navigator.clipboard.writeText(swatch.hex);status.textContent='已複製 '+swatch.hex+'。'}
-      catch{input.value=swatch.hex;input.focus();input.select();status.textContent='色碼已選取，可手動複製。'}
+      catch{input.value=swatch.hex;previewHex();input.focus();input.select();status.textContent='色碼已選取，可手動複製。'}
     });
     card.querySelector('.swatch-remove').addEventListener('click',()=>{
       swatches=swatches.filter(item=>item!==swatch);
@@ -790,18 +804,18 @@ function bindBoardSwatches(board,status){
   swatches.forEach(addCard);
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    let hex=input.value.trim().replace(/^#/,'').toUpperCase();
-    if(!/^(?:[0-9A-F]{3}|[0-9A-F]{6})$/.test(hex)){
+    const hex=previewHex();
+    if(!hex){
       status.textContent='請輸入三碼或六碼 HEX 色碼，例如 #C49A6C。';
       input.focus();
       return;
     }
-    if(hex.length===3)hex=[...hex].map(character=>character.repeat(2)).join('');
+
     const offset=24+swatches.length%8*16;
-    const swatch={hex:'#'+hex,x:offset,y:offset,z:Date.now()};
+    const swatch={hex,x:offset,y:offset,z:Date.now()};
     swatches.push(swatch);
     addCard(swatch);
-    input.value='';
+    input.value=hex;
     if(save())status.textContent='已新增 '+swatch.hex+'。';
     input.focus();
   });
