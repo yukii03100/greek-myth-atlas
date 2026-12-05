@@ -1171,3 +1171,43 @@ main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
   body:has(#app > #characters) > header { position: relative; background: #dbd9d5; }
   #characters .character-showcase { min-height: min(650px, 82svh); }
 }
+
+body:has(#app > #characters) > header {
+  max-width: none;
+  padding-inline: clamp(1rem, 3.5vw, 4rem);
+}
+body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify-content: flex-end; }
+#characters .character-showcase .gallery-filters {
+  grid-area: categories;
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  justify-content: center;
+  gap: .35rem .9rem;
+  padding-block: .7rem;
+}
+#characters .gallery-filters button {
+  padding: .35rem .1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #231f1b;
+  font-weight: 600;
+}
+#characters .gallery-filters button:is(:hover,[aria-pressed="true"]) {
+  color: #143f4b;
+  border-bottom-color: #143f4b;
+}
+@media (min-width: 1000px) {
+  #characters .character-showcase .gallery-filters {
+    position: absolute;
+    inset: max(7rem, 18%) auto auto 11.8%;
+    display: grid;
+    justify-items: start;
+    gap: .3rem;
+    padding: 0;
+  }
+}
+@media (max-width: 999px) {
+  #characters .character-showcase { grid-template-areas: "categories" "preview" "picker"; }
+}
