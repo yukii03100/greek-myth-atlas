@@ -38,6 +38,13 @@ function readSilhouette(image, clip) {
 }
 
 const shardSize = 13;
+const fractureOutline = [
+  [-1.13, -.46], [-.63, -.51], [-.68, -.9], [-.25, -.68],
+  [.26, -1.18], [.31, -.66], [.81, -.8], [.65, -.38],
+  [1.23, -.12], [.82, .13], [.96, .52], [.50, .44],
+  [.19, 1.1], [-.06, .65], [-.47, .86], [-.43, .4],
+  [-1.07, .46], [-.81, .09]
+];
 function noise(x, y) {
   const value = Math.sin(x * 78.23 + y * 27.17) * 43758.5453;
   return value - Math.floor(value);
@@ -104,12 +111,9 @@ export function bindGalleryParticles(artwork) {
     const centerX = pointer.x - left;
     const centerY = pointer.y - top;
     const blastRadius = radius * .72 * strength;
-    const boundary = Array.from({ length: 22 }, (_, index) => {
-      const angle = index * Math.PI * 2 / 22;
-      const jagged = .81 + noise(index, 47) * .36;
-      return [pointer.x + Math.cos(angle) * blastRadius * jagged,
-        pointer.y + Math.sin(angle) * blastRadius * jagged];
-    });
+    const boundary = fractureOutline.map(([x, y]) => [
+      pointer.x + x * blastRadius, pointer.y + y * blastRadius
+    ]);
     const fragments = [];
     const vertex = (column, row) => [
       left + (column + .46 * (noise(column, row) - .5)) * shardSize,
