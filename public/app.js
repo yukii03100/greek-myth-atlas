@@ -221,12 +221,14 @@ function bindCharacterPreview(){
   };
   const offset=link=>{
     const rail=picker.getBoundingClientRect(), token=link.getBoundingClientRect();
+    if(vertical.matches)return token.top+token.height/2-rail.top-rail.height/2;
     return token.left+token.width/2-rail.left-rail.width/2;
   };
+  const vertical=matchMedia('(min-width: 1000px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const select=link=>{
     show(link.dataset.preview);
-    picker.scrollBy({left:offset(link),behavior:reduced?'instant':'smooth'});
+    picker.scrollBy({[vertical.matches?'top':'left']:offset(link),behavior:reduced?'instant':'smooth'});
   };
   let settle;
   const controls=document.createElement('div');
@@ -249,7 +251,7 @@ function bindCharacterPreview(){
   let suppressClick=false;
   picker.addEventListener('pointerdown',event=>{
     suppressClick=false;
-    if(event.pointerType!=='mouse'||event.button!==0)return;
+    if(vertical.matches||event.pointerType!=='mouse'||event.button!==0)return;
     drag={id:event.pointerId,x:event.clientX,left:picker.scrollLeft,moved:false};
   });
   picker.addEventListener('pointermove',event=>{
@@ -278,7 +280,7 @@ function bindCharacterPreview(){
   picker.addEventListener('pointerleave',()=>{if(drag&&!drag.moved)drag=null});
   picker.addEventListener('dragstart',event=>event.preventDefault());
   picker.addEventListener('wheel',event=>{
-    if(!event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    if(vertical.matches||!event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
     event.preventDefault();
     picker.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
   },{passive:false});
@@ -298,7 +300,7 @@ function bindCharacterPreview(){
       select(link);
     });
     link.addEventListener('keydown',event=>{
-      const step={ArrowLeft:-1,ArrowRight:1}[event.key];
+      const step=(vertical.matches?{ArrowUp:-1,ArrowDown:1}:{ArrowLeft:-1,ArrowRight:1})[event.key];
       const next=step&&options[options.indexOf(link)+step];
       if(!next)return;
       event.preventDefault();

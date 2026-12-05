@@ -990,3 +990,104 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 .board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger)[aria-expanded="true"] { background:#d7eeee; color:var(--deep-petrol); }
 .board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):hover { background:#eaf5f5; }
 .board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):focus-visible { outline:2px solid var(--deep-petrol); outline-offset:3px; }
+
+#characters .character-showcase {
+  --gallery-side: clamp(14px, 8%, 110px);
+  isolation: isolate;
+  padding: 0 var(--gallery-side) 1rem;
+  background:
+    url('/character-gallery-columns.png') center bottom / 122% 100% no-repeat,
+    url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
+    #dedbd6;
+}
+#characters .character-showcase .character-preview,
+#characters .character-showcase .preview-art,
+#characters .character-showcase .preview-info,
+#characters .character-showcase .character-controls,
+#characters .character-showcase .character-picker {
+  background: transparent;
+  border: 0;
+}
+#characters .character-showcase .preview-watermark { display: none; }
+#characters .character-showcase .preview-en { color: #494743; }
+#characters .character-showcase .preview-cues > div { border-color: #2224; }
+#characters .character-showcase .preview-figure img { filter: none; }
+
+@media (min-width: 1000px) {
+  #characters .character-showcase {
+    grid-template-areas: "picker preview";
+    grid-template-columns: minmax(7rem, .21fr) minmax(0, 1fr);
+    align-items: end;
+    padding-top: 1rem;
+  }
+  #characters .character-showcase .character-preview {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, .5fr);
+    align-items: end;
+    padding-top: 0;
+  }
+  #characters .character-showcase .preview-art { height: clamp(420px, 51vw, 670px); }
+  #characters .character-showcase .preview-info { align-self: end; padding: 0 0 2.75rem .65rem; }
+  #characters .character-showcase .character-controls {
+    grid-area: picker;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .2rem;
+    padding: 0 0 2.75rem;
+    margin: 0;
+  }
+  #characters .character-showcase .character-controls > button {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    transform: rotate(90deg);
+    background: transparent;
+  }
+  #characters .character-showcase .character-controls .character-picker {
+    --token: 40px;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: calc(5 * var(--token));
+    overflow: hidden auto;
+    padding: 0;
+    mask-image: none;
+    scroll-snap-type: y mandatory;
+  }
+  #characters .character-showcase .character-picker::before,
+  #characters .character-showcase .character-picker::after { flex-basis: calc(2 * var(--token)); }
+  #characters .character-showcase .character-picker a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .25rem .3rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #373531;
+  }
+  #characters .character-showcase .character-picker a > span { display: none; }
+  #characters .character-showcase .character-picker a::before {
+    content: "";
+    flex: 0 0 12px;
+    height: 2px;
+    background: transparent;
+  }
+  #characters .character-showcase .character-picker a:is(:hover,:focus-visible,.is-active)::before {
+    background: var(--deep-petrol);
+  }
+  #characters .character-showcase .character-picker a.is-active { color: #143f4b; }
+  #characters .character-showcase .character-picker b { margin: 0; font-size: .86rem; }
+}
+
+@media (max-width: 760px) {
+  #characters .character-showcase {
+    padding-inline: clamp(12px, 6%, 36px);
+    background-size: 148% min(78vw, 420px), 100% 100%, auto;
+    background-position: center top, center bottom, center;
+  }
+  #characters .character-showcase .preview-info { padding-inline: .65rem; }
+}
