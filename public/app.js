@@ -178,6 +178,10 @@ function bindCharacterPreview(){
   });
   let revision=0;
   let entrance;
+  let requestedCharacter=current;
+  import('./gallery-particles.js').then(({bindGalleryParticles})=>{
+    if(artwork.isConnected)bindGalleryParticles(artwork);
+  }).catch(console.error);
   const show=id=>{
     const update=++revision;
     if(id===current)return;
@@ -189,15 +193,33 @@ function bindCharacterPreview(){
     const image=content.querySelector('img');
     const swap=()=>{
     if(update!==revision||!preview.isConnected)return;
+
     entrance?.cancel();
+    artwork.querySelector('.gallery-departure')?.remove();
+    const previous=artwork.querySelector('img')?.cloneNode(true);
     options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
     preview.dataset.character=id;
     preview.style.setProperty('--gallery-tone',galleryTones[id]);
-    if(!motionPreference.matches){
-      entrance=artwork.animate([{opacity:.35},{opacity:1}],{duration:230,easing:'ease-out'});
+
+    if(!motionPreference.matches&&image?.isConnected&&previous){
+      const easing='cubic-bezier(.33,.02,.22,1)';
+      previous.classList.add('gallery-departure');
+      previous.setAttribute('aria-hidden','true');
+      artwork.append(previous);
+      const retreat=previous.animate([
+        {opacity:1,transform:'translateX(0) scale(1)',filter:'blur(0)'},
+        {opacity:.9,transform:'translateX(-10%) scale(1.025)',filter:'blur(0)',offset:.34},
+        {opacity:0,transform:'translateX(-31%) scale(1.11)',filter:'blur(8px)'}
+      ],{duration:760,easing,fill:'forwards'});
+      retreat.onfinish=()=>previous.remove();
+      entrance=image.animate([
+        {opacity:.68,transform:'translate(26%, -2%) scale(.78)',filter:'blur(11px)'},
+        {opacity:1,transform:'translate(11%, -1%) scale(.9)',filter:'blur(4px)',offset:.44},
+        {opacity:1,transform:'translate(0, 0) scale(1)',filter:'blur(0)'}
+      ],{duration:810,easing});
     }
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
@@ -225,9 +247,36 @@ function bindCharacterPreview(){
   const vertical=matchMedia('(min-width: 1000px)');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const select=link=>{
-    show(link.dataset.preview);
+    requestedCharacter=link.dataset.preview;
+    show(requestedCharacter);
     picker.scrollBy({[vertical.matches?'top':'left']:offset(link),behavior:reduced?'instant':'smooth'});
   };
+
+  let wheelAt=0;
+  let wheelStep=0;
+  let wheelTotal=0;
+  const stage=preview.closest('.character-showcase');
+  stage.addEventListener('wheel',event=>{
+    if(!vertical.matches||event.ctrlKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+    if(event.target.closest('.gallery-filters'))return;
+    const step=Math.sign(event.deltaY);
+    const now=performance.now();
+    if(!step)return;
+    if(now-wheelAt>170||wheelStep!==step)wheelTotal=0;
+    const active=options.findIndex(link=>link.dataset.preview===requestedCharacter);
+    const next=options[active+step];
+    const sameGesture=wheelTotal===Infinity;
+    if(!next&&!sameGesture)return;
+    event.preventDefault();
+    wheelAt=now;
+    wheelStep=step;
+    if(sameGesture)return;
+    wheelTotal+=Math.abs(event.deltaY)*(event.deltaMode===1?16:event.deltaMode===2?90:1);
+    if(wheelTotal<30)return;
+    wheelTotal=Infinity;
+    select(next);
+  },{passive:false});
+
   let settle;
   const controls=document.createElement('div');
   controls.className='character-controls';
@@ -289,7 +338,8 @@ function bindCharacterPreview(){
     settle=setTimeout(()=>{
       if(!picker.isConnected||!options.length||drag?.moved)return;
       const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
-      show(nearest.dataset.preview);
+      requestedCharacter=nearest.dataset.preview;
+      show(requestedCharacter);
     },120);
   },{passive:true});
   options.forEach(link=>{
