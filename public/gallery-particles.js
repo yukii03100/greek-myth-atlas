@@ -74,7 +74,7 @@ export function bindGalleryParticles(artwork) {
   const draw = time => {
     frame = 0;
     const current = artwork.querySelector('img:not(.gallery-departure)');
-    if (!artwork.isConnected || image !== current || reducedMotion.matches || current.getAnimations().length) {
+    if (!artwork.isConnected || image !== current || reducedMotion.matches) {
       clear();
       return;
     }
@@ -176,7 +176,7 @@ export function bindGalleryParticles(artwork) {
   artwork.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
     const current = artwork.querySelector('img:not(.gallery-departure)');
-    if (!current?.naturalWidth || current.getAnimations().length) return;
+    if (!current?.naturalWidth) return;
     if (image !== current) clear();
     image = current;
     const box = artwork.getBoundingClientRect();
