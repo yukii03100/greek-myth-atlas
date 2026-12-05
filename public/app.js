@@ -179,7 +179,7 @@ function bindCharacterPreview(){
   let revision=0;
   let entrance;
   let requestedCharacter=current;
-  import('./gallery-particles.js').then(({bindGalleryParticles})=>{
+  import('./gallery-particles.js?v=2').then(({bindGalleryParticles})=>{
     if(artwork.isConnected)bindGalleryParticles(artwork);
   }).catch(console.error);
   const show=id=>{

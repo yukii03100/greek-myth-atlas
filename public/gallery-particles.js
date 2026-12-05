@@ -1,50 +1,52 @@
-const outlines = new WeakMap();
+const masks = new WeakMap();
 
-function outlineFor(image, clip, ratio) {
-  const cached = outlines.get(image);
-  if (cached) return cached;
+function readSilhouette(image, clip) {
+  if (masks.has(image)) return masks.get(image);
   const sample = document.createElement('canvas');
-  sample.height = 260;
-  sample.width = Math.max(1, Math.round(260 * ratio));
+  sample.width = 180;
+  sample.height = 240;
   const context = sample.getContext('2d', { willReadFrequently: true });
-  const { width, height } = sample;
-  if (clip.startsWith('polygon(')) {
-    const vertices = Array.from(clip.matchAll(/([\d.]+)%\s+([\d.]+)%/g));
-    if (vertices.length > 2) {
-      context.beginPath();
-      vertices.forEach(([, x, y], index) => {
-        const drawPoint = index ? context.lineTo : context.moveTo;
-        drawPoint.call(context, Number(x) * width / 100, Number(y) * height / 100);
-      });
-      context.closePath();
-      context.clip();
-    }
-  }
-  context.drawImage(image, 0, 0, width, height);
+  context.drawImage(image, 0, 0, sample.width, sample.height);
   let pixels;
   try {
-    pixels = context.getImageData(0, 0, width, height).data;
+    pixels = context.getImageData(0, 0, sample.width, sample.height).data;
   } catch {
-    outlines.set(image, []);
-    return [];
+    masks.set(image, null);
+    return null;
   }
-  const alpha = (x, y) => pixels[(y * width + x) * 4 + 3];
-  const dots = [];
-  for (let y = 2; y < height - 2; y++) {
-    for (let x = 2; x < width - 2; x++) {
-      if (alpha(x, y) < 135) continue;
-      const dx = alpha(x - 2, y) - alpha(x + 2, y);
-      const dy = alpha(x, y - 2) - alpha(x, y + 2);
-      if (Math.hypot(dx, dy) < 115) continue;
-      const index = (y * width + x) * 4;
-      const rgb = [...pixels.slice(index, index + 3)].map(value=>Math.round(value * .8 + 51));
-      const length = Math.hypot(dx, dy);
-      dots.push({ x: x / width, y: y / height, dx: dx / length, dy: dy / length,
-        color: 'rgb(' + rgb.join(',') + ')', seed: Math.random() });
+  const vertices = Array.from(clip.matchAll(/([\d.]+)%\s+([\d.]+)%/g),
+    ([, x, y]) => [Number(x) / 100, Number(y) / 100]);
+  const polygon = vertices.length > 2 ? vertices : null;
+  const mask = {
+    polygon,
+    opaque(x, y) {
+      if (x < 0 || x >= 1 || y < 0 || y >= 1) return false;
+      if (polygon) {
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const [a, b] = polygon[i];
+          const [c, d] = polygon[j];
+          if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) inside = !inside;
+        }
+        if (!inside) return false;
+      }
+      return pixels[(Math.floor(y * sample.height) * sample.width + Math.floor(x * sample.width)) * 4 + 3] > 155;
     }
-  }
-  outlines.set(image, dots);
-  return dots;
+  };
+  masks.set(image, mask);
+  return mask;
+}
+
+const shardSize = 13;
+function noise(x, y) {
+  const value = Math.sin(x * 78.23 + y * 27.17) * 43758.5453;
+  return value - Math.floor(value);
+}
+function trace(context, points) {
+  context.beginPath();
+  context.moveTo(...points[0]);
+  for (const point of points.slice(1)) context.lineTo(...point);
+  context.closePath();
 }
 
 export function bindGalleryParticles(artwork) {
@@ -58,23 +60,29 @@ export function bindGalleryParticles(artwork) {
   let pointer;
   let frame = 0;
   let strength = 0;
+  let previousTime = 0;
 
   const clear = () => {
     cancelAnimationFrame(frame);
     frame = 0;
     strength = 0;
+    previousTime = 0;
+    image?.classList.remove('gallery-fractured');
     canvas.remove();
   };
 
   const draw = time => {
     frame = 0;
     const current = artwork.querySelector('img:not(.gallery-departure)');
-    if (!artwork.isConnected || image !== current || reducedMotion.matches) {
+    if (!artwork.isConnected || image !== current || reducedMotion.matches || current.getAnimations().length) {
       clear();
       return;
     }
-    strength += ((pointer?.inside ? 1 : 0) - strength) * .13;
-    if (strength < .012) {
+    const delta = previousTime ? Math.min(time - previousTime, 48) : 16;
+    previousTime = time;
+    const target = pointer.inside ? 1 : 0;
+    strength += (target - strength) * (1 - Math.exp(-delta / 130));
+    if (strength < .015) {
       clear();
       return;
     }
@@ -86,11 +94,48 @@ export function bindGalleryParticles(artwork) {
     const height = fit.objectFit === 'fill' ? box.height : image.naturalHeight * scale;
     const left = box.left - stage.left + (box.width - width) / 2;
     const top = box.bottom - stage.top - height;
-    const dots = outlineFor(image, fit.clipPath, width / height);
-    if (!dots.length) {
+    const mask = readSilhouette(image, fit.clipPath);
+    if (!mask || !width || !height) {
       clear();
       return;
     }
+
+    const radius = Math.min(112, width * .29);
+    const centerX = pointer.x - left;
+    const centerY = pointer.y - top;
+    const fragments = [];
+    const vertex = (column, row) => [
+      left + (column + .46 * (noise(column, row) - .5)) * shardSize,
+      top + (row + .46 * (noise(row, column + 12) - .5)) * shardSize
+    ];
+    for (let row = Math.max(0, Math.floor((centerY - radius) / shardSize)); row * shardSize < Math.min(height, centerY + radius); row++) {
+      for (let column = Math.max(0, Math.floor((centerX - radius) / shardSize)); column * shardSize < Math.min(width, centerX + radius); column++) {
+        const northwest = vertex(column, row);
+        const northeast = vertex(column + 1, row);
+        const southeast = vertex(column + 1, row + 1);
+        const southwest = vertex(column, row + 1);
+        for (const points of [[northwest, northeast, southeast], [northwest, southeast, southwest]]) {
+          const x = (points[0][0] + points[1][0] + points[2][0]) / 3;
+          const y = (points[0][1] + points[1][1] + points[2][1]) / 3;
+          const distance = Math.hypot(x - pointer.x, y - pointer.y);
+          const seed = noise(x, y);
+          const spread = (1 - distance / radius) * strength;
+          if (spread < .09 + seed * .24 || !mask.opaque((x - left) / width, (y - top) / height)) continue;
+          const angle = Math.atan2(y - pointer.y, x - pointer.x);
+          const travel = spread * (38 + seed * 83);
+          fragments.push({ points, x, y, spread, seed, dx: Math.cos(angle) * travel,
+            dy: Math.sin(angle) * travel + spread * seed * 38 });
+        }
+      }
+    }
+    if (!fragments.length) {
+      image.classList.remove('gallery-fractured');
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (pointer.inside) frame = requestAnimationFrame(draw);
+      else clear();
+      return;
+    }
+
     const dpr = Math.min(devicePixelRatio, 1.5);
     const pixelWidth = Math.round(stage.width * dpr);
     const pixelHeight = Math.round(stage.height * dpr);
@@ -98,20 +143,33 @@ export function bindGalleryParticles(artwork) {
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     context.clearRect(0, 0, stage.width, stage.height);
-    for (const dot of dots) {
-      const x = left + dot.x * width;
-      const y = top + dot.y * height;
-      const falloff = 1 - Math.hypot(x - pointer.x, y - pointer.y) / 135;
-      if (falloff <= 0) continue;
-      const amount = strength * Math.sqrt(falloff);
-      const distance = amount * (11 + dot.seed * 59);
-      const drift = Math.sin(time / 390 + dot.seed * 33) * amount * 6;
-      const radius = .7 + dot.seed * 1.85;
-      context.fillStyle = dot.color;
-      context.globalAlpha = amount * (.5 + dot.seed * .45);
-      context.fillRect(x + dot.dx * distance + drift, y + dot.dy * distance - amount * dot.seed * 18, radius, radius);
+    context.save();
+    if (mask.polygon) {
+      trace(context, mask.polygon.map(([x, y]) => [left + x * width, top + y * height]));
+      context.clip();
     }
-    context.globalAlpha = 1;
+    context.drawImage(image, left, top, width, height);
+    context.globalCompositeOperation = 'destination-out';
+    for (const { points } of fragments) {
+      trace(context, points);
+      context.fill();
+    }
+    context.restore();
+
+    // Draw the actual stone texture in each detached triangle.
+    for (const { points, x, y, spread, seed, dx, dy } of fragments) {
+      context.save();
+      context.translate(x + dx, y + dy);
+      context.rotate((seed - .5) * spread * 1.9);
+      context.translate(-x, -y);
+      trace(context, points);
+      context.clip();
+      context.drawImage(image, left, top, width, height);
+      context.restore();
+      context.fillStyle = 'rgba(247,241,225,' + spread * .85 + ')';
+      context.fillRect(x + dx * 1.35, y + dy * 1.38, 1 + seed * 2, 1 + seed);
+    }
+    image.classList.add('gallery-fractured');
     frame = requestAnimationFrame(draw);
   };
 
