@@ -864,23 +864,27 @@ function bindReferenceSearch(board){
     status.textContent='搜尋中…';
     results.replaceChildren();
     try{
-      const response=await fetch('/api/reference-search?'+new URLSearchParams({q:form.elements.q.value}),{signal:controller.signal});
+      const params=new URLSearchParams({q:form.elements.q.value.trim(),page_size:'16',mature:'false',license:'cc0,pdm,by,by-sa'});
+      const response=await fetch('https://api.openverse.org/v1/images/?'+params,{signal:controller.signal});
+      if(!response.ok)throw new Error('暫時連不上 Openverse，請稍後再試。');
       const data=await response.json();
-      if(!response.ok)throw new Error(data.error);
       if(controller.signal.aborted)return;
-      status.textContent=data.results.length?'':'找不到可加入的圖片，試試英文關鍵字。';
-      for(const item of data.results){
+      const matches=data.results.map(item=>({...item,source:safeUrl(item.foreign_landing_url),licenseUrl:safeUrl(item.license_url),version:item.license_version}))
+        .filter(item=>item.source&&item.licenseUrl&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item.id));
+      status.textContent=matches.length?'':'找不到可加入的圖片，試試英文關鍵字。';
+      for(const item of matches){
+        const thumbnail='https://api.openverse.org/v1/images/'+item.id+'/thumb/';
         const card=document.createElement('article');
         const title=item.title||'未命名圖片';
         const author=item.creator||'作者未標示';
         const license=(item.license==='by'||item.license==='by-sa'?'CC '+item.license:item.license).toUpperCase()+' '+item.version;
-        card.innerHTML=`<a href="${escapeHtml(item.source)}" target="_blank" rel="noopener"><img src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(title)}" loading="lazy"></a><p><strong>${escapeHtml(title)}</strong><br>${escapeHtml(author)} · <a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener">${escapeHtml(license.trim())}</a></p><button type="button">加到參考板</button>`;
+        card.innerHTML=`<a href="${escapeHtml(item.source)}" target="_blank" rel="noopener"><img src="${thumbnail}" alt="${escapeHtml(title)}" loading="lazy"></a><p><strong>${escapeHtml(title)}</strong><br>${escapeHtml(author)} · <a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener">${escapeHtml(license.trim())}</a></p><button type="button">加到參考板</button>`;
         const button=card.querySelector('button');
         button.addEventListener('click',async()=>{
           button.disabled=true;
           status.textContent='正在加入圖片…';
           try{
-            const image=await fetch('/api/reference-search?'+new URLSearchParams({image:item.id}));
+            const image=await fetch(thumbnail);
             if(!image.ok)throw new Error();
             const file=await image.blob();
             if(!file.size||file.size>8000000)throw new Error();
