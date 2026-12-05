@@ -1181,6 +1181,9 @@ body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify
   grid-area: categories;
   position: relative;
   z-index: 5;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   margin: 0;
   justify-content: center;
   gap: .35rem .9rem;
@@ -1197,6 +1200,10 @@ body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify
 #characters .gallery-filters button:is(:hover,[aria-pressed="true"]) {
   color: #143f4b;
   border-bottom-color: #143f4b;
+}
+#characters .gallery-filters button:focus-visible {
+  outline: 2px solid #143f4b;
+  outline-offset: 3px;
 }
 @media (min-width: 1000px) {
   #characters .character-showcase .gallery-filters {
