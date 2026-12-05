@@ -982,3 +982,6 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 .board-swatch .swatch-copy { display:block; padding:.25rem 0 0; color:#fff; }
 .board-swatch .swatch-remove { position:absolute; inset:0 -20px auto auto; min-width:20px; height:20px; opacity:0; }
 .board-swatch:is(:hover,:focus-within) .swatch-remove { opacity:1; }
+
+.creator-tools .reference-search-trigger { background:var(--deep-petrol); color:#fff; border-color:var(--deep-petrol); font-weight:700; }
+.creator-tools .reference-search-trigger:hover { filter:brightness(.9); }
