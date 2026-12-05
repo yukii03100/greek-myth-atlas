@@ -106,7 +106,8 @@ function previewDetails(id){
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   const epic=epicProfiles[id];
   const epicCues=epic?`<dl class="preview-cues"><div><dt>身分</dt><dd>${epic[0]}</dd></div><div><dt>代表物</dt><dd>${epic[1]}</dd></div></dl>`:'';
-  return (cues||epicCues)+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`;
+  const modelSource=id==='athena'?'<a class="preview-model-source" href="https://open.smk.dk/artwork/image/kas255" target="_blank" rel="noopener noreferrer">石膏像掃描 · 丹麥國家美術館 SMK（KAS255）</a>':'';
+  return (cues||epicCues)+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`+modelSource;
 }
 function home(){
   if(filter<0)filter=0;
@@ -120,6 +121,12 @@ function home(){
   <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
+function mountGalleryModel(artwork, id){
+  if(id!=='athena')return;
+  artwork.append(document.createElement('athena-gallery-model'));
+  import('./athena-gallery-model.js').catch(()=>{});
+}
+
 function bindCharacterPreview(){
   const picker=document.querySelector('.character-picker');
   const preview=document.querySelector('.character-preview');
@@ -129,6 +136,7 @@ function bindCharacterPreview(){
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const artwork=preview.querySelector('.preview-figure');
   const info=preview.querySelector('.preview-info');
+  mountGalleryModel(artwork,current);
   let revision=0;
   let outgoing=[];
   const leave=(element,direction)=>{
@@ -138,6 +146,18 @@ function bindCharacterPreview(){
     layer.classList.add('preview-outgoing');
     layer.setAttribute('aria-hidden','true');
     layer.inert=true;
+    const canvas=element.querySelector('athena-gallery-model canvas');
+    layer.querySelector('athena-gallery-model')?.remove();
+    if(canvas){
+      const snapshot=document.createElement('canvas');
+      snapshot.width=canvas.width;
+      snapshot.height=canvas.height;
+      snapshot.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+      snapshot.getContext('2d').drawImage(canvas,0,0);
+      const fallback=layer.querySelector('img');
+      if(fallback)fallback.style.visibility='hidden';
+      layer.append(snapshot);
+    }
     Object.assign(layer.style,{
       left:bounds.left-area.left+'px', top:bounds.top-area.top+'px',
       width:bounds.width+'px', height:bounds.height+'px'
@@ -168,6 +188,7 @@ function bindCharacterPreview(){
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
+    mountGalleryModel(artwork,id);
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(previewBio(item));
