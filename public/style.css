@@ -1113,9 +1113,7 @@ body:has(#app > #characters) > header .brand::after {
 }
 main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
 #characters { padding-top: 0; }
-#characters .gallery-archive-tools,
 #characters > .other-gods { width: min(90%, 1200px); margin-inline: auto; }
-#characters .gallery-archive-tools { position: relative; padding-block: 1.5rem; }
 #characters .character-showcase { margin: 0; }
 #characters .character-showcase .preview-bio,
 #characters .character-showcase .preview-cues { display: none; }

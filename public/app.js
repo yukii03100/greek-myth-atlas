@@ -117,7 +117,7 @@ function home(){
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
   return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-filters"><select data-gallery-category aria-label="角色分類">${groups.slice(0,3).map((group,index)=>`<option value="${index}"${filter===index?' selected':''}>${group}</option>`).join('')}</select></div><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div><div class="gallery-archive-tools"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -987,7 +987,6 @@ function bindNotes(){
 }
 function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pet)return;pet.querySelector('[data-hermes-talk]')?.addEventListener('click',()=>pet.classList.toggle('is-speaking'));pet.querySelector('[data-hermes-got-it]')?.addEventListener('click',()=>{localStorage.setItem('myths-hermes-intro-seen','1');pet.classList.remove('is-speaking')});pet.querySelector('[data-hermes-minimize]')?.addEventListener('click',()=>pet.classList.toggle('is-minimized'));pet.querySelector('[data-hermes-disable]')?.addEventListener('click',()=>{if(confirm('之後不再顯示赫米斯導覽？可在瀏覽器清除網站資料後恢復。')){localStorage.setItem('myths-hermes-disabled','1');pet.remove()}})}
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function bindCharacterSearch(){document.querySelector('#character-search')?.addEventListener('submit',e=>{e.preventDefault();const value=e.currentTarget.querySelector('input').value.trim().toLowerCase();const hit=value&&(value==='赫爾墨斯'?person('hermes'):people.find(([,name,en])=>name.includes(value)||en.toLowerCase().includes(value)));if(hit)location.hash='character/'+hit[0];else alert('找不到這個角色。')})}
 function render({sharedAtlasEntry=false}={}){
   const route=location.hash.slice(1);
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
@@ -1006,7 +1005,6 @@ function render({sharedAtlasEntry=false}={}){
   }));
   bindNotes();
   bindHermesTour();
-  bindCharacterSearch();
   bindChaosGenealogy();
   for(const a of document.querySelectorAll('nav a')){
     const active=a.getAttribute('href')==='#'+(entry||route==='characters'?'':route);
