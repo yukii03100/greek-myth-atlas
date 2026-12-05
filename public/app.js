@@ -640,7 +640,7 @@ function detail(character){
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
-<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button><button type="button" class="reference-search-trigger" data-reference-search aria-controls="reference-search-panel" aria-expanded="false">找參考圖片</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references"><details class="reference-search" id="reference-search-panel"><summary>搜尋 Openverse 圖片</summary><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></details>${referenceBoard(id,name)}</div></section>
+<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-controls="character-reference-board" aria-expanded="true">收起我的參考板</button><button type="button" class="reference-search-trigger" data-reference-search aria-controls="reference-search-panel" aria-expanded="false">找參考圖片</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><section class="reference-search" id="reference-search-panel" aria-labelledby="reference-search-title" hidden><header><h3 id="reference-search-title">搜尋 Openverse 圖片</h3><button type="button" data-close-reference-search>關閉搜尋</button></header><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></section><div id="character-reference-board" data-creator-content="references"><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</div></section>
 ${atlas&&!epicProfiles[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
 function editor(cover){
@@ -702,11 +702,6 @@ async function uploadBoardFile(file,owner,reference){
 }
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1,credit:item.dataset.credit||undefined})})})}
 async function exportReferenceBoard(board,status,printCopy=false){
-  const panel=board.closest('[data-creator-content="references"]');
-  if(panel?.hidden){
-    panel.hidden=false;
-    board.closest('.board-section').querySelector('[data-creator-panel="references"]').setAttribute('aria-expanded','true');
-  }
   const scale=2,canvas=document.createElement('canvas');canvas.width=board.clientWidth*scale;canvas.height=board.clientHeight*scale;
   const note=document.querySelector('[data-character-note]')?.value.trim()||'';
   const credits=[...board.querySelectorAll('.board-item[data-credit]')].filter(item=>item.dataset.credit).map(item=>[item.dataset.credit,item.dataset.source,item.dataset.license].filter(Boolean).join(' · '));
@@ -851,6 +846,13 @@ function bindBoardSwatches(board,status){
     input.focus();
   });
 }
+function setReferenceBoardOpen(board,open){
+  const panel=board.closest('[data-creator-content="references"]');
+  const button=panel.closest('.board-section').querySelector('[data-creator-panel="references"]');
+  panel.hidden=!open;
+  button.setAttribute('aria-expanded',String(open));
+  button.textContent=open?'收起我的參考板':'展開我的參考板';
+}
 function bindReferenceSearch(board){
   const panel=board.closest('.board-section').querySelector('.reference-search');
   const form=panel.querySelector('form');
@@ -892,6 +894,7 @@ function bindReferenceSearch(board){
             if(!board.isConnected)return;
             const empty=board.querySelector('.board-empty');if(empty)empty.hidden=true;
             board.insertAdjacentHTML('beforeend',boardImageCard(savedItem,(saved[board.dataset.owner]?.refs||[]).length-1));
+            setReferenceBoardOpen(board,true);
             button.textContent='已加入';
             status.textContent='已加到參考板。';
           }catch{
@@ -907,16 +910,24 @@ function bindReferenceSearch(board){
   }
   form.addEventListener('submit',event=>{event.preventDefault();search()});
   const trigger=board.closest('.board-section').querySelector('[data-reference-search]');
-  trigger.addEventListener('click',()=>{
-    const container=panel.closest('[data-creator-content="references"]');
-    container.hidden=false;
-    board.closest('.board-section').querySelector('[data-creator-panel="references"]').setAttribute('aria-expanded','true');
-    panel.open=true;
-    form.elements.q.focus();
-  });
-  panel.addEventListener('toggle',()=>{
-    trigger.setAttribute('aria-expanded',String(panel.open));
-    if(panel.open&&!request)search();
+  function setSearchOpen(open){
+    panel.hidden=!open;
+    trigger.setAttribute('aria-expanded',String(open));
+    trigger.textContent=open?'收起圖片搜尋':'找參考圖片';
+    if(open){
+      form.elements.q.focus();
+      if(!request)search();
+    }else{
+      trigger.focus();
+    }
+  }
+  trigger.addEventListener('click',()=>setSearchOpen(panel.hidden));
+  panel.querySelector('[data-close-reference-search]').addEventListener('click',()=>setSearchOpen(false));
+  panel.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      event.preventDefault();
+      setSearchOpen(false);
+    }
   });
 }
 function bindBoard(){
@@ -933,6 +944,10 @@ function bindBoard(){
   });
   workspace?.querySelectorAll('[data-creator-panel]').forEach(button=>button.addEventListener('click',()=>{
     const panel=workspace.querySelector('[data-creator-content="'+button.dataset.creatorPanel+'"]');
+    if(button.dataset.creatorPanel==='references'){
+      setReferenceBoardOpen(board,panel.hidden);
+      return;
+    }
     panel.hidden=!panel.hidden;
     button.setAttribute('aria-expanded',String(!panel.hidden));
     if(button.dataset.creatorPanel==='notes'&&!panel.hidden)panel.querySelector('textarea').focus();

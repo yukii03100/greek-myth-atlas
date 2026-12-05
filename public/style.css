@@ -79,7 +79,7 @@ html,body{overflow-x:hidden}
 @media(max-width:680px){.poster{height:auto;min-height:0}.poster .hero-reference{width:100%;height:auto;object-fit:contain;object-position:center}}
 
 /* PureRef-style paste canvas */
-.board-section{border-bottom:0}.board-help{margin:.2rem 0 1rem;color:#625951}.reference-board{position:relative;min-height:680px;overflow:hidden;background-color:#191919;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:24px 24px;outline:0;transition:box-shadow .2s}.reference-board:focus,.reference-board.is-over{box-shadow:0 0 0 3px var(--deep-petrol)}.board-empty{position:absolute;inset:0;display:grid;place-items:center;color:#777;pointer-events:none}.board-item{position:absolute;touch-action:none;user-select:none;line-height:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.38))}.board-item img{display:block;width:100%;height:auto;max-height:none;background:transparent;pointer-events:none}.board-delete{position:absolute;right:-10px;top:-10px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;color:#111;font:700 20px/28px Arial;opacity:0;transition:opacity .15s}.board-item:hover .board-delete,.board-item:focus-within .board-delete{opacity:1}.board-resize{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-right:3px solid #fff;border-bottom:3px solid #fff;cursor:nwse-resize}.story-copy>a{text-decoration:none;color:inherit}.story-copy>a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}@media(max-width:680px){.reference-board{min-height:560px}.board-delete{opacity:1}}
+.board-section{border-bottom:0}.board-help{margin:.2rem 0 1rem;color:#625951}.reference-board{position:relative;min-height:680px;overflow:hidden;border:1px solid #cbd4d5;background-color:#f7f9f9;background-image:linear-gradient(rgba(25,62,68,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(25,62,68,.085) 1px,transparent 1px);background-size:24px 24px;outline:0;transition:box-shadow .2s}.reference-board:focus,.reference-board.is-over{box-shadow:0 0 0 3px var(--deep-petrol)}.board-empty{position:absolute;inset:0;display:grid;place-items:center;color:#777;pointer-events:none}.board-item{position:absolute;touch-action:none;user-select:none;line-height:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.38))}.board-item img{display:block;width:100%;height:auto;max-height:none;background:transparent;pointer-events:none}.board-delete{position:absolute;right:-10px;top:-10px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;color:#111;font:700 20px/28px Arial;opacity:0;transition:opacity .15s}.board-item:hover .board-delete,.board-item:focus-within .board-delete{opacity:1}.board-resize{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-right:3px solid var(--deep-petrol);border-bottom:3px solid var(--deep-petrol);filter:drop-shadow(0 0 1px #fff);cursor:nwse-resize}.story-copy>a{text-decoration:none;color:inherit}.story-copy>a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}@media(max-width:680px){.reference-board{min-height:560px}.board-delete{opacity:1}}
 
 /* Final layered hero: complete object silhouettes, no sliced bitmap seams. */
 .poster:has(.hero-layers){position:relative;display:block;height:min(720px,calc(100svh - 80px));min-height:560px;overflow:hidden;margin-bottom:72px;background:#fff}.poster:has(.hero-layers) .hero-underlay{position:absolute;inset:6% 8%;opacity:.04;z-index:0}.poster:has(.hero-layers) .hero-underlay img{display:block;height:100%;width:100%;object-fit:contain;filter:grayscale(1)}.poster:has(.hero-layers) .hero-layers{position:absolute;inset:0;overflow:hidden;z-index:2}.poster:has(.hero-layers) .hero-fragment{position:absolute;display:block;inset:auto;background:none;clip-path:none;object-fit:contain;max-width:none;animation:fragment-in .72s cubic-bezier(.2,.72,.2,1) both;animation-delay:calc(var(--i) * 34ms);will-change:transform,opacity}.fragment-blue-disc{left:8%;top:18%;width:39%;aspect-ratio:1;border-radius:50%;background:var(--deep-petrol)!important;z-index:0}.fragment-blue-paper{left:37%;top:13%;width:11%;height:62%;background:var(--deep-petrol)!important;clip-path:polygon(18% 0,100% 8%,82% 100%,0 88%);z-index:1}.fragment-spear{left:2%;top:5%;width:18%;height:78%;z-index:4}.fragment-temple{left:40%;top:3%;width:20%;height:71%;z-index:2}.fragment-athena{left:3%;top:-3%;width:55%;height:103%;z-index:5}.fragment-shield{left:27%;bottom:-29%;width:49%;height:72%;z-index:8}.fragment-olive-left{left:-1%;bottom:5%;width:35%;height:25%;z-index:10}.fragment-olive-right{left:43%;bottom:1%;width:38%;height:25%;z-index:10}.fragment-rubble-left{left:4%;bottom:-3%;width:24%;height:18%;z-index:11}.fragment-rubble-right{left:57%;bottom:-5%;width:20%;height:17%;z-index:11}.fragment-letter-m,.fragment-letter-y,.fragment-letter-t,.fragment-letter-h,.fragment-letter-s{top:30%;z-index:7;color:#0b0b0b;font:900 clamp(5.7rem,13vw,11.5rem)/.76 Arial Black,Impact,sans-serif;letter-spacing:-.12em}.fragment-letter-m{left:45%}.fragment-letter-y{left:56%}.fragment-letter-t{left:67%}.fragment-letter-h{left:77%}.fragment-letter-s{left:89%}.fragment-fine-line{right:3%;bottom:10%;width:22%;height:1px;background:#111!important;z-index:12;transform:rotate(-8deg)}
@@ -903,8 +903,11 @@ img[src="/apollo-versailles.jpg"] {
 .preview-cues dd { margin: 0; }
 
 .board-palette { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:0 0 .75rem; }
-.reference-search { margin:0 0 1rem; padding:.8rem 0; border-block:1px solid #ddd; }
-.reference-search summary { cursor:pointer; color:var(--deep-petrol); font-weight:700; }
+.reference-search { margin:0 0 1rem; padding:1rem; border:1px solid #a8c4c8; background:#f2f8f8; }
+.reference-search[hidden] { display:none; }
+.reference-search > header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+.reference-search h3 { margin:0; color:var(--deep-petrol); }
+.reference-search [data-close-reference-search] { min-height:44px; }
 .reference-search form { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem; margin:.75rem 0; }
 .reference-search form label { flex:1 1 12rem; }
 .reference-search form input { display:block; width:100%; }
@@ -916,7 +919,7 @@ img[src="/apollo-versailles.jpg"] {
 .board-image-credit { display:block; padding:.25rem; background:#fff; font-size:.7rem; line-height:1.3; overflow-wrap:anywhere; }
 .board-palette label { font-weight:700; }
 .board-palette input[name="hex"] { width:9rem; min-width:0; padding:.45rem .6rem; font-family:monospace; }
-.board-swatch { position:absolute; display:grid; justify-items:center; width:64px; color:#fff; }
+.board-swatch { position:absolute; display:grid; justify-items:center; width:64px; color:var(--deep-petrol); }
 .board-swatch button { min-width:24px; padding:0 .3rem; border:0; background:transparent; color:inherit; line-height:1; }
 .board-swatch button:focus-visible { outline:2px solid #267991; outline-offset:-2px; }
 .board-swatch .swatch-move { cursor:grab; touch-action:none; user-select:none; }
@@ -979,9 +982,11 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 
 .board-palette input[type="color"] { width:5rem; height:3.25rem; padding:.15rem; cursor:pointer; border:1px solid #8d8d8d; border-radius:4px; background:#fff; }
 
-.board-swatch .swatch-copy { display:block; padding:.25rem 0 0; color:#fff; }
+.board-swatch .swatch-copy { display:block; padding:.25rem 0 0; color:var(--deep-petrol); }
 .board-swatch .swatch-remove { position:absolute; inset:0 -20px auto auto; min-width:20px; height:20px; opacity:0; }
 .board-swatch:is(:hover,:focus-within) .swatch-remove { opacity:1; }
 
-.creator-tools .reference-search-trigger { background:var(--deep-petrol); color:#fff; border-color:var(--deep-petrol); font-weight:700; }
-.creator-tools .reference-search-trigger:hover { filter:brightness(.9); }
+.board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger) { color:var(--deep-petrol); border-color:var(--deep-petrol); }
+.board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger)[aria-expanded="true"] { background:#d7eeee; color:var(--deep-petrol); }
+.board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):hover { background:#eaf5f5; }
+.board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):focus-visible { outline:2px solid var(--deep-petrol); outline-offset:3px; }
