@@ -11,6 +11,40 @@ const volume=(work,n)=>link(book(work,n),'第 '+n+' 卷');
 const starter={athena:[{image:'athena-detail.jpg',note:'頭盔輪廓與衣褶。羅馬時期大理石雅典娜像細節。',source:met},{image:'athena-armored-figure.jpg',note:'穿愛奧尼式 Chiton 的青銅雅典娜。',source:'https://www.metmuseum.org/art/collection/search/244457'}],odysseus:[{image:'odysseus.jpg',note:'陶壺上的弓箭手，可能是奧德修斯。',source:'https://www.metmuseum.org/art/collection/search/251485'}]};
 let filter=-1;
 let focusPerson='athena';
+const galleryTones={
+  "hermes": "#234365",
+  "athena": "#164956",
+  "zeus": "#42417c",
+  "hera": "#75456c",
+  "apollo": "#a56616",
+  "poseidon": "#08727e",
+  "aphrodite": "#a24769",
+  "demeter": "#786621",
+  "ares": "#932f35",
+  "artemis": "#496645",
+  "hephaestus": "#965133",
+  "hestia": "#b16e48",
+  "dionysus": "#582f6d",
+  "hades": "#343340",
+  "persephone": "#786095",
+  "chaos": "#424753",
+  "nyx": "#202d53",
+  "erebus": "#422e46",
+  "gaia": "#526032",
+  "uranus": "#38608b",
+  "cronus": "#605849",
+  "rhea": "#8c6856",
+  "achilles": "#9f4832",
+  "hector": "#7b353a",
+  "patroclus": "#63768e",
+  "agamemnon": "#806124",
+  "odysseus": "#246077",
+  "penelope": "#925771",
+  "telemachus": "#547982",
+  "circe": "#6c3468",
+  "calypso": "#356e64",
+  "polyphemus": "#555a3b"
+};
 const mainOlympians=['zeus','hera','poseidon','demeter','athena','apollo','artemis','ares','aphrodite','hephaestus','hermes','dionysus'];
 const symbolMeta={
   zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['bow','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['spear','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['dove','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
@@ -138,6 +172,18 @@ function bindCharacterPreview(){
   const info=preview.querySelector('.preview-info');
   const color=preview.querySelector('.gallery-color');
   preview.dataset.character=current;
+  preview.style.setProperty('--gallery-tone',galleryTones[current]);
+  const menu=document.querySelector('.gallery-filters');
+  let openedByHover=false;
+  menu.addEventListener('pointerenter',event=>{
+    if(event.pointerType!=='mouse'||menu.open)return;
+    openedByHover=true;
+    menu.open=true;
+  });
+  menu.addEventListener('pointerleave',()=>{
+    if(openedByHover&&!menu.querySelector('.gallery-options').contains(document.activeElement))menu.open=false;
+    openedByHover=false;
+  });
   mountGalleryModel(artwork,current);
   let revision=0;
   let outgoing=[];
@@ -191,9 +237,21 @@ function bindCharacterPreview(){
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
     mountGalleryModel(artwork,id);
+    const oldTone=galleryTones[current];
     preview.dataset.character=id;
+    preview.style.setProperty('--gallery-tone',galleryTones[id]);
+    color.querySelector('.gallery-color-wipe')?.remove();
     if(!motionPreference.matches){
       const easing='cubic-bezier(.16,1,.3,1)';
+      const wipe=document.createElement('div');
+      wipe.className='gallery-color-wipe';
+      wipe.style.backgroundColor=oldTone;
+      color.append(wipe);
+      const sweep=wipe.animate([
+        {clipPath:'inset(0)'},
+        {clipPath:direction>0?'inset(0 100% 0 0)':'inset(0 0 0 100%)'}
+      ],{duration:450,easing,fill:'forwards'});
+      sweep.onfinish=()=>wipe.remove();
       for(const [layer,distance,duration] of [[color,22,620],[artwork,85,470]]){
         layer.getAnimations().filter(animation=>animation.id==='gallery-depth').forEach(animation=>animation.cancel());
         const motion=layer.animate([{transform:'translateX('+direction*distance+'px) scale(.975)'},{transform:'none'}],{duration,easing});

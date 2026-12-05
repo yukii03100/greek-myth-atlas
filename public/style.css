@@ -1242,22 +1242,17 @@ athena-gallery-model canvas { display: block; width: 100%; height: 100%; }
   text-decoration: underline;
   text-underline-offset: .25em;
 }
+#characters .gallery-color-wipe { position: absolute; inset: 0; }
 #characters .gallery-color {
   position: absolute;
   inset: 0 29% 27% 23%;
   z-index: 0;
   pointer-events: none;
   background-color: var(--gallery-tone, #354e73);
-  transition: background-color .48s ease, translate .5s ease;
+  transition: translate .5s ease;
 }
-#characters [data-character="hermes"] { --gallery-tone: #234365; }
-#characters [data-character="athena"] { --gallery-tone: #164956; }
-#characters [data-character="zeus"] { --gallery-tone: #3e3d72; }
-#characters [data-character="hera"] { --gallery-tone: #644860; }
-#characters [data-character="poseidon"] { --gallery-tone: #175b68; }
-#characters [data-character="apollo"] { --gallery-tone: #8a591d; }
 @media (min-width: 1000px) {
-  #characters .gallery-color { inset: 0 53.5% 11% 24%; }
+  #characters .gallery-color { inset: 0 53.5% 19% 24%; }
   #characters .character-showcase .preview-art { inset-inline: 24% 36%; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
