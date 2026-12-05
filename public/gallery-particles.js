@@ -103,6 +103,13 @@ export function bindGalleryParticles(artwork) {
     const radius = Math.min(112, width * .29);
     const centerX = pointer.x - left;
     const centerY = pointer.y - top;
+    const blastRadius = radius * .72 * strength;
+    const boundary = Array.from({ length: 22 }, (_, index) => {
+      const angle = index * Math.PI * 2 / 22;
+      const jagged = .81 + noise(index, 47) * .36;
+      return [pointer.x + Math.cos(angle) * blastRadius * jagged,
+        pointer.y + Math.sin(angle) * blastRadius * jagged];
+    });
     const fragments = [];
     const vertex = (column, row) => [
       left + (column + .46 * (noise(column, row) - .5)) * shardSize,
@@ -122,7 +129,7 @@ export function bindGalleryParticles(artwork) {
           const spread = (1 - distance / radius) * strength;
           if (spread < .09 + seed * .24 || !mask.opaque((x - left) / width, (y - top) / height)) continue;
           const angle = Math.atan2(y - pointer.y, x - pointer.x);
-          const travel = spread * (38 + seed * 83);
+          const travel = Math.max(blastRadius - distance, 0) + spread * (50 + seed * 92);
           fragments.push({ points, x, y, spread, seed, dx: Math.cos(angle) * travel,
             dy: Math.sin(angle) * travel + spread * seed * 38 });
         }
@@ -150,13 +157,19 @@ export function bindGalleryParticles(artwork) {
     }
     context.drawImage(image, left, top, width, height);
     context.globalCompositeOperation = 'destination-out';
+    trace(context, boundary);
+    context.fill();
     for (const { points } of fragments) {
       trace(context, points);
       context.fill();
     }
     context.restore();
 
-    // Draw the actual stone texture in each detached triangle.
+    // Keep the exposed part clear even if displaced shards overlap.
+    context.save();
+    trace(context, boundary);
+    context.rect(0, 0, stage.width, stage.height);
+    context.clip('evenodd');
     for (const { points, x, y, spread, seed, dx, dy } of fragments) {
       context.save();
       context.translate(x + dx, y + dy);
@@ -169,6 +182,7 @@ export function bindGalleryParticles(artwork) {
       context.fillStyle = 'rgba(247,241,225,' + spread * .85 + ')';
       context.fillRect(x + dx * 1.35, y + dy * 1.38, 1 + seed * 2, 1 + seed);
     }
+    context.restore();
     image.classList.add('gallery-fractured');
     frame = requestAnimationFrame(draw);
   };
