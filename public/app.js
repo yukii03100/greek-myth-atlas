@@ -640,7 +640,7 @@ function detail(character){
   const symbol=symbolMeta[id];
   return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
-<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references">${referenceBoard(id,name)}</div></section>
+<section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-expanded="true">▧ 我的參考板</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div><div data-creator-content="references"><details class="reference-search"><summary>找參考</summary><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></details>${referenceBoard(id,name)}</div></section>
 ${atlas&&!epicProfiles[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
 function editor(cover){
@@ -667,10 +667,40 @@ function wardrobe(){
 }
 
 function boardLayout(item,index){try{const data=JSON.parse(item.note||'{}');return {x:Number(data.x)||30+(index%4)*190,y:Number(data.y)||30+Math.floor(index/4)*180,w:Number(data.w)||170,z:Number(data.z)||index+1}}catch{return {x:30+(index%4)*190,y:30+Math.floor(index/4)*180,w:170,z:index+1}}}
-function referenceBoard(owner,name){const refs=saved[owner]?.refs||[];return `<form class="board-palette"><label for="board-color">色票</label><input id="board-color" name="color" type="color" value="#c49a6c" aria-label="挑選色票顏色"><input id="board-hex" name="hex" value="#C49A6C" maxlength="12" autocomplete="off" spellcheck="false" aria-label="HEX 色碼"><button type="submit">新增色票</button></form><div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map((item,index)=>{const p=boardLayout(item,index);return `<article class="board-item" data-id="${item.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt=""><button class="board-delete" data-delete="${item.id}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span></article>`}).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`}
-
-async function uploadBoardFile(file,owner){if(!file?.type?.startsWith('image/'))return;const data=new FormData();data.set('owner',owner);data.set('kind','reference');data.set('file',file,file.name||`pasted-${Date.now()}.png`);data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now()}));const response=await fetch('/api/references',{method:'POST',body:data});if(!response.ok)throw new Error((await response.json()).error||'圖片貼上失敗');await loadSaved();render()}
-function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1})})})}
+function boardImageCard(item,index){
+  const p=boardLayout(item,index);
+  let credit='';
+  try{credit=JSON.parse(item.note||'{}').credit||''}catch{}
+  const source=safeUrl(item.source),license=safeUrl(item.license);
+  return `<article class="board-item" data-id="${escapeHtml(item.id)}" data-credit="${escapeHtml(credit)}" data-source="${escapeHtml(source)}" data-license="${escapeHtml(license)}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(credit)}"><button class="board-delete" data-delete="${escapeHtml(item.id)}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span>${credit&&source?`<small class="board-image-credit"><a href="${escapeHtml(source)}" target="_blank" rel="noopener">${escapeHtml(credit)}</a>${license?` · <a href="${escapeHtml(license)}" target="_blank" rel="noopener">授權</a>`:''}</small>`:''}</article>`;
+}
+function referenceBoard(owner,name){
+  const refs=saved[owner]?.refs||[];
+  return `<form class="board-palette"><label for="board-color">色票</label><input id="board-color" name="color" type="color" value="#c49a6c" aria-label="挑選色票顏色"><input id="board-hex" name="hex" value="#C49A6C" maxlength="12" autocomplete="off" spellcheck="false" aria-label="HEX 色碼"><button type="submit">新增色票</button></form><div class="reference-board" data-owner="${owner}" tabindex="0" aria-label="${escapeHtml(name)}的創作參考板">${refs.map(boardImageCard).join('')}<div class="board-empty">${refs.length?'':'在這裡貼上圖片'}</div></div>`;
+}
+async function uploadBoardFile(file,owner,reference){
+  if(!file?.type?.startsWith('image/'))return;
+  const data=new FormData();
+  data.set('owner',owner);
+  data.set('kind','reference');
+  data.set('file',file,file.name||'reference');
+  data.set('note',JSON.stringify({x:35,y:35,w:190,z:Date.now(),credit:reference?.credit}));
+  if(reference){
+    data.set('source',reference.source);
+    data.set('license',reference.license);
+  }
+  const response=await fetch('/api/references',{method:'POST',body:data});
+  const item=await response.json();
+  if(!response.ok)throw new Error(item.error||'圖片貼上失敗');
+  if(reference){
+    const record=saved[owner]??={refs:[]};
+    record.refs.push(item);
+    return item;
+  }
+  await loadSaved();
+  render();
+}
+function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1,credit:item.dataset.credit||undefined})})})}
 async function exportReferenceBoard(board,status,printCopy=false){
   const panel=board.closest('[data-creator-content="references"]');
   if(panel?.hidden){
@@ -679,11 +709,12 @@ async function exportReferenceBoard(board,status,printCopy=false){
   }
   const scale=2,canvas=document.createElement('canvas');canvas.width=board.clientWidth*scale;canvas.height=board.clientHeight*scale;
   const note=document.querySelector('[data-character-note]')?.value.trim()||'';
+  const credits=[...board.querySelectorAll('.board-item[data-credit]')].filter(item=>item.dataset.credit).map(item=>[item.dataset.credit,item.dataset.source,item.dataset.license].filter(Boolean).join(' · '));
   const lines=[];
-  if(note){
+  if(note||credits.length){
     const measure=canvas.getContext('2d');
     measure.font='16px sans-serif';
-    for(const paragraph of note.split('\n')){
+    for(const paragraph of [note,...(credits.length?['圖像來源（Openverse 縮圖）',...credits]:[])].filter(Boolean).join('\n').split('\n')){
       let line='';
       for(const character of paragraph){
         if(line&&measure.measureText(line+character).width>Math.max(40,board.clientWidth-32)){lines.push(line);line=''}
@@ -697,7 +728,7 @@ async function exportReferenceBoard(board,status,printCopy=false){
   const context=canvas.getContext('2d');context.scale(scale,scale);context.fillStyle=getComputedStyle(board).backgroundColor;context.fillRect(0,0,board.clientWidth,board.clientHeight);
   const items=[...board.querySelectorAll('.board-item,.board-swatch')].sort((a,b)=>(Number(a.style.zIndex)||0)-(Number(b.style.zIndex)||0));
   try{
-    for(const item of items){if(item.dataset.hex){const {offsetLeft:x,offsetTop:y,offsetHeight:h}=item;context.fillStyle=item.dataset.hex;const chip=item.querySelector('.swatch-move');const chipBounds=chip.getBoundingClientRect(),cardBounds=item.getBoundingClientRect();context.fillRect(x+chipBounds.left-cardBounds.left,y+chipBounds.top-cardBounds.top,chipBounds.width,chipBounds.height);context.fillStyle='#fff';context.font='12px monospace';context.fillText(item.dataset.hex,x+4,y+h-3);continue}const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,item.offsetHeight)}
+    for(const item of items){if(item.dataset.hex){const {offsetLeft:x,offsetTop:y,offsetHeight:h}=item;context.fillStyle=item.dataset.hex;const chip=item.querySelector('.swatch-move');const chipBounds=chip.getBoundingClientRect(),cardBounds=item.getBoundingClientRect();context.fillRect(x+chipBounds.left-cardBounds.left,y+chipBounds.top-cardBounds.top,chipBounds.width,chipBounds.height);context.fillStyle='#fff';context.font='12px monospace';context.fillText(item.dataset.hex,x+4,y+h-3);continue}const image=item.querySelector('img');if(!image.complete)await image.decode();context.drawImage(image,item.offsetLeft,item.offsetTop,item.offsetWidth,image.offsetHeight)}
     if(notesHeight){
       context.fillStyle='#fff';context.fillRect(0,board.clientHeight,board.clientWidth,notesHeight);
       context.fillStyle='#191919';context.font='bold 16px sans-serif';context.fillText('創作筆記',16,board.clientHeight+26);
@@ -820,12 +851,66 @@ function bindBoardSwatches(board,status){
     input.focus();
   });
 }
+function bindReferenceSearch(board){
+  const panel=board.closest('.board-section').querySelector('.reference-search');
+  const form=panel.querySelector('form');
+  const results=panel.querySelector('.reference-results');
+  const status=panel.querySelector('output');
+  let request;
+  async function search(){
+    request?.abort();
+    const controller=new AbortController();
+    request=controller;
+    status.textContent='搜尋中…';
+    results.replaceChildren();
+    try{
+      const response=await fetch('/api/reference-search?'+new URLSearchParams({q:form.elements.q.value}),{signal:controller.signal});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error);
+      if(controller.signal.aborted)return;
+      status.textContent=data.results.length?'':'找不到可加入的圖片，試試英文關鍵字。';
+      for(const item of data.results){
+        const card=document.createElement('article');
+        const title=item.title||'未命名圖片';
+        const author=item.creator||'作者未標示';
+        const license=(item.license==='by'||item.license==='by-sa'?'CC '+item.license:item.license).toUpperCase()+' '+item.version;
+        card.innerHTML=`<a href="${escapeHtml(item.source)}" target="_blank" rel="noopener"><img src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(title)}" loading="lazy"></a><p><strong>${escapeHtml(title)}</strong><br>${escapeHtml(author)} · <a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener">${escapeHtml(license.trim())}</a></p><button type="button">加到參考板</button>`;
+        const button=card.querySelector('button');
+        button.addEventListener('click',async()=>{
+          button.disabled=true;
+          status.textContent='正在加入圖片…';
+          try{
+            const image=await fetch('/api/reference-search?'+new URLSearchParams({image:item.id}));
+            if(!image.ok)throw new Error();
+            const file=await image.blob();
+            if(!file.size||file.size>8000000)throw new Error();
+            const savedItem=await uploadBoardFile(file,board.dataset.owner,{source:item.source,license:item.licenseUrl,credit:[title,author,license.trim()].join(' · ').slice(0,235)});
+            if(!board.isConnected)return;
+            const empty=board.querySelector('.board-empty');if(empty)empty.hidden=true;
+            board.insertAdjacentHTML('beforeend',boardImageCard(savedItem,(saved[board.dataset.owner]?.refs||[]).length-1));
+            button.textContent='已加入';
+            status.textContent='已加到參考板。';
+          }catch{
+            button.disabled=false;
+            status.textContent='這張圖片暫時無法加入，請試另一張。';
+          }
+        });
+        results.append(card);
+      }
+    }catch(error){
+      if(!controller.signal.aborted)status.textContent=error.message||'搜尋失敗，請稍後再試。';
+    }
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();search()});
+  panel.addEventListener('toggle',()=>{if(panel.open&&!request)search()});
+}
 function bindBoard(){
   const board=document.querySelector('.reference-board');if(!board)return;
   const owner=board.dataset.owner;
   const toolbar=document.querySelector('.board-toolbar'),status=toolbar?.querySelector('output');
   const workspace=board.closest('.board-section');
   bindBoardSwatches(board,status);
+  bindReferenceSearch(board);
   board.addEventListener('pointerdown',event=>{
     const selected=event.target.closest('.board-item');
     board.querySelector('.is-selected')?.classList.remove('is-selected');
@@ -844,7 +929,7 @@ function bindBoard(){
   board.addEventListener('dragleave',()=>board.classList.remove('is-over'));
   board.addEventListener('drop',e=>{e.preventDefault();board.classList.remove('is-over');uploadBoardFile([...e.dataTransfer.files].find(x=>x.type.startsWith('image/')),owner)});
   if(window.interact){
-    window.interact('.board-item').draggable({ignoreFrom:'.board-delete,.board-resize',modifiers:[window.interact.modifiers.restrictRect({restriction:'.reference-board',endOnly:true})],listeners:{start:e=>e.target.style.zIndex=String(Date.now()),move:e=>{const el=e.target;el.style.left=Math.max(0,el.offsetLeft+e.dx)+'px';el.style.top=Math.max(0,el.offsetTop+e.dy)+'px'},end:e=>saveBoardPosition(e.target)}}).resizable({edges:{right:'.board-resize',bottom:'.board-resize'},modifiers:[window.interact.modifiers.aspectRatio({ratio:'preserve'}),window.interact.modifiers.restrictSize({min:{width:80,height:60},max:{width:700,height:700}})],listeners:{move:e=>{e.target.style.width=e.rect.width+'px'},end:e=>saveBoardPosition(e.target)}});return;
+    window.interact('.board-item').draggable({ignoreFrom:'.board-delete,.board-resize,a',modifiers:[window.interact.modifiers.restrictRect({restriction:'.reference-board',endOnly:true})],listeners:{start:e=>e.target.style.zIndex=String(Date.now()),move:e=>{const el=e.target;el.style.left=Math.max(0,el.offsetLeft+e.dx)+'px';el.style.top=Math.max(0,el.offsetTop+e.dy)+'px'},end:e=>saveBoardPosition(e.target)}}).resizable({edges:{right:'.board-resize',bottom:'.board-resize'},modifiers:[window.interact.modifiers.aspectRatio({ratio:'preserve'}),window.interact.modifiers.restrictSize({min:{width:80,height:60},max:{width:700,height:700}})],listeners:{move:e=>{e.target.style.width=e.rect.width+'px'},end:e=>saveBoardPosition(e.target)}});return;
   }
   board.querySelectorAll('.board-item').forEach(item=>item.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const resizing=e.target.classList.contains('board-resize');const startX=e.clientX,startY=e.clientY,startLeft=item.offsetLeft,startTop=item.offsetTop,startWidth=item.offsetWidth;item.setPointerCapture(e.pointerId);item.style.zIndex=String(Date.now());const move=ev=>{if(resizing)item.style.width=Math.max(80,startWidth+ev.clientX-startX)+'px';else{item.style.left=Math.max(0,startLeft+ev.clientX-startX)+'px';item.style.top=Math.max(0,startTop+ev.clientY-startY)+'px'}};const end=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',end);saveBoardPosition(item)};item.addEventListener('pointermove',move);item.addEventListener('pointerup',end)}));
 }

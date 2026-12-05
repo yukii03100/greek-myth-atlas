@@ -903,6 +903,17 @@ img[src="/apollo-versailles.jpg"] {
 .preview-cues dd { margin: 0; }
 
 .board-palette { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:0 0 .75rem; }
+.reference-search { margin:0 0 1rem; padding:.8rem 0; border-block:1px solid #ddd; }
+.reference-search summary { cursor:pointer; color:var(--deep-petrol); font-weight:700; }
+.reference-search form { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem; margin:.75rem 0; }
+.reference-search form label { flex:1 1 12rem; }
+.reference-search form input { display:block; width:100%; }
+.reference-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:.75rem; max-height:32rem; overflow:auto; }
+.reference-results article { display:flex; flex-direction:column; gap:.4rem; padding:.6rem; border:1px solid #ddd; }
+.reference-results img { display:block; width:100%; height:140px; object-fit:contain; background:#f5f5f5; }
+.reference-results p { margin:0; font-size:.85rem; overflow-wrap:anywhere; }
+.reference-results button { margin-top:auto; }
+.board-image-credit { display:block; padding:.25rem; background:#fff; font-size:.7rem; line-height:1.3; overflow-wrap:anywhere; }
 .board-palette label { font-weight:700; }
 .board-palette input[name="hex"] { width:9rem; min-width:0; padding:.45rem .6rem; font-family:monospace; }
 .board-swatch { position:absolute; display:grid; justify-items:center; width:64px; color:#fff; }
