@@ -117,8 +117,8 @@ function home(){
   const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-filters"><select data-gallery-category aria-label="角色分類">${groups.slice(0,3).map((group,index)=>`<option value="${index}"${filter===index?' selected':''}>${group}</option>`).join('')}</select></div><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}</summary><div class="gallery-options">${groups.slice(0,3).map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function mountGalleryModel(artwork, id){
@@ -136,10 +136,12 @@ function bindCharacterPreview(){
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const artwork=preview.querySelector('.preview-figure');
   const info=preview.querySelector('.preview-info');
+  const color=preview.querySelector('.gallery-color');
+  preview.dataset.character=current;
   mountGalleryModel(artwork,current);
   let revision=0;
   let outgoing=[];
-  const leave=(element,direction)=>{
+  const leave=(element,direction,distance)=>{
     const area=preview.getBoundingClientRect();
     const bounds=element.getBoundingClientRect();
     const layer=element.cloneNode(true);
@@ -164,7 +166,7 @@ function bindCharacterPreview(){
     });
     preview.append(layer);
     const animation=layer.animate([{opacity:1,transform:'translateX(0)'},{
-      opacity:0,transform:`translateX(${-direction*24}px)`
+      opacity:0,transform:`translateX(${-direction*distance}px)`
     }],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
     animation.onfinish=()=>layer.remove();
     return layer;
@@ -182,13 +184,22 @@ function bindCharacterPreview(){
     const swap=()=>{
     if(update!==revision||!preview.isConnected)return;
     outgoing.forEach(layer=>layer.remove());
-    outgoing=motionPreference.matches?[]:[leave(artwork,direction),leave(info,direction)];
+    outgoing=motionPreference.matches?[]:[leave(artwork,direction,90),leave(info,direction,24)];
     preview.style.setProperty('--slide-in',direction*24+'px');
     options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
     mountGalleryModel(artwork,id);
+    preview.dataset.character=id;
+    if(!motionPreference.matches){
+      const easing='cubic-bezier(.16,1,.3,1)';
+      for(const [layer,distance,duration] of [[color,22,620],[artwork,85,470]]){
+        layer.getAnimations().filter(animation=>animation.id==='gallery-depth').forEach(animation=>animation.cancel());
+        const motion=layer.animate([{transform:'translateX('+direction*distance+'px) scale(.975)'},{transform:'none'}],{duration,easing});
+        motion.id='gallery-depth';
+      }
+    }
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(previewBio(item));
@@ -1097,12 +1108,22 @@ app.addEventListener('click',e=>{
   const del=e.target.closest('[data-delete]');if(del){if(confirm('確定刪除這張圖與筆記？'))fetch('/api/references/'+del.dataset.delete,{method:'DELETE'}).then(loadSaved).then(render);return}
   const edit=e.target.closest('[data-edit]');if(edit){const item=Object.values(saved).flatMap(x=>[x.cover,...x.refs].filter(Boolean)).find(x=>x.id===edit.dataset.edit);if(!item)return;const note=prompt('修改筆記',item.note||'');if(note===null)return;const source=prompt('修改來源連結',item.source||'');if(source===null)return;const license=prompt('修改授權資訊',item.license||'');if(license===null)return;fetch('/api/references/'+item.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note,source,license})}).then(loadSaved).then(render);return}
 });
-app.addEventListener('change',event=>{
+app.addEventListener('click',event=>{
   const category=event.target.closest('[data-gallery-category]');
   if(!category)return;
-  filter=Number(category.value);
+  filter=Number(category.dataset.galleryCategory);
   render();
-  app.querySelector('[data-gallery-category]').focus({preventScroll:true});
+  app.querySelector('.gallery-filters summary').focus({preventScroll:true});
+});
+document.addEventListener('click',event=>{
+  const menu=app.querySelector('.gallery-filters[open]');
+  if(menu&&!menu.contains(event.target))menu.open=false;
+});
+app.addEventListener('keydown',event=>{
+  const menu=event.target.closest('.gallery-filters[open]');
+  if(!menu||event.key!=='Escape')return;
+  menu.open=false;
+  menu.querySelector('summary').focus();
 });
 window.addEventListener('hashchange',()=>{render();location.hash==='#characters'?document.querySelector('#characters').scrollIntoView():window.scrollTo(0,0)});
 loadSaved().then(render);
