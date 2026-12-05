@@ -37,7 +37,7 @@ function readSilhouette(image, clip) {
   return mask;
 }
 
-const shardSize = 10;
+const shardSize = 8;
 const fractureOutline = [
   [-1.13, -.46], [-.63, -.51], [-.68, -.9], [-.25, -.68],
   [.26, -1.18], [.31, -.66], [.81, -.8], [.65, -.38],
@@ -107,7 +107,7 @@ export function bindGalleryParticles(artwork) {
       return;
     }
 
-    const radius = Math.min(57, width * .16);
+    const radius = Math.min(40, width * .115);
     const centerX = pointer.x - left;
     const centerY = pointer.y - top;
     const blastRadius = radius * .72 * strength;
@@ -133,7 +133,7 @@ export function bindGalleryParticles(artwork) {
           const spread = (1 - distance / radius) * strength;
           if (spread < .09 + seed * .24 || !mask.opaque((x - left) / width, (y - top) / height)) continue;
           const angle = Math.atan2(y - pointer.y, x - pointer.x);
-          const travel = Math.max(blastRadius - distance, 0) + spread * (25 + seed * 47);
+          const travel = Math.max(blastRadius - distance, 0) + spread * (18 + seed * 32);
           fragments.push({ points, x, y, spread, seed, dx: Math.cos(angle) * travel,
             dy: Math.sin(angle) * travel + spread * seed * 38 });
         }
