@@ -5,6 +5,7 @@ import {epicProfiles} from './epic-profiles.js?v=1';
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>';
+const uiIcon=name=>'<img class="ui-icon" src="/icons/dooicons/'+name+'.svg" alt="" aria-hidden="true" width="18" height="18">';
 const person=id=>people.find(row=>row[0]===id);
 const personLink=id=>link('#character/'+id,person(id)[1]);
 const volume=(work,n)=>link(book(work,n),'第 '+n+' 卷');
@@ -116,7 +117,7 @@ function figure(item,alt){
   const credit=item.collection
     ? ' · '+link(item.source,'照片來源與授權')+' · '+link(item.collection,'羅浮宮館藏 Ma 2283')
     : item.source?' · <a href="#sources">來源見資料來源</a>':'';
-  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">編輯</button><button data-delete="'+item.id+'">刪除</button></span>':'')+'</figcaption></figure>';
+  return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">'+uiIcon('draw-pencil')+'編輯</button><button data-delete="'+item.id+'">'+uiIcon('delete-dustbin-01')+'刪除</button></span>':'')+'</figcaption></figure>';
 }
 const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:'/hera-campana-cutout.png'};
 function portrait(id){
@@ -140,8 +141,7 @@ function previewDetails(id){
   const cues=design?`<dl class="preview-cues">${design.map((value,index)=>`<div><dt>${['服裝','裝備','象徵'][index]}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
   const epic=epicProfiles[id];
   const epicCues=epic?`<dl class="preview-cues"><div><dt>身分</dt><dd>${epic[0]}</dd></div><div><dt>代表物</dt><dd>${epic[1]}</dd></div></dl>`:'';
-  const modelSource=id==='athena'?'<a class="preview-model-source" href="https://open.smk.dk/artwork/image/kas255" target="_blank" rel="noopener noreferrer">石膏像掃描 · 丹麥國家美術館 SMK（KAS255）</a>':'';
-  return (cues||epicCues)+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 <span aria-hidden="true">→</span></a>`+modelSource;
+  return (cues||epicCues)+`<a class="preview-detail-link" href="#character/${id}">查看完整資料 ${uiIcon('arrow-right')}</a>`;
 }
 function home(){
   if(filter<0)filter=0;
@@ -151,14 +151,8 @@ function home(){
   const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}</summary><div class="gallery-options">${groups.slice(0,3).map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
-}
-
-function mountGalleryModel(artwork, id){
-  if(id!=='athena')return;
-  artwork.append(document.createElement('athena-gallery-model'));
-  import('./athena-gallery-model.js').catch(()=>{});
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.slice(0,3).map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -169,8 +163,6 @@ function bindCharacterPreview(){
   const options=[...picker.querySelectorAll('[data-preview]')];
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const artwork=preview.querySelector('.preview-figure');
-  const info=preview.querySelector('.preview-info');
-  const color=preview.querySelector('.gallery-color');
   preview.dataset.character=current;
   preview.style.setProperty('--gallery-tone',galleryTones[current]);
   const menu=document.querySelector('.gallery-filters');
@@ -184,44 +176,12 @@ function bindCharacterPreview(){
     if(openedByHover&&!menu.querySelector('.gallery-options').contains(document.activeElement))menu.open=false;
     openedByHover=false;
   });
-  mountGalleryModel(artwork,current);
   let revision=0;
-  let outgoing=[];
-  const leave=(element,direction,distance)=>{
-    const area=preview.getBoundingClientRect();
-    const bounds=element.getBoundingClientRect();
-    const layer=element.cloneNode(true);
-    layer.classList.add('preview-outgoing');
-    layer.setAttribute('aria-hidden','true');
-    layer.inert=true;
-    const canvas=element.querySelector('athena-gallery-model canvas');
-    layer.querySelector('athena-gallery-model')?.remove();
-    if(canvas){
-      const snapshot=document.createElement('canvas');
-      snapshot.width=canvas.width;
-      snapshot.height=canvas.height;
-      snapshot.style.cssText='position:absolute;inset:0;width:100%;height:100%';
-      snapshot.getContext('2d').drawImage(canvas,0,0);
-      const fallback=layer.querySelector('img');
-      if(fallback)fallback.style.visibility='hidden';
-      layer.append(snapshot);
-    }
-    Object.assign(layer.style,{
-      left:bounds.left-area.left+'px', top:bounds.top-area.top+'px',
-      width:bounds.width+'px', height:bounds.height+'px'
-    });
-    preview.append(layer);
-    const animation=layer.animate([{opacity:1,transform:'translateX(0)'},{
-      opacity:0,transform:`translateX(${-direction*distance}px)`
-    }],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-    animation.onfinish=()=>layer.remove();
-    return layer;
-  };
+  let entrance;
   const show=id=>{
     const update=++revision;
     if(id===current)return;
     const item=person(id);if(!item)return;
-    const direction=options.findIndex(link=>link.dataset.preview===id)>options.findIndex(link=>link.dataset.preview===current)?1:-1;
     const incoming=document.createElement('template');
     incoming.innerHTML=portrait(id);
     // Import into the active document before decoding. Template documents are inert.
@@ -229,43 +189,21 @@ function bindCharacterPreview(){
     const image=content.querySelector('img');
     const swap=()=>{
     if(update!==revision||!preview.isConnected)return;
-    outgoing.forEach(layer=>layer.remove());
-    outgoing=motionPreference.matches?[]:[leave(artwork,direction,90),leave(info,direction,24)];
-    preview.style.setProperty('--slide-in',direction*24+'px');
+    entrance?.cancel();
     options.forEach(link=>link.classList.toggle('is-active',link.dataset.preview===id));
     preview.querySelector('.preview-figure').href='#character/'+id;
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
-    mountGalleryModel(artwork,id);
-    const oldTone=galleryTones[current];
     preview.dataset.character=id;
     preview.style.setProperty('--gallery-tone',galleryTones[id]);
-    color.querySelector('.gallery-color-wipe')?.remove();
     if(!motionPreference.matches){
-      const easing='cubic-bezier(.16,1,.3,1)';
-      const wipe=document.createElement('div');
-      wipe.className='gallery-color-wipe';
-      wipe.style.backgroundColor=oldTone;
-      color.append(wipe);
-      const sweep=wipe.animate([
-        {clipPath:'inset(0)'},
-        {clipPath:direction>0?'inset(0 100% 0 0)':'inset(0 0 0 100%)'}
-      ],{duration:450,easing,fill:'forwards'});
-      sweep.onfinish=()=>wipe.remove();
-      for(const [layer,distance,duration] of [[color,22,620],[artwork,85,470]]){
-        layer.getAnimations().filter(animation=>animation.id==='gallery-depth').forEach(animation=>animation.cancel());
-        const motion=layer.animate([{transform:'translateX('+direction*distance+'px) scale(.975)'},{transform:'none'}],{duration,easing});
-        motion.id='gallery-depth';
-      }
+      entrance=artwork.animate([{opacity:.35},{opacity:1}],{duration:230,easing:'ease-out'});
     }
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
     preview.querySelector('.preview-en').textContent=item[2];
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(previewBio(item));
     preview.querySelector('.preview-details').innerHTML=previewDetails(id);
     preview.querySelector('.preview-watermark').textContent=item[2];
-    preview.classList.remove('is-changing');
-    void preview.offsetWidth;
-    preview.classList.add('is-changing');
     current=id;
     };
     if(image){
@@ -294,11 +232,13 @@ function bindCharacterPreview(){
   const controls=document.createElement('div');
   controls.className='character-controls';
   picker.before(controls);
-  const makeArrow=(step,label,glyph)=>{
+  const makeArrow=(step,label,horizontal,desktop)=>{
     const button=document.createElement('button');
     button.type='button';
     button.setAttribute('aria-label',label);
-    button.textContent=glyph;
+    button.innerHTML=uiIcon(horizontal)+uiIcon(desktop);
+    button.firstElementChild.classList.add('direction-horizontal');
+    button.lastElementChild.classList.add('direction-vertical');
     button.addEventListener('click',()=>{
       const nearest=options.reduce((a,b)=>Math.abs(offset(a))<=Math.abs(offset(b))?a:b);
       const next=options[options.indexOf(nearest)+step];
@@ -306,7 +246,7 @@ function bindCharacterPreview(){
     });
     return button;
   };
-  controls.append(makeArrow(-1,'上一位角色','‹'),picker,makeArrow(1,'下一位角色','›'));
+  controls.append(makeArrow(-1,'上一位角色','chevron-left','chevron-up'),picker,makeArrow(1,'下一位角色','chevron-right','chevron-down'));
   let drag;
   let suppressClick=false;
   picker.addEventListener('pointerdown',event=>{
@@ -689,7 +629,7 @@ function detail(character){
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${link('#','← 所有角色')}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+  return `${hermesPet()}<p>${link('#',uiIcon('arrow-left')+' 所有角色')}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-controls="character-reference-board" aria-expanded="true">收起我的參考板</button><button type="button" class="reference-search-trigger" data-reference-search aria-controls="reference-search-panel" aria-expanded="false">找參考圖片</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><section class="reference-search" id="reference-search-panel" aria-labelledby="reference-search-title" hidden><header><h3 id="reference-search-title">搜尋 Openverse 圖片</h3><button type="button" data-close-reference-search>關閉搜尋</button></header><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></section><div id="character-reference-board" data-creator-content="references"><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</div></section>
 ${atlas&&!epicProfiles[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
@@ -723,7 +663,7 @@ function boardImageCard(item,index){
   let credit='';
   try{credit=JSON.parse(item.note||'{}').credit||''}catch{}
   const source=safeUrl(item.source),license=safeUrl(item.license);
-  return `<article class="board-item" data-id="${escapeHtml(item.id)}" data-credit="${escapeHtml(credit)}" data-source="${escapeHtml(source)}" data-license="${escapeHtml(license)}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(credit)}"><button class="board-delete" data-delete="${escapeHtml(item.id)}" aria-label="刪除圖片">×</button><span class="board-resize" aria-hidden="true"></span>${credit&&source?`<small class="board-image-credit"><a href="${escapeHtml(source)}" target="_blank" rel="noopener">${escapeHtml(credit)}</a>${license?` · <a href="${escapeHtml(license)}" target="_blank" rel="noopener">授權</a>`:''}</small>`:''}</article>`;
+  return `<article class="board-item" data-id="${escapeHtml(item.id)}" data-credit="${escapeHtml(credit)}" data-source="${escapeHtml(source)}" data-license="${escapeHtml(license)}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;z-index:${p.z}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(credit)}"><button class="board-delete" data-delete="${escapeHtml(item.id)}" aria-label="刪除圖片">${uiIcon('delete-dustbin-01')}</button><span class="board-resize" aria-hidden="true"></span>${credit&&source?`<small class="board-image-credit"><a href="${escapeHtml(source)}" target="_blank" rel="noopener">${escapeHtml(credit)} ${uiIcon('external-link-square')}</a>${license?` · <a href="${escapeHtml(license)}" target="_blank" rel="noopener">授權</a>`:''}</small>`:''}</article>`;
 }
 function referenceBoard(owner,name){
   const refs=saved[owner]?.refs||[];
@@ -835,7 +775,7 @@ function bindBoardSwatches(board,status){
     card.dataset.hex=swatch.hex;
     card.style.setProperty('--swatch',swatch.hex);
     card.style.zIndex=String(swatch.z||1);
-    card.innerHTML=`<button type="button" class="swatch-move" aria-label="移動色票 ${swatch.hex}，也可使用方向鍵"></button><button type="button" class="swatch-copy" aria-label="複製色碼 ${swatch.hex}">${swatch.hex}</button><button type="button" class="swatch-remove" aria-label="移除色票 ${swatch.hex}">×</button>`;
+    card.innerHTML=`<button type="button" class="swatch-move" aria-label="移動色票 ${swatch.hex}，也可使用方向鍵"></button><button type="button" class="swatch-copy" aria-label="複製色碼 ${swatch.hex}">${uiIcon('copy-default')}${swatch.hex}</button><button type="button" class="swatch-remove" aria-label="移除色票 ${swatch.hex}">×</button>`;
     function place(x,y){
       swatch.x=Math.max(0,Math.min(x,board.clientWidth-card.offsetWidth));
       swatch.y=Math.max(0,Math.min(y,board.clientHeight-card.offsetHeight));
@@ -1064,7 +1004,7 @@ function timeline(){
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');
-  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
+  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
 }
 function studio(){
   const items=people.map(([id,name,en])=>{const note=localStorage.getItem('myths-note-'+id);return note?`<article><h3>${name} <small>${en}</small></h3><p>${escapeHtml(note).replace(/\n/g,'<br>')}</p><a href="#character/${id}">繼續編輯</a></article>`:''}).filter(Boolean).join('');
