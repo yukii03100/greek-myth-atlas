@@ -107,7 +107,7 @@ export function bindGalleryParticles(artwork) {
       return;
     }
 
-    const radius = Math.min(112, width * .29);
+    const radius = Math.min(76, width * .21);
     const centerX = pointer.x - left;
     const centerY = pointer.y - top;
     const blastRadius = radius * .72 * strength;
@@ -133,7 +133,7 @@ export function bindGalleryParticles(artwork) {
           const spread = (1 - distance / radius) * strength;
           if (spread < .09 + seed * .24 || !mask.opaque((x - left) / width, (y - top) / height)) continue;
           const angle = Math.atan2(y - pointer.y, x - pointer.x);
-          const travel = Math.max(blastRadius - distance, 0) + spread * (50 + seed * 92);
+          const travel = Math.max(blastRadius - distance, 0) + spread * (34 + seed * 62);
           fragments.push({ points, x, y, spread, seed, dx: Math.cos(angle) * travel,
             dy: Math.sin(angle) * travel + spread * seed * 38 });
         }
