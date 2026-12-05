@@ -1091,3 +1091,83 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   }
   #characters .character-showcase .preview-info { padding-inline: .65rem; }
 }
+
+body:has(#app > #characters) > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  width: 100%;
+  padding-inline: clamp(1rem, 6.8vw, 8rem);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body:has(#app > #characters) > header .brand {
+  font-size: 0;
+}
+body:has(#app > #characters) > header .brand::after {
+  content: "MYTHS";
+  font: 400 clamp(1.3rem, 2vw, 2rem)/1.15 Georgia, serif;
+  letter-spacing: .23em;
+}
+main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
+#characters { padding-top: 0; }
+#characters .gallery-archive-tools,
+#characters > .other-gods { width: min(90%, 1200px); margin-inline: auto; }
+#characters .gallery-archive-tools { position: relative; padding-block: 1.5rem; }
+#characters .character-showcase { margin: 0; }
+#characters .character-showcase .preview-bio,
+#characters .character-showcase .preview-cues { display: none; }
+#characters .character-showcase .preview-en {
+  margin: .15em 0 .65em;
+  color: inherit;
+  font: 400 clamp(1.65rem, 3.3vw, 3.6rem)/1.05 Georgia, serif;
+  letter-spacing: 0;
+}
+#characters .character-showcase .preview-detail-link { margin: 0; border-color: currentColor; }
+
+@media (min-width: 1000px) {
+  #characters .character-showcase {
+    position: relative;
+    display: block;
+    height: max(650px, 100svh);
+    padding: 0;
+    background-size: 122% 100%, 100% 100%, auto;
+  }
+  #characters .character-showcase .character-preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+  #characters .character-showcase .preview-art {
+    position: absolute;
+    inset: 2% 30% 3.5%;
+    height: auto;
+  }
+  #characters .character-showcase .preview-info:not(.preview-outgoing) {
+    position: absolute;
+    left: 66.6%;
+    bottom: 20%;
+    max-width: 23%;
+    padding: 0;
+  }
+  #characters .character-showcase .preview-info h3 { font-size: clamp(2.15rem, 3.55vw, 4rem); }
+  #characters .character-showcase .character-controls {
+    position: absolute;
+    z-index: 4;
+    left: 11.8%;
+    bottom: 13%;
+    width: 15%;
+    padding: 0;
+  }
+  #characters .character-showcase .character-controls > button {
+    border-color: transparent;
+  }
+  #characters .character-showcase .character-picker b { font-size: clamp(.95rem, 1.35vw, 1.35rem); }
+}
+@media (max-width: 999px) {
+  body:has(#app > #characters) > header { position: relative; background: #dbd9d5; }
+  #characters .character-showcase { min-height: min(650px, 82svh); }
+}

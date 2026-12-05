@@ -11,7 +11,6 @@ const volume=(work,n)=>link(book(work,n),'第 '+n+' 卷');
 const starter={athena:[{image:'athena-detail.jpg',note:'頭盔輪廓與衣褶。羅馬時期大理石雅典娜像細節。',source:met},{image:'athena-armored-figure.jpg',note:'穿愛奧尼式 Chiton 的青銅雅典娜。',source:'https://www.metmuseum.org/art/collection/search/244457'}],odysseus:[{image:'odysseus.jpg',note:'陶壺上的弓箭手，可能是奧德修斯。',source:'https://www.metmuseum.org/art/collection/search/251485'}]};
 let filter=-1;
 let focusPerson='athena';
-let posterSeen=false;
 const mainOlympians=['zeus','hera','poseidon','demeter','athena','apollo','artemis','ares','aphrodite','hephaestus','hermes','dionysus'];
 const symbolMeta={
   zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['bow','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['spear','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['dove','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
@@ -117,37 +116,8 @@ function home(){
   const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
-  return `<section class="poster ${posterSeen?"seen":""}" aria-label="MYTHS 雅典娜拼貼封面">
-    <img class="hero-composite" src="/hero-myths-serif.png" alt="雅典娜、神殿、盾牌、長矛、橄欖枝與 MYTHS 組成的封面拼貼">
-    <div class="hero-collage" id="heroScene" aria-hidden="true">
-      <span class="collage-layer layer-blue" data-depth="0.02"><i></i></span>
-      <span class="collage-layer layer-pediment" data-depth="0.045"><img src="/hero-assets/pediment.png" alt=""></span>
-      <span class="collage-layer layer-shield" data-depth="0.05"><img src="/hero-assets/shield.png" alt=""></span>
-      <span class="collage-layer layer-column" data-depth="0.07"><img src="/hero-assets/column.png" alt=""></span>
-      <span class="collage-layer layer-spear" data-depth="0.10"><img src="/hero-assets/spear.png" alt=""></span>
-      <span class="collage-layer layer-athena" data-depth="0.03"><img src="/hero-assets/athena.png" alt=""></span>
-      <span class="collage-layer layer-owl" data-depth="0.11"><img src="/hero-assets/owl.png" alt=""></span>
-      <span class="collage-layer fragment fragment-crest" data-depth="0.13"><img src="/hero-assets/athena.png" alt=""></span>
-      <span class="collage-layer fragment fragment-column-a" data-depth="0.15"><img src="/hero-assets/column.png" alt=""></span>
-      <span class="collage-layer fragment fragment-column-b" data-depth="0.18"><img src="/hero-assets/column.png" alt=""></span>
-      <span class="collage-layer fragment fragment-shield" data-depth="0.16"><img src="/hero-assets/shield.png" alt=""></span>
-      <span class="collage-layer layer-olive" data-depth="0.12"><img src="/hero-assets/olive.png" alt=""></span>
-      <span class="collage-layer layer-rubble" data-depth="0.14"><img src="/hero-assets/rubble.png" alt=""></span>
-      <span class="collage-layer fragment fragment-rubble" data-depth="0.2"><img src="/hero-assets/rubble.png" alt=""></span>
-    </div>
-    <div class="hero-title" aria-label="MYTHS">
-      <svg class="hero-type" viewBox="0 0 650 190" role="img" aria-hidden="true">
-        <defs><filter id="typeBlur" x="-12%" y="-20%" width="124%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".016 .028" numOctaves="2" seed="4" result="wave"><animate attributeName="baseFrequency" values=".013 .023;.021 .034;.013 .023" dur="1.15s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="wave" scale="7" xChannelSelector="R" yChannelSelector="G" result="shifted"><animate attributeName="scale" values="4;9;4" dur="1.15s" repeatCount="indefinite"/></feDisplacementMap><feGaussianBlur in="shifted" stdDeviation="1.45"/></filter><radialGradient id="sharpFade"><stop offset="0" stop-color="black"/><stop offset=".48" stop-color="black"/><stop offset="1" stop-color="white"/></radialGradient><radialGradient id="blurFade"><stop offset="0" stop-color="white"/><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient><mask id="cursorSharpMask"><rect width="100%" height="100%" fill="white"/><circle class="sharp-mask-circle" cx="-100" cy="-100" r="58" fill="url(#sharpFade)"/></mask><mask id="cursorBlurMask"><rect width="100%" height="100%" fill="black"/><circle class="blur-mask-circle" cx="-100" cy="-100" r="58" fill="url(#blurFade)"/></mask></defs>
-        <text class="type-base" x="8" y="145" mask="url(#cursorSharpMask)">MYTHS</text><text class="type-local-blur" x="8" y="145" filter="url(#typeBlur)" mask="url(#cursorBlurMask)">MYTHS</text>
-      </svg>
-      <img class="s-vine-real vine-back" src="/s-vine-real.png" alt="" aria-hidden="true">
-      <img class="s-vine-real vine-front" src="/s-vine-real.png" alt="" aria-hidden="true">
-    </div>
-  <a class="hero-archive-link" href="#characters">瀏覽角色檔案</a>
-  </section>
-  <section id="characters"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div>
-  <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div><div class="gallery-archive-tools"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form><div class="filters">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
 function bindCharacterPreview(){
@@ -310,17 +280,6 @@ function bindCharacterPreview(){
   });
 }
 
-function bindHero(){
-  const poster=document.querySelector('.poster');
-  if(!poster)return;
-  const scene=poster.querySelector('#heroScene');
-  const title=poster.querySelector('.hero-title');
-  const move=e=>{
-    if(title){const svg=title.querySelector('.hero-type'),circles=title.querySelectorAll('.blur-mask-circle,.sharp-mask-circle');if(!svg||!circles.length)return;const point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const local=point.matrixTransform(svg.getScreenCTM().inverse());circles.forEach(circle=>{circle.setAttribute('cx',local.x);circle.setAttribute('cy',local.y)})}
-  };
-  poster.addEventListener('pointermove',move);
-  poster.addEventListener('pointerleave',()=>title?.querySelectorAll('.blur-mask-circle,.sharp-mask-circle').forEach(circle=>{circle.setAttribute('cx','-100');circle.setAttribute('cy','-100')}));
-}
 function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="/hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
@@ -1036,7 +995,6 @@ function render({sharedAtlasEntry=false}={}){
   app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]||epicProfiles[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
-  bindHero();
   bindCharacterPreview();
   bindBoard();
   app.querySelectorAll('[data-athena-view]').forEach(button=>button.addEventListener('click',()=>{
@@ -1050,7 +1008,6 @@ function render({sharedAtlasEntry=false}={}){
   bindHermesTour();
   bindCharacterSearch();
   bindChaosGenealogy();
-  if(app.querySelector(".poster"))posterSeen=true;
   for(const a of document.querySelectorAll('nav a')){
     const active=a.getAttribute('href')==='#'+(entry||route==='characters'?'':route);
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
