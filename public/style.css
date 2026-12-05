@@ -1189,21 +1189,35 @@ body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify
   gap: .35rem .9rem;
   padding-block: .7rem;
 }
-#characters .gallery-filters button {
-  padding: .35rem .1rem;
+#characters .gallery-filters select {
+  appearance: none;
+  padding: .45rem 2rem .45rem .15rem;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 1px solid #143f4b;
   background: transparent;
-  color: #231f1b;
-  font-weight: 600;
-}
-#characters .gallery-filters button:is(:hover,[aria-pressed="true"]) {
   color: #143f4b;
-  border-bottom-color: #143f4b;
+  font-weight: 600;
+  cursor: pointer;
 }
-#characters .gallery-filters button:focus-visible {
+#characters .gallery-filters select:focus-visible {
   outline: 2px solid #143f4b;
   outline-offset: 3px;
+}
+#characters .gallery-filters option { background: #e6e3de; color: #231f1b; }
+#characters .gallery-filters::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - .25rem);
+  right: .55rem;
+  width: .45rem;
+  height: .45rem;
+  transform: rotate(45deg);
+  border: solid #143f4b;
+  border-width: 0 1.5px 1.5px 0;
+  pointer-events: none;
+}
+@media (max-width: 999px) {
+  #characters .character-showcase .gallery-filters { justify-self: center; }
 }
 @media (min-width: 1000px) {
   #characters .character-showcase .gallery-filters {

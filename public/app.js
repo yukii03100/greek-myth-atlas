@@ -116,7 +116,7 @@ function home(){
   const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
   const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="filters gallery-filters" role="group" aria-label="角色分類">${groups.slice(0,3).map((g,i)=>`<button type="button" data-filter="${i}" aria-pressed="${filter===i}">${g}</button>`).join('')}</div><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-filters"><select data-gallery-category aria-label="角色分類">${groups.slice(0,3).map((group,index)=>`<option value="${index}"${filter===index?' selected':''}>${group}</option>`).join('')}</select></div><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
   <article class="character-preview is-changing" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div><div class="gallery-archive-tools"><div class="section-heading"><p>CHARACTER ARCHIVE</p><h2>角色檔案</h2></div><form id="character-search" class="character-search"><label for="character-query">搜尋角色</label><input id="character-query" list="character-options" placeholder="輸入中文或英文名字"><datalist id="character-options">${people.map(([,name,en])=>`<option value="${escapeHtml(name)}">${escapeHtml(en)}</option>`).join('')}</datalist><button>前往</button></form></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
 }
 
@@ -1077,11 +1077,13 @@ app.addEventListener('click',e=>{
   }
   const del=e.target.closest('[data-delete]');if(del){if(confirm('確定刪除這張圖與筆記？'))fetch('/api/references/'+del.dataset.delete,{method:'DELETE'}).then(loadSaved).then(render);return}
   const edit=e.target.closest('[data-edit]');if(edit){const item=Object.values(saved).flatMap(x=>[x.cover,...x.refs].filter(Boolean)).find(x=>x.id===edit.dataset.edit);if(!item)return;const note=prompt('修改筆記',item.note||'');if(note===null)return;const source=prompt('修改來源連結',item.source||'');if(source===null)return;const license=prompt('修改授權資訊',item.license||'');if(license===null)return;fetch('/api/references/'+item.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note,source,license})}).then(loadSaved).then(render);return}
-  const button=e.target.closest('[data-filter]');
-  if(!button)return;
-  filter=Number(button.dataset.filter);
+});
+app.addEventListener('change',event=>{
+  const category=event.target.closest('[data-gallery-category]');
+  if(!category)return;
+  filter=Number(category.value);
   render();
-  app.querySelector('[aria-pressed="true"]').focus();
+  app.querySelector('[data-gallery-category]').focus({preventScroll:true});
 });
 window.addEventListener('hashchange',()=>{render();location.hash==='#characters'?document.querySelector('#characters').scrollIntoView():window.scrollTo(0,0)});
 loadSaved().then(render);
