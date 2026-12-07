@@ -992,37 +992,13 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 .board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):hover { background:#eaf5f5; }
 .board-section .creator-tools :is([data-creator-panel="references"],.reference-search-trigger):focus-visible { outline:2px solid var(--deep-petrol); outline-offset:3px; }
 
-@property --gallery-flow {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 40%;
-}
-@keyframes gallery-pearl-drift {
-  from { --gallery-flow: 0%; }
-  to { --gallery-flow: 100%; }
-}
 #characters .character-showcase {
   --gallery-side: clamp(14px, 8%, 110px);
-  position: relative;
   isolation: isolate;
-  overflow: clip;
   padding: 0 var(--gallery-side) 1rem;
   background:
     url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
     #dedbd6;
-}
-#characters .character-showcase::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 61% 66% at -9% calc(9% + var(--gallery-flow) * .21),
-      transparent 37%, #a6c9d029 49%, #f7fcfc98 59%, #f6e8d16b 62%, #ddd4e03b 67%, transparent 80%),
-    radial-gradient(ellipse 76% 55% at -10% calc(44% - var(--gallery-flow) * .16),
-      transparent 51%, #d3dfe62b 63%, #faffff6b 68%, #f8ead233 73%, transparent 84%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 38%, transparent 73%);
 }
 #characters .character-showcase .character-preview,
 #characters .character-showcase .preview-art,
@@ -1111,7 +1087,6 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   #characters .character-showcase {
     padding-inline: clamp(12px, 6%, 36px);
   }
-  #characters .character-showcase::before { inset-inline-end: -24%; }
   #characters .character-showcase .preview-info { padding-inline: .65rem; }
 }
 
@@ -1235,7 +1210,7 @@ body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify
   height: clamp(26px, 6%, 50px);
   background:
     radial-gradient(ellipse 24% 27% at 50% 58%, #28231b52 0%, transparent 100%),
-    radial-gradient(ellipse 27% 45% at calc(59% - var(--gallery-flow) * .06) 55%, #28231b55 0%, #28231b24 42%, transparent 100%);
+    radial-gradient(ellipse 27% 45% at 56% 55%, #28231b55 0%, #28231b24 42%, transparent 100%);
   pointer-events: none;
 }
 athena-gallery-model { position: absolute; inset: 0; pointer-events: none; }
@@ -1278,9 +1253,6 @@ athena-gallery-model canvas { display: block; width: 100%; height: 100%; }
   pointer-events: none;
   background-color: color-mix(in srgb, var(--gallery-tone, #354e73) 83%, transparent);
   transition: background-color .25s ease;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #characters .character-showcase { animation: gallery-pearl-drift 6s ease-in-out infinite alternate; }
 }
 @media (min-width: 1000px) {
   #characters .gallery-color { inset: 0 53.5% 19% 24%; }
