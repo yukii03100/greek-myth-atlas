@@ -56,7 +56,7 @@ const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/fi
 const art={
   athena:['athena-figure-cutout.png','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
-  apollo:['/apollo-versailles.jpg','凡爾賽阿波羅像 · Guapsie / Pixabay · 去背顯示','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
+  apollo:['/apollo-versailles.webp','凡爾賽阿波羅像 · Guapsie / Pixabay · 去背顯示','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
   poseidon:['/poseidon-trident-cutout.png','尼普頓持三叉戟像 · PublicDomainPictures / Pixabay · 去背處理','https://pixabay.com/photos/god-315137/','https://pixabay.com/service/license-summary/'],
   aphrodite:['/venus-arles.jpg','《阿爾勒維納斯》 · Marie-Lan Nguyen 攝 · CC BY 2.5 · 去背顯示',commons('Venus_of_Arles_Louvre_Ma439_n01.jpg'),'https://creativecommons.org/licenses/by/2.5/','https://collections.louvre.fr/ark:/53355/cl010277986'],
   zeus:['zeus-figure.jpg','宙斯／朱庇特青銅小像 · The Met · 公共領域',metObject(246539)],
@@ -66,7 +66,7 @@ const art={
   odysseus:['odysseus-figure.jpg','羅馬大理石奧德修斯像 · Mark Landon / Wikimedia Commons · CC BY 4.0 · 縮圖',commons('Venice_MAN_98_Statue_of_Odysseus_01.jpg'),'https://creativecommons.org/licenses/by/4.0/'],
   patroclus:['patroclus-figure.jpg','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
   penelope:['/penelope-epic-cutout.png','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0 · 去背處理',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
-  ,demeter:[commonsImage('Marble Statue of Demeter.jpg'),'克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
+  ,demeter:['/demeter-cutout.webp','克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
   ,ares:[commonsImage('Ares Borghese MNBA 01.jpg'),'博爾蓋塞式阿瑞斯像石膏翻製 · Dornicke · CC BY-SA 4.0',commons('Ares Borghese MNBA 01.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
   ,artemis:[commonsImage('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'狩獵女神阿耳忒彌斯像 · Carole Raddato · CC BY-SA 2.0',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
   ,hephaestus:[commonsImage('Statue of Vulcan-Hephaestus.jpg'),'赫菲斯托斯像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Vulcan-Hephaestus.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
@@ -119,7 +119,7 @@ function figure(item,alt){
     : item.source?' · <a href="#sources">來源見資料來源</a>':'';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">'+uiIcon('draw-pencil')+'編輯</button><button data-delete="'+item.id+'">'+uiIcon('delete-dustbin-01')+'刪除</button></span>':'')+'</figcaption></figure>';
 }
-const atlasPortraits={athena:'/athena-pixabay-cutout.png',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:'/hera-campana-cutout.png'};
+const atlasPortraits={athena:'/athena-pixabay-cutout.webp',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-marbury-cutout.png',hera:'/hera-campana-cutout.png'};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
@@ -148,11 +148,12 @@ function home(){
   const allCards=people.filter(p=>p[3][0]===filter);
   const featured=['athena','hermes'];
   const displayOlympians=[...featured,...mainOlympians.filter(id=>!featured.includes(id))];
-  const cards=filter===0?allCards.filter(p=>mainOlympians.includes(p[0])).sort((a,b)=>displayOlympians.indexOf(a[0])-displayOlympians.indexOf(b[0])):allCards;
-  const extras=filter===0?allCards.filter(p=>!mainOlympians.includes(p[0])):[];
+  const galleryGroups=['希臘諸神',...groups.slice(1)];
+  const ranks=new Map(displayOlympians.map((id,index)=>[id,index]));
+  const cards=filter===0?allCards.sort(([a],[b])=>(ranks.get(a)??ranks.size)-(ranks.get(b)??ranks.size)):allCards;
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.slice(0,3).map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div>${extras.length?`<details class="other-gods"><summary>其他神祇與原初神 <small>${extras.length} 位</small></summary><div>${extras.map(([id,name,en])=>`<a href="#character/${id}">${portrait(id)}<span><b>${name}</b><small>${en}</small></span></a>`).join('')}</div></details>`:''}</section>`;
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${galleryGroups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${galleryGroups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div></section>`;
 }
 
 function bindCharacterPreview(){
@@ -364,7 +365,7 @@ function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')retu
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-switch" role="group" aria-label="雅典娜展示">
-      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="/athena-pixabay-cutout.png" alt=""></span><span><small>角色</small>雅典娜</span></button>
+      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="/athena-pixabay-cutout.webp" alt=""></span><span><small>角色</small>雅典娜</span></button>
       <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="/athena-shield-photo.jpg" alt=""></span><span><small>裝備</small>艾吉斯盾</span></button>
     </div>
     <div class="athena-spread" id="athena-person">
@@ -388,7 +389,7 @@ function athenaAtlas(customCover,bio){
     </div>
     </div>
       <div class="athena-focus">
-        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.png" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
+        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-pixabay-cutout.webp" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
       </div>
     </div>
     <section id="athena-aegis" class="athena-object" aria-labelledby="athena-aegis-title" hidden>
