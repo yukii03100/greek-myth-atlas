@@ -994,11 +994,33 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 
 #characters .character-showcase {
   --gallery-side: clamp(14px, 8%, 110px);
+  position: relative;
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
     url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
     #dedbd6;
+}
+#characters .character-showcase::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 9% 23%, #fff9ea6b 0%, #fff9ea28 26%, transparent 59%),
+    radial-gradient(ellipse at 39% 37%, #4c535659 0%, #4c535628 23%, transparent 53%) 0% 20% / 150% 140% no-repeat,
+    radial-gradient(ellipse at 61% 73%, #fff9ee91 0%, #fff9ee30 22%, transparent 52%) 25% 40% / 155% 140% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #characters .character-showcase::before {
+    animation: gallery-cloud-shadows 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes gallery-cloud-shadows {
+  0% { background-position: center, 0% 20%, 25% 40%; }
+  55% { background-position: center, 49% 58%, 63% 22%; }
+  100% { background-position: center, 100% 86%, 98% 67%; }
 }
 #characters .character-showcase .character-preview,
 #characters .character-showcase .preview-art,
