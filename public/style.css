@@ -1011,8 +1011,8 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
-    conic-gradient(from calc(var(--gallery-base-angle, 95deg) + var(--gallery-sun-angle)) at 5% -8%, transparent, #ffefcea8 10deg, #fff2d9c4 19deg, #ffdfac60 26deg, transparent 38deg),
-    radial-gradient(ellipse at 4% 0%, #fff1d485 0%, transparent 62%),
+    conic-gradient(from calc(var(--gallery-base-angle, 80deg) + var(--gallery-sun-angle)) at -4% 10%, transparent, #ffefcea8 10deg, #fff2d9c4 19deg, #ffdfac60 26deg, transparent 38deg),
+    radial-gradient(ellipse at -4% 10%, #fff1d485 0%, transparent 62%),
     url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
     #dedbd6;
 }
@@ -1101,7 +1101,7 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 
 @media (max-width: 760px) {
   #characters .character-showcase {
-    --gallery-base-angle: 116deg;
+    --gallery-base-angle: 98deg;
     padding-inline: clamp(12px, 6%, 36px);
   }
   #characters .character-showcase .preview-info { padding-inline: .65rem; }
