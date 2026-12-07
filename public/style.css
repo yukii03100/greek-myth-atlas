@@ -1003,15 +1003,15 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   initial-value: 16deg;
 }
 @keyframes gallery-sun-drift {
-  from { --gallery-sun-position: 8%; --gallery-sun-angle: 22deg; }
-  to { --gallery-sun-position: 88%; --gallery-sun-angle: 9deg; }
+  from { --gallery-sun-position: 8%; --gallery-sun-angle: 31deg; }
+  to { --gallery-sun-position: 88%; --gallery-sun-angle: 2deg; }
 }
 #characters .character-showcase {
   --gallery-side: clamp(14px, 8%, 110px);
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
-    conic-gradient(from calc(var(--gallery-base-angle, 95deg) + var(--gallery-sun-angle)) at 5% -8%, transparent, #ffefce99 12deg, #fff2d9b3 25deg, #ffdfac55 37deg, transparent 53deg),
+    conic-gradient(from calc(var(--gallery-base-angle, 95deg) + var(--gallery-sun-angle)) at 5% -8%, transparent, #ffefcea8 10deg, #fff2d9c4 19deg, #ffdfac60 26deg, transparent 38deg),
     radial-gradient(ellipse at 4% 0%, #fff1d485 0%, transparent 62%),
     url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
     #dedbd6;
@@ -1226,9 +1226,11 @@ body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify
   content: "";
   position: absolute;
   z-index: -1;
-  inset: auto 8% 0 24%;
-  height: clamp(18px, 5%, 44px);
-  background: radial-gradient(ellipse at calc(76% - var(--gallery-sun-position) * .24) 66%, #28231b85 0%, #28231b48 28%, transparent 69%);
+  inset: auto 5% max(-12px, -2%) 5%;
+  height: clamp(26px, 6%, 50px);
+  background:
+    radial-gradient(ellipse 24% 27% at 50% 58%, #28231b52 0%, transparent 100%),
+    radial-gradient(ellipse 27% 45% at calc(62% - var(--gallery-sun-position) * .12) 55%, #28231b55 0%, #28231b24 42%, transparent 100%);
   pointer-events: none;
 }
 athena-gallery-model { position: absolute; inset: 0; pointer-events: none; }
@@ -1273,7 +1275,7 @@ athena-gallery-model canvas { display: block; width: 100%; height: 100%; }
   transition: background-color .25s ease;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #characters .character-showcase { animation: gallery-sun-drift 7s ease-in-out infinite alternate; }
+  #characters .character-showcase { animation: gallery-sun-drift 3.8s ease-in-out infinite alternate; }
 }
 @media (min-width: 1000px) {
   #characters .gallery-color { inset: 0 53.5% 19% 24%; }
