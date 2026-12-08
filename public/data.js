@@ -1,4 +1,5 @@
-export const groups=['奧林帕斯主神','《伊利亞德》','《奧德賽》'];
+export const groups=['希臘諸神','《伊利亞德》','《奧德賽》','泰坦神族'];
+const titanSource='https://www.theoi.com/greek-mythology/titans.html';
 export const met='https://www.metmuseum.org/art/collection/search/251476';
 export const gods='https://www.theoi.com/greek-mythology/olympian-gods.html';
 export const book=(w,n)=>'https://www.theoi.com/Text/Homer'+(w===1?'Iliad':'Odyssey')+n+'.html';
@@ -23,8 +24,18 @@ export const people=[
 ['erebus','厄瑞玻斯','Erebus',[0],'幽暗的原初神，也是冥界深處黑暗的擬人化存在；與倪克斯共同生出太空與白晝。',[],'https://www.theoi.com/Protogenos/Erebos.html'],
 ['gaia','蓋亞','Gaia',[0],'大地的原初女神，生出烏拉諾斯並與其孕育泰坦、獨眼巨人與百臂巨人，是多條神祇譜系的根源。',[],'https://www.theoi.com/Protogenos/Gaia.html'],
 ['uranus','烏拉諾斯','Uranus',[0],'天空的原初神，由蓋亞所生並與她結合；遭克羅諾斯推翻後，泰坦世代取得統治。',[],'https://www.theoi.com/Protogenos/Ouranos.html'],
-['cronus','克羅諾斯','Cronus',[0],'泰坦神王，推翻父親烏拉諾斯，又因預言吞下自己的子女，最後被宙斯率領的新神世代推翻。',[],'https://www.theoi.com/Titan/TitanKronos.html'],
-['rhea','瑞亞','Rhea',[0],'泰坦女神、克羅諾斯之妻，也是赫斯提亞、狄蜜特、赫拉、黑帝斯、波賽頓與宙斯之母。',[],'https://www.theoi.com/Titan/TitanisRhea.html'],
+['cronus','克羅諾斯','Cronus',[3],'泰坦神王，推翻父親烏拉諾斯，又因預言吞下自己的子女，最後被宙斯率領的新神世代推翻。',[],'https://www.theoi.com/Titan/TitanKronos.html'],
+['rhea','瑞亞','Rhea',[3],'泰坦女神、克羅諾斯之妻，也是赫斯提亞、狄蜜特、赫拉、黑帝斯、波賽頓與宙斯之母。',[],'https://www.theoi.com/Titan/TitanisRhea.html'],
+['oceanus','俄刻阿諾斯','Oceanus',[3],'環繞世界的大河之神，與忒堤斯生下河神和眾多水澤女神。',[],titanSource],
+['tethys','忒堤斯','Tethys',[3],'俄刻阿諾斯的伴侶，是河神和眾多水澤女神的母親。',[],titanSource],
+['hyperion','許珀里翁','Hyperion',[3],'與忒亞生下太陽神赫利俄斯、月神塞勒涅和黎明女神厄俄斯。',[],titanSource],
+['theia','忒亞','Theia',[3],'與許珀里翁孕育太陽、月亮與黎明三位神祇的泰坦女神。',[],titanSource],
+['coeus','科俄斯','Coeus',[3],'與福柏生下勒托和阿斯忒里亞，是阿波羅與阿耳忒彌斯的外祖父。',[],titanSource],
+['phoebe','福柏','Phoebe',[3],'勒托和阿斯忒里亞之母，在埃斯庫羅斯的傳說中曾掌管德爾斐神諭。',[],titanSource],
+['crius','克里俄斯','Crius',[3],'與歐律比亞生下阿斯特賴俄斯、帕拉斯和珀耳塞斯。',[],titanSource],
+['iapetus','伊阿珀托斯','Iapetus',[3],'阿特拉斯、普羅米修斯、厄庇墨透斯和墨諾提俄斯之父。',[],titanSource],
+['themis','忒彌斯','Themis',[3],'掌管神聖規範與秩序的泰坦女神，與宙斯生下司時女神。',[],titanSource],
+['mnemosyne','謨涅摩敘涅','Mnemosyne',[3],'記憶女神，與宙斯生下九位繆斯。',[],titanSource],
 ['achilles','阿基里斯','Achilles',[1],'希臘聯軍的戰士。他與阿伽門農決裂後退出戰鬥，直到帕特羅克洛斯戰死才重返戰場。',[[1,1],[1,16],[1,22]]],
 ['hector','赫克托耳','Hector',[1],'特洛伊王子，也是守城的主將。他殺死帕特羅克洛斯，後來在城外與阿基里斯決鬥。',[[1,6],[1,16],[1,22]]],
 ['patroclus','帕特羅克洛斯','Patroclus',[1],'阿基里斯最親近的戰友。他穿上阿基里斯的盔甲出戰，原本要救援被逼到船邊的希臘聯軍。',[[1,16]]],

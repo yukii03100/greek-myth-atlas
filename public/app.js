@@ -1,4 +1,4 @@
-import {groups,met,gods,book,people,events,relations} from './data.js';
+import {groups,met,gods,book,people,events,relations} from './data.js?v=2';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
 
@@ -148,11 +148,10 @@ function home(){
   const allCards=people.filter(p=>p[3][0]===filter);
   const featured=['athena','hermes'];
   const displayOlympians=[...featured,...mainOlympians.filter(id=>!featured.includes(id))];
-  const galleryGroups=['希臘諸神',...groups.slice(1)];
   const ranks=new Map(displayOlympians.map((id,index)=>[id,index]));
   const cards=filter===0?allCards.sort(([a],[b])=>(ranks.get(a)??ranks.size)-(ranks.get(b)??ranks.size)):allCards;
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${galleryGroups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${galleryGroups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
   <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div></section>`;
 }
 
