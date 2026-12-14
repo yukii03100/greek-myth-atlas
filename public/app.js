@@ -141,8 +141,13 @@ function bindCharacterPreview(){
     ripple.className='gallery-ripple';
     ripple.style.left=x+'px';
     ripple.style.top=y+'px';
-    ripple.style.setProperty('--ripple-size',Math.round(110+120*y/bounds.height)+'px');
-    ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+    const depth=y/bounds.height;
+    ripple.style.setProperty('--ripple-size',Math.round(150+240*depth)+'px');
+    ripple.style.setProperty('--ripple-aspect',5.4-2.8*depth);
+    ripple.append(...Array.from({length:3},()=>document.createElement('i')));
+    ripple.addEventListener('animationend',event=>{
+      if(event.target===ripple)ripple.remove();
+    });
     water.append(ripple);
   },true);
   const artwork=preview.querySelector('.preview-figure');
