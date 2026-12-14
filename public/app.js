@@ -117,7 +117,7 @@ function home(){
   const ranks=new Map(displayOlympians.map((id,index)=>[id,index]));
   const cards=filter===0?allCards.sort(([a],[b])=>(ranks.get(a)??ranks.size)-(ranks.get(b)??ranks.size)):allCards;
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-water" aria-hidden="true"></div><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-water" aria-hidden="true"></div><gallery-column><button type="button" aria-label="推動水中的石柱"></button></gallery-column><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
   <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div></section>`;
 }
 
@@ -130,11 +130,10 @@ function bindCharacterPreview(){
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const showcase=picker.closest('.character-showcase');
   const water=showcase.querySelector('.gallery-water');
-  showcase.addEventListener('click',event=>{
-    if(event.detail===0||event.button!==0||event.target.closest('.character-controls,.character-picker,.gallery-filters,.preview-info'))return;
+  function showWaterRipple(clientX,clientY){
     const bounds=water.getBoundingClientRect();
-    const x=event.clientX-bounds.left;
-    const y=event.clientY-bounds.top;
+    const x=clientX-bounds.left;
+    const y=clientY-bounds.top;
     if(x<0||x>bounds.width||y<0||y>bounds.height)return;
     event.preventDefault();
     const ripple=document.createElement('span');
@@ -149,7 +148,14 @@ function bindCharacterPreview(){
       if(event.target===ripple)ripple.remove();
     });
     water.append(ripple);
+    return true;
+  }
+  showcase.addEventListener('click',event=>{
+    if(event.detail===0||event.button!==0||event.target.closest('.character-controls,.character-picker,.gallery-filters,.preview-info,gallery-column'))return;
+    if(showWaterRipple(event.clientX,event.clientY))event.preventDefault();
   },true);
+  showcase.addEventListener('gallery-column-ripple',event=>showWaterRipple(event.detail.x,event.detail.y));
+  import('./gallery-column.js').catch(error=>console.warn('Gallery column unavailable',error));
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   const menu=document.querySelector('.gallery-filters');

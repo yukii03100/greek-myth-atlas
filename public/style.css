@@ -995,6 +995,41 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
     url('/gallery-marble-pool.webp') center / 100% 100% no-repeat,
     #dedbd6;
 }
+#characters gallery-column {
+  position: absolute;
+  inset: 67% 0 0 70%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+#characters gallery-column.is-ready::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/gallery-marble-pool.webp') 64.3% bottom / 333.333% 303.03% no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(transparent, #000 24%);
+  mask-composite: intersect;
+}
+#characters gallery-column canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#characters gallery-column button {
+  display: none;
+  position: absolute;
+  inset: 28% 0 5% 23%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#characters gallery-column.is-ready button { display: block; }
+#characters gallery-column button:active { cursor: grabbing; }
+#characters gallery-column button:focus-visible { outline: 2px solid #174857; outline-offset: -4px; }
 #characters .gallery-water {
   position: absolute;
   inset: 68% 0 0;
