@@ -162,6 +162,19 @@ function bindCharacterPreview(){
   let current=picker.querySelector('.is-active')?.dataset.preview;
   const options=[...picker.querySelectorAll('[data-preview]')];
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  const showcase=picker.closest('.character-showcase');
+  showcase.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||motionPreference.matches)return;
+    const bounds=showcase.getBoundingClientRect();
+    const x=(event.clientX-bounds.left)/bounds.width-.5;
+    const y=(event.clientY-bounds.top)/bounds.height-.5;
+    showcase.style.setProperty('--gallery-look-x',x.toFixed(3));
+    showcase.style.setProperty('--gallery-look-y',y.toFixed(3));
+  });
+  showcase.addEventListener('pointerleave',()=>{
+    showcase.style.removeProperty('--gallery-look-x');
+    showcase.style.removeProperty('--gallery-look-y');
+  });
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   preview.style.setProperty('--gallery-tone',galleryTones[current]);

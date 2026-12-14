@@ -998,7 +998,7 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
-    url('/character-gallery-stone.png') center bottom / 100% 100% no-repeat,
+    url('/character-gallery-stone.png') calc(50% + 85% * var(--gallery-look-x, 0)) calc(50% + 85% * var(--gallery-look-y, 0)) / 106% 106% no-repeat,
     #dedbd6;
 }
 #characters .character-showcase::before {
@@ -1013,6 +1013,13 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
     radial-gradient(ellipse 24% 32% at 49% 55%, #fff9ecb3 0%, #fff9ec62 44%, transparent 100%) 12% 82% / 160% 140% no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
+  #characters .character-showcase {
+    transition: background-position .35s ease-out;
+  }
+  #characters .gallery-color {
+    translate: calc(-24px * var(--gallery-look-x, 0)) calc(-16px * var(--gallery-look-y, 0));
+    transition: background-color .25s ease, translate .35s ease-out;
+  }
   #characters .character-showcase::before {
     animation: gallery-cloud-shadows 4.5s ease-in-out infinite alternate;
   }
@@ -1150,7 +1157,6 @@ main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
     display: block;
     height: max(650px, 100svh);
     padding: 0;
-    background-size: 100% 100%;
   }
   #characters .character-showcase .character-preview {
     display: block;
