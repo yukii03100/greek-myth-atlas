@@ -12,40 +12,6 @@ const volume=(work,n)=>link(book(work,n),'第 '+n+' 卷');
 const starter={athena:[{image:'athena-detail.jpg',note:'頭盔輪廓與衣褶。羅馬時期大理石雅典娜像細節。',source:met},{image:'athena-armored-figure.jpg',note:'穿愛奧尼式 Chiton 的青銅雅典娜。',source:'https://www.metmuseum.org/art/collection/search/244457'}],odysseus:[{image:'odysseus.jpg',note:'陶壺上的弓箭手，可能是奧德修斯。',source:'https://www.metmuseum.org/art/collection/search/251485'}]};
 let filter=-1;
 let focusPerson='athena';
-const galleryTones={
-  "hermes": "#234365",
-  "athena": "#164956",
-  "zeus": "#42417c",
-  "hera": "#75456c",
-  "apollo": "#a56616",
-  "poseidon": "#08727e",
-  "aphrodite": "#a24769",
-  "demeter": "#786621",
-  "ares": "#932f35",
-  "artemis": "#496645",
-  "hephaestus": "#965133",
-  "hestia": "#b16e48",
-  "dionysus": "#582f6d",
-  "hades": "#343340",
-  "persephone": "#786095",
-  "chaos": "#424753",
-  "nyx": "#202d53",
-  "erebus": "#422e46",
-  "gaia": "#526032",
-  "uranus": "#38608b",
-  "cronus": "#605849",
-  "rhea": "#8c6856",
-  "achilles": "#9f4832",
-  "hector": "#7b353a",
-  "patroclus": "#63768e",
-  "agamemnon": "#806124",
-  "odysseus": "#246077",
-  "penelope": "#925771",
-  "telemachus": "#547982",
-  "circe": "#6c3468",
-  "calypso": "#356e64",
-  "polyphemus": "#555a3b"
-};
 const mainOlympians=['zeus','hera','poseidon','demeter','athena','apollo','artemis','ares','aphrodite','hephaestus','hermes','dionysus'];
 const symbolMeta={
   zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['/artemis-portrait.webp','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['/ares-portrait.webp','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['/aphrodite-portrait.webp','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
@@ -151,8 +117,8 @@ function home(){
   const ranks=new Map(displayOlympians.map((id,index)=>[id,index]));
   const cards=filter===0?allCards.sort(([a],[b])=>(ranks.get(a)??ranks.size)-(ranks.get(b)??ranks.size)):allCards;
   const selected=cards[0];
-  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
-  <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="gallery-color" aria-hidden="true"></div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div></section>`;
+  return `<section id="characters" aria-label="角色圖鑑">  <div class="character-showcase"><div class="gallery-water" aria-hidden="true"></div><details class="gallery-filters"><summary>${groups[filter]}${uiIcon('chevron-down')}</summary><div class="gallery-options">${groups.map((group,index)=>'<button type="button" data-gallery-category="'+index+'" aria-current="'+(filter===index)+'">'+group+'</button>').join('')}</div></details><nav class="character-picker" aria-label="目前分類角色">${cards.map(([id,name,en])=>`<a href="#character/${id}" data-preview="${id}" class="${id===selected[0]?'is-active':''}" title="${name} ${en}"><span>${portrait(id)}</span><b>${name}</b></a>`).join('')}</nav>
+  <article class="character-preview" aria-live="polite"><div class="preview-watermark" aria-hidden="true">${selected[2]}</div><div class="preview-art"><a class="preview-figure" href="#character/${selected[0]}" aria-label="查看 ${selected[1]} 完整資料">${portrait(selected[0])}</a></div><div class="preview-info"><h3>${animatedName(selected[1])}</h3><p class="preview-en">${selected[2]}</p><p class="preview-bio">${animatedCopy(previewBio(selected))}</p><div class="preview-details">${previewDetails(selected[0])}</div></div></article></div></section>`;
 }
 
 function bindCharacterPreview(){
@@ -163,6 +129,62 @@ function bindCharacterPreview(){
   const options=[...picker.querySelectorAll('[data-preview]')];
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const showcase=picker.closest('.character-showcase');
+  const water=showcase.querySelector('.gallery-water');
+  const surface=document.createElement('canvas');
+  surface.className='gallery-water-surface';
+  water.prepend(surface);
+  const surfaceContext=surface.getContext('2d');
+  const waterTexture=new Image();
+  waterTexture.src='/gallery-marble-pool.webp';
+  waterTexture.decode().then(()=>{
+    if(!surfaceContext||!surface.isConnected)return;
+    let frame;
+    let lastDraw=0;
+    const draw=time=>{
+      if(!surface.isConnected||motionPreference.matches)return;
+      frame=requestAnimationFrame(draw);
+      if(time-lastDraw<33)return;
+      lastDraw=time;
+      const width=Math.min(water.clientWidth,960);
+      const height=Math.round(width*water.clientHeight/Math.max(water.clientWidth,1));
+      if(!width||!height)return;
+      if(surface.width!==width||surface.height!==height){
+        surface.width=width;
+        surface.height=height;
+      }
+      const sourceWidth=waterTexture.naturalWidth;
+      const sourceHeight=waterTexture.naturalHeight;
+      const margin=sourceWidth*.025;
+      for(let y=0;y<height;y+=3){
+        const depth=y/height;
+        const shift=(Math.sin(depth*29-time*.003)+Math.sin(depth*53+time*.002))*margin*.24*(.4+depth);
+        const sourceY=sourceHeight*(.68+depth*.32);
+        const bandHeight=Math.min(3,height-y);
+        surfaceContext.drawImage(waterTexture,margin+shift,sourceY,sourceWidth-margin*2,sourceHeight*.32*bandHeight/height,0,y,width,bandHeight);
+      }
+    };
+    const updateMotion=()=>{
+      cancelAnimationFrame(frame);
+      if(!motionPreference.matches&&surface.isConnected)frame=requestAnimationFrame(draw);
+    };
+    if(surface.isConnected)updateMotion();
+    // Rebind when the gallery is recreated. The frame stops on detach.
+    showcase.addEventListener('pointerenter',updateMotion);
+  }).catch(()=>{});
+  showcase.addEventListener('pointerdown',event=>{
+    if(event.button!==0||event.target.closest('a,button,summary')||motionPreference.matches)return;
+    const bounds=water.getBoundingClientRect();
+    const x=event.clientX-bounds.left;
+    const y=event.clientY-bounds.top;
+    if(x<0||x>bounds.width||y<0||y>bounds.height)return;
+    const ripple=document.createElement('span');
+    ripple.className='gallery-ripple';
+    ripple.style.left=x+'px';
+    ripple.style.top=y+'px';
+    ripple.style.setProperty('--ripple-size',Math.round(110+120*y/bounds.height)+'px');
+    ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
+    water.append(ripple);
+  });
   showcase.addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse'||motionPreference.matches)return;
     const bounds=showcase.getBoundingClientRect();
@@ -177,7 +199,6 @@ function bindCharacterPreview(){
   });
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
-  preview.style.setProperty('--gallery-tone',galleryTones[current]);
   const menu=document.querySelector('.gallery-filters');
   let openedByHover=false;
   menu.addEventListener('pointerenter',event=>{
@@ -215,7 +236,6 @@ function bindCharacterPreview(){
     preview.querySelector('.preview-figure').setAttribute('aria-label','查看 '+item[1]+' 完整資料');
     artwork.replaceChildren(content);
     preview.dataset.character=id;
-    preview.style.setProperty('--gallery-tone',galleryTones[id]);
 
     if(!motionPreference.matches&&image?.isConnected&&previous){
       const easing='cubic-bezier(.33,.02,.22,1)';
