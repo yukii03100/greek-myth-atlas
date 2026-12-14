@@ -5,7 +5,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function flutedStone() {
   const profile = [
-    [-2.15, .27], [-2.08, .39], [-1.98, .43], [-1.92, .43],
+    [-2.15, 0], [-2.15, .27], [-2.08, .39], [-1.98, .43], [-1.92, .43],
     [-1.86, .37], [-1.74, .38], [-1.66, .44], [-1.57, .44],
     [-1.48, .35], [-1.40, .34], [2.15, .30], [2.22, .24], [2.22, 0],
   ];
@@ -14,7 +14,7 @@ function flutedStone() {
   );
   const positions = geometry.attributes.position;
   const colors = [];
-  const ivory = new THREE.Color('#c9c0af');
+  const ivory = new THREE.Color('#e5dfd4');
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i);
     const y = positions.getY(i);
@@ -22,8 +22,8 @@ function flutedStone() {
     const angle = Math.atan2(x, z);
     const groove = y > -1.48 && y < 2.22 ? .045 * (.5 + .5 * Math.cos(18 * angle)) ** 2 : 0;
     positions.setXYZ(i, x * (1 - groove * 4), y + .025 * Math.sin(7 * angle), z * (1 - groove * 4));
-    const mottling = .89 + .075 * Math.sin(9 * angle + 10 * y)
-      + .035 * Math.sin(41 * y - 13 * angle);
+    const mottling = .97 + .02 * Math.sin(9 * angle + 10 * y)
+      + .01 * Math.sin(41 * y - 13 * angle);
     colors.push(ivory.r * mottling, ivory.g * mottling, ivory.b * mottling);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -174,11 +174,37 @@ class GalleryColumn extends HTMLElement {
     observer.observe(this);
     resize();
     this.classList.add('is-ready');
+    let stoneTexture;
+    const photo = new Image();
+    photo.onload = () => {
+      if (events.signal.aborted) return;
+      const textureCanvas = document.createElement('canvas');
+      textureCanvas.width = 256;
+      textureCanvas.height = 512;
+      const context = textureCanvas.getContext('2d');
+      if (!context) return;
+      // Use the exposed marble in the original photograph to match the other ruins.
+      context.drawImage(photo, 1459, 744, 91, 24, 0, 0, 256, 256);
+      context.save();
+      context.translate(0, 512);
+      context.scale(1, -1);
+      context.drawImage(textureCanvas, 0, 0, 256, 256, 0, 0, 256, 256);
+      context.restore();
+      stoneTexture = new THREE.CanvasTexture(textureCanvas);
+      stoneTexture.colorSpace = THREE.SRGBColorSpace;
+      stoneTexture.wrapS = THREE.MirroredRepeatWrapping;
+      stoneTexture.repeat.x = 2;
+      stone.map = stoneTexture;
+      stone.needsUpdate = true;
+      draw();
+    };
+    photo.src = '/gallery-marble-pool.webp';
     this.cleanup = () => {
       events.abort();
       observer.disconnect();
       cancelAnimationFrame(frame);
       renderer.dispose();
+      stoneTexture?.dispose();
       geometry.dispose();
       stone.dispose();
       mirror.dispose();

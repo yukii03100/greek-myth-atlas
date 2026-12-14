@@ -1002,12 +1002,13 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   pointer-events: none;
   overflow: hidden;
 }
-#characters gallery-column.is-ready::before {
+#characters .character-showcase:has(gallery-column.is-ready) .gallery-water::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url('/gallery-marble-pool.webp') 64.3% bottom / 333.333% 303.03% no-repeat;
-  mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(transparent, #000 24%);
+  inset: 0 0 0 70%;
+  z-index: -1;
+  background: url('/gallery-marble-pool.webp') 64.3% bottom / 333.333% 312.5% no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(transparent, #000 21%);
   mask-composite: intersect;
 }
 #characters gallery-column canvas {
@@ -1033,7 +1034,8 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
 #characters .gallery-water {
   position: absolute;
   inset: 68% 0 0;
-  z-index: 3;
+  z-index: 0;
+  isolation: isolate;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1077,6 +1079,12 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   position: absolute;
   inset: 15% 0 0;
   background: radial-gradient(ellipse at 46% 67%, #edfff53d, transparent 44%) 0 50% / 160% 140% no-repeat;
+}
+#characters .gallery-water-refraction {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 #characters .gallery-ripple {
   position: absolute;

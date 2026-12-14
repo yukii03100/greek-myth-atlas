@@ -1,4 +1,4 @@
-import {groups,met,gods,book,people,events,relations} from './data.js?v=2';
+import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
 
@@ -136,6 +136,8 @@ function bindCharacterPreview(){
     const y=clientY-bounds.top;
     if(x<0||x>bounds.width||y<0||y>bounds.height)return;
     event.preventDefault();
+    const impulse=new CustomEvent('gallery-water-impulse',{cancelable:true,detail:{x,y,bounds}});
+    if(!water.dispatchEvent(impulse))return true;
     const ripple=document.createElement('span');
     ripple.className='gallery-ripple';
     ripple.style.left=x+'px';
@@ -155,7 +157,8 @@ function bindCharacterPreview(){
     if(showWaterRipple(event.clientX,event.clientY))event.preventDefault();
   },true);
   showcase.addEventListener('gallery-column-ripple',event=>showWaterRipple(event.detail.x,event.detail.y));
-  import('./gallery-column.js').catch(error=>console.warn('Gallery column unavailable',error));
+  import('./gallery-water.js').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
+  import('./gallery-column.js?v=2').catch(error=>console.warn('Gallery column unavailable',error));
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   const menu=document.querySelector('.gallery-filters');
