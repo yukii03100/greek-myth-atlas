@@ -13,14 +13,10 @@ const fragmentShader = `
   uniform sampler2D photo;
   uniform vec2 dimensions;
   uniform vec4 waves[${count}];
-  uniform float hasColumn;
 
   vec3 waterColor(vec2 uv) {
     vec2 stage = vec2(uv.x, uv.y * .32);
-    vec3 original = texture2D(photo, stage).rgb;
-    float waterMask = smoothstep(.70, .766, uv.x) * (1. - smoothstep(.79, 1.03, uv.y));
-    vec3 cleanWater = texture2D(photo, stage - vec2(.25, 0.)).rgb;
-    return mix(original, cleanWater, waterMask * hasColumn);
+    return texture2D(photo, stage).rgb;
   }
 
   void main() {
@@ -30,23 +26,27 @@ const fragmentShader = `
     for (int i = 0; i < ${count}; i++) {
       float age = waves[i].z;
       vec2 delta = (uvOnWater - waves[i].xy) * dimensions;
-      float perspective = mix(.20, .47, 1. - waves[i].y);
-      float d = length(vec2(delta.x, delta.y / perspective));
+      // Map the screen-space displacement back onto the receding water plane.
+      float originDepth = mix(.44, 1.2, 1. - waves[i].y);
+      float sampleDepth = mix(.44, 1.2, 1. - uvOnWater.y);
+      float perspective = mix(.16, .40, 1. - waves[i].y);
+      vec2 onPlane = vec2(delta.x, delta.y / perspective) * originDepth / sampleDepth;
+      float d = length(onPlane);
       float front = d - age * waves[i].w;
-      float falloff = (front + 17.) / (23. + age * 10.);
+      float falloff = (front + 17.) / (16. + age * 7.);
       float band = exp(-falloff * falloff);
       float envelope = band * smoothstep(0., .11, age)
-        * (1. - smoothstep(.19, 1.44, age)) * smoothstep(2., 20., d);
+        * (1. - smoothstep(.19, 1.05, age)) * smoothstep(2., 20., d);
       float crest = sin(front * .27);
       vec2 normal = normalize(delta + vec2(.001));
-      offset += normal * crest * envelope * vec2(6., 4.);
-      light += crest * envelope * .095;
+      offset += normal * crest * envelope * vec2(2.4, 1.7);
+      light += crest * envelope * .026;
       coverage = max(coverage, envelope);
     }
     vec3 color = waterColor(clamp(uvOnWater + offset / dimensions, 0., 1.));
     color *= 1. + light;
     float sides = smoothstep(0., .05, uvOnWater.y) * (1. - smoothstep(.93, 1., uvOnWater.y));
-    gl_FragColor = vec4(color, min(1., coverage * 2.1) * sides);
+    gl_FragColor = vec4(color, min(1., coverage * 1.5) * sides);
     #include <colorspace_fragment>
   }
 `;
@@ -79,7 +79,7 @@ export async function bindWaterSurface(water) {
     vertexShader, fragmentShader, transparent: true,
     uniforms: {
       photo: { value: photo }, dimensions: { value: dimensions },
-      waves: { value: waves }, hasColumn: { value: 0 },
+      waves: { value: waves },
     },
   });
   const mesh = new THREE.Mesh(geometry, material);
@@ -96,7 +96,7 @@ export async function bindWaterSurface(water) {
     let active = false;
     for (let i = 0; i < count; i++) {
       waves[i].z = (now - starts[i]) / 1000;
-      active ||= waves[i].z < 1.44;
+      active ||= waves[i].z < 1.05;
     }
     renderer.render(scene, camera);
     if (active) frame = requestAnimationFrame(draw);
@@ -112,7 +112,6 @@ export async function bindWaterSurface(water) {
       renderer.setSize(width, height, false);
     }
     const depth = y / height;
-    material.uniforms.hasColumn.value = water.parentElement.querySelector('gallery-column.is-ready') ? 1 : 0;
     waves[next].set(x / width, 1 - depth, 0, 110 + depth * 100);
     starts[next] = performance.now();
     next = (next + 1) % count;
