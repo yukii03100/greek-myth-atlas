@@ -542,7 +542,7 @@ html,body{overflow-x:hidden}
 }
 main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline:clamp(16px,4vw,52px);padding-top:clamp(14px,1.7vw,22px)}
 .is-athena-page > p:has(> a[href="#"]){margin-block:0 12px}
-.is-athena-page > .athena-atlas{margin-top:clamp(16px,2.8vw,38px)}
+.is-athena-page > .athena-atlas{margin-top:0;padding-top:0}
 .is-athena-page .athena-atlas,.is-athena-page .athena-spread,
 .is-athena-page .board-section{width:100%;min-width:0}
 .is-athena-page .athena-spread{padding:clamp(14px,2.4vw,32px);gap:clamp(12px,2vw,24px)}
@@ -1225,7 +1225,8 @@ body:has(#app > #characters) > header .brand::after {
   letter-spacing: .23em;
 }
 main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
-#characters { padding-top: 0; }
+#app > #characters { padding: 0; border-bottom: 0; }
+body:has(#app > #characters) > footer { display: none; }
 #characters > .other-gods { width: min(90%, 1200px); margin-inline: auto; }
 #characters .character-showcase { margin: 0; }
 #characters .character-showcase .preview-bio,
