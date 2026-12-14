@@ -40,7 +40,7 @@ const fragmentShader = `
       float crest = sin(front * .27);
       vec2 normal = normalize(delta + vec2(.001));
       offset += normal * crest * envelope * vec2(2.4, 1.7);
-      light += crest * envelope * .026;
+      light += max(crest, 0.) * envelope * .026;
       coverage = max(coverage, envelope);
     }
     vec3 color = waterColor(clamp(uvOnWater + offset / dimensions, 0., 1.));
@@ -60,7 +60,7 @@ export async function bindWaterSurface(water) {
   }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, premultipliedAlpha: false });
+    renderer = new THREE.WebGLRenderer({ alpha: true });
   } catch {
     photo.dispose();
     return;
