@@ -990,6 +990,8 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
+    radial-gradient(ellipse at 0% 5%, #fff1d082, transparent 56%),
+    linear-gradient(119deg, transparent 8%, #fff3d334 24%, transparent 47%),
     url('/gallery-marble-pool.webp') center / 100% 100% no-repeat,
     #dedbd6;
 }
@@ -1008,7 +1010,16 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   overflow: clip;
   z-index: -1;
   background: url('/gallery-cirrus.webp') -27% 15% / min(57vw, 940px) auto no-repeat;
-  opacity: .46;
+  opacity: .63;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #characters .character-showcase::after {
+    animation: gallery-cirrus-drift 29s ease-in-out infinite alternate;
+  }
+}
+@keyframes gallery-cirrus-drift {
+  from { background-position: -12% 13%; }
+  to { background-position: 36% 17%; }
 }
 #characters .gallery-water::before {
   content: "";
