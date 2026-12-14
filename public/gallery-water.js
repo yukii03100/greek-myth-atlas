@@ -18,9 +18,9 @@ const fragmentShader = `
   vec3 waterColor(vec2 uv) {
     vec2 stage = vec2(uv.x, uv.y * .32);
     vec3 original = texture2D(photo, stage).rgb;
-    float patch = smoothstep(.70, .766, uv.x) * (1. - smoothstep(.79, 1.03, uv.y));
+    float waterMask = smoothstep(.70, .766, uv.x) * (1. - smoothstep(.79, 1.03, uv.y));
     vec3 cleanWater = texture2D(photo, stage - vec2(.25, 0.)).rgb;
-    return mix(original, cleanWater, patch * hasColumn);
+    return mix(original, cleanWater, waterMask * hasColumn);
   }
 
   void main() {

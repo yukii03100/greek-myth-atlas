@@ -157,7 +157,7 @@ function bindCharacterPreview(){
     if(showWaterRipple(event.clientX,event.clientY))event.preventDefault();
   },true);
   showcase.addEventListener('gallery-column-ripple',event=>showWaterRipple(event.detail.x,event.detail.y));
-  import('./gallery-water.js').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
+  import('./gallery-water.js?v=2').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
   import('./gallery-column.js?v=2').catch(error=>console.warn('Gallery column unavailable',error));
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
