@@ -130,53 +130,13 @@ function bindCharacterPreview(){
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const showcase=picker.closest('.character-showcase');
   const water=showcase.querySelector('.gallery-water');
-  const surface=document.createElement('canvas');
-  surface.className='gallery-water-surface';
-  water.prepend(surface);
-  const surfaceContext=surface.getContext('2d');
-  const waterTexture=new Image();
-  waterTexture.src='/gallery-marble-pool.webp';
-  waterTexture.decode().then(()=>{
-    if(!surfaceContext||!surface.isConnected)return;
-    let frame;
-    let lastDraw=0;
-    const draw=time=>{
-      if(!surface.isConnected||motionPreference.matches)return;
-      frame=requestAnimationFrame(draw);
-      if(time-lastDraw<33)return;
-      lastDraw=time;
-      const width=Math.min(water.clientWidth,960);
-      const height=Math.round(width*water.clientHeight/Math.max(water.clientWidth,1));
-      if(!width||!height)return;
-      if(surface.width!==width||surface.height!==height){
-        surface.width=width;
-        surface.height=height;
-      }
-      const sourceWidth=waterTexture.naturalWidth;
-      const sourceHeight=waterTexture.naturalHeight;
-      const margin=sourceWidth*.025;
-      for(let y=0;y<height;y+=3){
-        const depth=y/height;
-        const shift=(Math.sin(depth*29-time*.003)+Math.sin(depth*53+time*.002))*margin*.24*(.4+depth);
-        const sourceY=sourceHeight*(.68+depth*.32);
-        const bandHeight=Math.min(3,height-y);
-        surfaceContext.drawImage(waterTexture,margin+shift,sourceY,sourceWidth-margin*2,sourceHeight*.32*bandHeight/height,0,y,width,bandHeight);
-      }
-    };
-    const updateMotion=()=>{
-      cancelAnimationFrame(frame);
-      if(!motionPreference.matches&&surface.isConnected)frame=requestAnimationFrame(draw);
-    };
-    if(surface.isConnected)updateMotion();
-    // Rebind when the gallery is recreated. The frame stops on detach.
-    showcase.addEventListener('pointerenter',updateMotion);
-  }).catch(()=>{});
-  showcase.addEventListener('pointerdown',event=>{
-    if(event.button!==0||event.target.closest('a,button,summary')||motionPreference.matches)return;
+  showcase.addEventListener('click',event=>{
+    if(event.detail===0||event.button!==0||event.target.closest('.character-controls,.character-picker,.gallery-filters,.preview-info'))return;
     const bounds=water.getBoundingClientRect();
     const x=event.clientX-bounds.left;
     const y=event.clientY-bounds.top;
     if(x<0||x>bounds.width||y<0||y>bounds.height)return;
+    event.preventDefault();
     const ripple=document.createElement('span');
     ripple.className='gallery-ripple';
     ripple.style.left=x+'px';
@@ -184,19 +144,7 @@ function bindCharacterPreview(){
     ripple.style.setProperty('--ripple-size',Math.round(110+120*y/bounds.height)+'px');
     ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});
     water.append(ripple);
-  });
-  showcase.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse'||motionPreference.matches)return;
-    const bounds=showcase.getBoundingClientRect();
-    const x=(event.clientX-bounds.left)/bounds.width-.5;
-    const y=(event.clientY-bounds.top)/bounds.height-.5;
-    showcase.style.setProperty('--gallery-look-x',x.toFixed(3));
-    showcase.style.setProperty('--gallery-look-y',y.toFixed(3));
-  });
-  showcase.addEventListener('pointerleave',()=>{
-    showcase.style.removeProperty('--gallery-look-x');
-    showcase.style.removeProperty('--gallery-look-y');
-  });
+  },true);
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   const menu=document.querySelector('.gallery-filters');

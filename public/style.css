@@ -998,13 +998,13 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   isolation: isolate;
   padding: 0 var(--gallery-side) 1rem;
   background:
-    url('/gallery-marble-pool.webp') calc(50% + 85% * var(--gallery-look-x, 0)) calc(50% + 85% * var(--gallery-look-y, 0)) / 104% 104% no-repeat,
+    url('/gallery-marble-pool.webp') center / 100% 100% no-repeat,
     #dedbd6;
 }
 #characters .gallery-water {
   position: absolute;
   inset: 68% 0 0;
-  z-index: -1;
+  z-index: 3;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1018,13 +1018,6 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   background: url('/gallery-cirrus.webp') -27% 15% / min(57vw, 940px) auto no-repeat;
   opacity: .46;
 }
-#characters .gallery-water-surface {
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: .78;
-  mask-image: linear-gradient(90deg, transparent 14%, #000 31%, #000 72%, transparent 88%);
-}
 #characters .gallery-water::before {
   content: "";
   position: absolute;
@@ -1035,7 +1028,7 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   position: absolute;
   width: var(--ripple-size);
   aspect-ratio: 3.7;
-  border: 2px solid #e8fffbba;
+  border: 2px solid #f4fffeed;
   border-radius: 50%;
   box-shadow: 0 0 4px #193e4380, inset 0 0 3px #193e4370;
   animation: gallery-ripple 1.35s ease-out both;
@@ -1046,25 +1039,6 @@ html.athena-travel::view-transition-new(athena-dossier-copy) {
   inset: 14%;
   border: 1px solid #ebfff793;
   border-radius: 50%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #characters .character-showcase {
-    transition: background-position .35s ease-out;
-  }
-  #characters .gallery-water::before {
-    animation: gallery-water-light 6s ease-in-out infinite alternate;
-  }
-  #characters .character-showcase::after {
-    animation: gallery-cirrus-drift 36s linear infinite;
-  }
-}
-@keyframes gallery-cirrus-drift {
-  from { background-position: -160% 13%; opacity: .35; }
-  55% { opacity: .48; }
-  to { background-position: 260% 21%; opacity: .32; }
-}
-@keyframes gallery-water-light {
-  to { background-position: 100% 80%; }
 }
 @keyframes gallery-ripple {
   from { transform: translate(-50%, -50%) scale(.06); opacity: .95; }
@@ -1208,7 +1182,7 @@ main#app:has(> #characters) { width: 100%; max-width: none; padding: 0; }
   }
   #characters .character-showcase .preview-art {
     position: absolute;
-    inset: 3% 30% 23%;
+    inset: 2% 30% 9%;
     height: auto;
   }
   #characters .character-showcase .preview-info:not(.preview-outgoing) {
