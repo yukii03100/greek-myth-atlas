@@ -581,10 +581,6 @@ main#app.is-athena-page{width:100%;min-width:0;margin-inline:auto;padding-inline
   --deep-petrol: #245464;
   --ink-black: #202123;
 }
-.athena-focus::before{
-  content:"";position:absolute;inset:7% 12% 5%;z-index:-1;
-  background:var(--deep-petrol);clip-path:polygon(26% 0,100% 0,75% 100%,0 100%);
-}
 .athena-focus>img{object-fit:contain;object-position:center bottom}
 .athena-identity h1{border-bottom:4px solid var(--deep-petrol);padding-bottom:.2em}
 .athena-spread .athena-armor img{height:clamp(110px,15vw,200px)}
@@ -763,9 +759,6 @@ header nav a[aria-current="page"] {
 }
 .board-resize { border-color: var(--deep-petrol); }
 
-.hermes-atlas .athena-focus::before { background: var(--dusty-rose); }
-.zeus-atlas .athena-focus::before { background: #354a6b; }
-.hera-atlas .athena-focus::before { content: none; }
 
 /* The sculpture silhouettes clip the original photos in the browser. */
 img[src$="/hector-figure.jpg"], img[src="hector-figure.jpg"] {
@@ -820,7 +813,6 @@ img[src="/apollo-versailles.jpg"] {
 .olympian-atlas .athena-switch-thumb img[src="/apollo-versailles.jpg"] {
   object-fit: fill;
 }
-.olympian-atlas .athena-focus::before { content: none; }
 .olympian-atlas .athena-switch-thumb svg {
   width: 65%;
   height: 65%;
