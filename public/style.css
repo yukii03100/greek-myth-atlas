@@ -1336,8 +1336,10 @@ main#app:has(> .timeline-books) { max-width: 1720px; padding-inline: clamp(16px,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: clamp(10px, 6vw, 88px);
-  padding: clamp(18px, 5vw, 56px) clamp(0px, 4vw, 50px);
+  gap: clamp(5px, 1.1vw, 14px);
+  width: min(100%, 620px);
+  margin-inline: auto;
+  padding-block: clamp(18px, 5vw, 56px);
   background: #fff;
 }
 .timeline-cover {
@@ -1353,12 +1355,14 @@ main#app:has(> .timeline-books) { max-width: 1720px; padding-inline: clamp(16px,
   padding: 0;
   perspective: 900px;
 }
+.timeline-cover:is(:hover,:focus-visible,:active) { background: #fff; }
 .timeline-cover:nth-child(2) { --binding: #623c31; }
 .timeline-cover:nth-child(3) { --binding: #35494b; }
 .timeline-book {
   display: block;
   position: relative;
-  width: min(100%, 300px);
+  width: min(31vw, 300px);
+  pointer-events: none;
   aspect-ratio: .70;
   transform-style: preserve-3d;
   transform: rotateY(84deg);
