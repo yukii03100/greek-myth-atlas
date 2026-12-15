@@ -1350,12 +1350,13 @@ main#app:has(> .timeline-books) { max-width: 1720px; padding-inline: clamp(16px,
   min-width: 0;
   width: 100%;
   border: 0;
-  background: #fff;
+  position: relative;
+  background: transparent;
   color: #fff;
   padding: 0;
   perspective: 900px;
 }
-.timeline-cover:is(:hover,:focus-visible,:active) { background: #fff; }
+.timeline-cover:is(:hover,:focus-visible,:active) { z-index: 2; background: transparent; }
 .timeline-cover:nth-child(2) { --binding: #623c31; }
 .timeline-cover:nth-child(3) { --binding: #35494b; }
 .timeline-book {
