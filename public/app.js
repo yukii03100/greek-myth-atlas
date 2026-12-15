@@ -1,4 +1,4 @@
-import {timelineBooks,bindTimelineBooks} from './timeline-books.js';
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=2';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
