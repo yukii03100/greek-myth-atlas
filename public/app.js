@@ -1,3 +1,4 @@
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
@@ -1029,8 +1030,20 @@ function bindRelationMap(){
   });
 }
 function timeline(){
-  const mythEvents=`<section class="epic-line myth-wars"><header><h2>奧林匹斯神話</h2></header><div class="timeline-track">${zeusWars.map(([title,story,url,label])=>`<article class="timeline-event"><h3>${title}</h3><p>${story}</p><small>${link(url,label)}</small></article>`).join('')}</div></section>`;
-  return '<div class="diagram-heading"><div><small>EPIC SEQUENCE</small><h1>時間線</h1><p>依序瀏覽奧林匹斯神話與兩部史詩，卷數可連到英譯。</p></div></div><div class="epic-timelines">'+mythEvents+[1,2].map(work=>'<section class="epic-line"><header><h2>'+groups[work]+'</h2></header><div class="timeline-track">'+events.filter(([w])=>w===work).map(([w,n,summary],index)=>'<article class="timeline-event" style="--event:'+index+'"><small>'+volume(w,n)+'</small><p>'+escapeHtml(summary)+'</p></article>').join('')+'</div></section>').join('')+'</div>';
+  const titles = {
+    1: {1:'阿基里斯的憤怒',6:'赫克托耳與安德洛玛達',16:'帕特羅克洛斯戰死',22:'赫克托耳戰死'},
+    2: {1:'忒勒瑪科斯尋父',5:'離開卡呂普索的島',9:'獨眼巨人',10:'嗀耳刻的島',16:'父子相認',23:'婚床的秘密'},
+  };
+  const epic = work => events.filter(([w]) => w === work).map(([w,n,body]) => ({
+    title: titles[w][n], body: escapeHtml(body), source: volume(w,n),
+  }));
+  const war = epic(1);
+  war.push({ title:'特洛伊木馬', body:'希臘戰士藏在木馬裡，等木馬進城後奪下特洛伊。', source: volume(2,8) });
+  return timelineBooks([
+    { title:'眾神的戰爭', pages:zeusWars.map(([title,body,url,label]) => ({title,body,source:link(url,label)})) },
+    { title:'特洛伊戰爭', pages:war },
+    { title:'奧德修斯返鄉', pages:epic(2) },
+  ]);
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');
@@ -1054,6 +1067,7 @@ function render({sharedAtlasEntry=false}={}){
   app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]||epicProfiles[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
+  if(route==='timeline')bindTimelineBooks(app.querySelector('.timeline-books'));
   bindCharacterPreview();
   bindBoard();
   app.querySelectorAll('[data-athena-view]').forEach(button=>button.addEventListener('click',()=>{
