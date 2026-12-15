@@ -8,7 +8,7 @@ export function timelineBooks(books) {
   return `<section class="timeline-books" aria-labelledby="timeline-title">
     <h1 id="timeline-title">時間線</h1>
     <div class="timeline-shelf" aria-label="選擇故事">
-      ${books.map(({ title }, index) => `<button type="button" class="timeline-cover" data-timeline-book="${index}"><img src="${covers[index].image}" alt="" width="220" height="310"><span>${title}</span></button>`).join('')}
+      ${books.map(({ title }, index) => `<button type="button" class="timeline-cover" aria-label="${title}" data-timeline-book="${index}"><span class="timeline-book" aria-hidden="true"><img src="${covers[index].image}" alt="" width="220" height="310"><span class="timeline-spine">${title}</span><span class="timeline-page-edge"></span></span></button>`).join('')}
     </div>
     ${books.map(({ title, pages }, index) => `<section class="timeline-reader" hidden aria-labelledby="timeline-book-${index}">
       <div class="timeline-reader-head">
