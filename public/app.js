@@ -1,4 +1,4 @@
-import {relationshipView,bindMythRelationships} from './myth-relationships.js';
+import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=109';
 import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
@@ -987,7 +987,7 @@ function bindBoard(){
   board.querySelectorAll('.board-item').forEach(item=>item.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const resizing=e.target.classList.contains('board-resize');const startX=e.clientX,startY=e.clientY,startLeft=item.offsetLeft,startTop=item.offsetTop,startWidth=item.offsetWidth;item.setPointerCapture(e.pointerId);item.style.zIndex=String(Date.now());const move=ev=>{if(resizing)item.style.width=Math.max(80,startWidth+ev.clientX-startX)+'px';else{item.style.left=Math.max(0,startLeft+ev.clientX-startX)+'px';item.style.top=Math.max(0,startTop+ev.clientY-startY)+'px'}};const end=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',end);saveBoardPosition(item)};item.addEventListener('pointermove',move);item.addEventListener('pointerup',end)}));
 }
 function guide(){
-  return `<div class="detail"><div><h1>赫米斯</h1><p>想從哪裡開始？</p><ul><li>${link('#characters','認識角色')}</li><li>${link('#timeline','沿著史詩時間線閱讀')}</li><li>${link('#relations','看人物怎麼連在一起')}</li><li>${link('#wardrobe','翻看希臘服裝參考')}</li><li>${link('#character/hermes','認識赫米斯')}</li></ul></div>${figure(saved.hermes?.cover||defaultCover('hermes'),'赫米斯')}</div>`;
+  return '<h1>使用導覽</h1><ul><li><a href="#">角色介紹</a>：用滾輪或左側名單換角色，再點「查看完整資料」。</li><li><a href="#timeline">時間線</a>：選一本故事，左右滑動閱讀事件。</li><li><a href="#relations">關係線</a>：點「渾沌」播放創世開場，或跳過開場直接看譜系。用左側選單切換史詩。</li><li><a href="#sources">資料來源</a>：查閱原典與圖像出處。</li><li><a href="#wardrobe">服裝參考</a>：瀏覽古希臘服裝與穿法。</li></ul>';
 }
 function relationshipList(rows){
   return rows.length?'<ul>'+rows.map(([a,rel,b])=>'<li>'+personLink(a)+' <span>— '+rel+' —</span> '+personLink(b)+'</li>').join('')+'</ul>':'<p>關係待補充</p>';
@@ -1021,8 +1021,7 @@ function sources(){
   return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
 }
 function studio(){
-  const items=people.map(([id,name,en])=>{const note=localStorage.getItem('myths-note-'+id);return note?`<article><h3>${name} <small>${en}</small></h3><p>${escapeHtml(note).replace(/\n/g,'<br>')}</p><a href="#character/${id}">繼續編輯</a></article>`:''}).filter(Boolean).join('');
-  return `<h1>創作工作區</h1><section><p>這裡集中顯示各角色頁已儲存的創作筆記。參考圖片仍在每個角色的 Reference 畫布管理。</p><div class="studio-toolbar"><button type="button" data-export-all-notes>匯出全部筆記 JSON</button></div><div class="note-index">${items||'<p>目前沒有筆記。請先進入任一角色頁新增。</p>'}</div></section>`;
+  return '<h1>我流希臘神話</h1><p>待更新</p>';
 }
 function bindNotes(){
   const area=document.querySelector('[data-character-note]');

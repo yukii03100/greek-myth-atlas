@@ -1151,11 +1151,7 @@ body:has(#app > #characters) > header {
   box-shadow: none;
   backdrop-filter: none;
 }
-body:has(#app > #characters) > header .brand {
-  font-size: 0;
-}
-body:has(#app > #characters) > header .brand::after {
-  content: "MYTHS";
+body > header .brand {
   font: 400 clamp(1.3rem, 2vw, 2rem)/1.15 Georgia, serif;
   letter-spacing: .23em;
 }
@@ -1218,11 +1214,11 @@ body:has(#app > #characters) > footer { display: none; }
   #characters .character-showcase { min-height: min(650px, 82svh); }
 }
 
-body:has(#app > #characters) > header {
+body > header {
   max-width: none;
   padding-inline: clamp(1rem, 3.5vw, 4rem);
 }
-body:has(#app > #characters) > header > nav { margin-inline-start: auto; justify-content: flex-end; }
+body > header > nav { margin-inline-start: auto; justify-content: flex-end; }
 #characters .character-showcase .gallery-filters {
   grid-area: categories;
   position: relative;
@@ -1590,3 +1586,103 @@ main#app:has(> .timeline-books) { max-width: 1720px; padding-inline: clamp(16px,
 #myth-relationships .skip-intro { margin-bottom: 1rem; }
 #myth-relationships .graph-menu button:is(:hover,:focus-visible) { background: transparent; color: inherit; }
 #myth-relationships svg a:hover text { text-decoration: underline; }
+
+body:has(#myth-relationships) > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  border-bottom: 0;
+  color: #f4eee5;
+  background: transparent;
+}
+body:has(#myth-relationships) > header .guide-link { color: inherit; }
+body:has(#myth-relationships:is([data-active-graph="odyssey"], [data-active-graph="iliad"], :has(.family-result:not([hidden])), :has(.creation-story:not([hidden]):is([data-step="3"], [data-step="4"])))) > header { color: #232829; }
+main#app:has(> #myth-relationships) { width: 100%; max-width: none; padding: 0; }
+body:has(#myth-relationships) > footer { display: none; }
+
+#myth-relationships {
+  min-height: 100svh;
+  padding: clamp(105px, 14vh, 160px) clamp(1rem, 3.5vw, 4rem) 36px;
+  overflow: hidden;
+  grid-template-columns: minmax(8.5rem, 14%) minmax(0, 1fr);
+  gap: 1rem;
+}
+#myth-relationships .graph-menu { justify-items: start; }
+#myth-relationships .graph-content { min-width: 0; }
+#myth-relationships:has(.skip-intro:not([hidden])):not([data-active-graph="odyssey"]):not([data-active-graph="iliad"]) [data-panel="gods"] {
+  padding-top: clamp(30px, 12vh, 160px);
+}
+#myth-relationships::before {
+  inset: -12%;
+  background-size: cover;
+  filter: grayscale(1) brightness(.56);
+  mask-image: radial-gradient(ellipse, #000 30%, #0008 65%, transparent 85%);
+  opacity: .82;
+}
+#myth-relationships .gate { width: clamp(132px, 14vw, 212px); }
+#myth-relationships .gate small { color: #b9b1ac; }
+@media (prefers-reduced-motion: no-preference) {
+  #myth-relationships::before { animation: relationship-fog 16s ease-in-out infinite alternate; }
+  #myth-relationships .gate[aria-expanded="false"] { animation: relationship-pulse 4.6s ease-in-out infinite alternate; }
+}
+@keyframes relationship-fog {
+  from { transform: translate(-5%, -2%) rotate(-5deg) scale(1.04); }
+  to { transform: translate(6%, 4%) rotate(7deg) scale(1.22); }
+}
+@keyframes relationship-pulse {
+  from { box-shadow: 0 0 24px #9fb8dd38; }
+  to { box-shadow: 0 0 65px #9fb8dd65; }
+}
+#myth-relationships .creation-story .creation:has(.earth) { max-width: min(100%, 680px); }
+#myth-relationships .earth img {
+  display: block;
+  width: 100%;
+  height: clamp(170px, 32vh, 340px);
+  object-fit: cover;
+  object-position: center 44%;
+  background: #090e18;
+}
+#myth-relationships .earth figcaption { color: inherit; padding: 0; }
+#myth-relationships .earth a { color: var(--muted-foreground); font-size: .78rem; }
+#myth-relationships .family-result { width: min(100%, 960px); margin: auto; }
+#myth-relationships .family-branches { text-align: left; border-color: #a5a4a4; }
+#myth-relationships .family-branches dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px 24px;
+}
+#myth-relationships .family-branches dl > div { border-left: 1px solid #85838a; padding-inline-start: 12px; }
+#myth-relationships .family-branches dt { font-weight: 700; }
+#myth-relationships .family-branches dd { margin: 0; }
+#myth-relationships .family-links { display: flex; flex-wrap: wrap; gap: .15rem .8rem; font-size: .85rem; }
+
+#myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"]) {
+  background: #f6f4ee;
+  --foreground: #222929;
+  --background: #f6f4ee;
+  --muted-foreground: #575e5b;
+  --border: #aca99d;
+  color: var(--foreground);
+}
+#myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])::before,
+#myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])::after { visibility: hidden; }
+#myth-relationships .epic-panel { border: 0; padding: 0; }
+#myth-relationships .epic-panel h2 { font-size: clamp(1.5rem, 4vw, 3rem); }
+#myth-relationships .epic-viewport { overflow-x: auto; }
+#myth-relationships .epic-legend { display: flex; gap: 1rem; justify-content: center; color: var(--muted-foreground); }
+#myth-relationships .epic-legend span::before { content: ""; display: inline-block; width: 1.1rem; margin-inline-end: .3rem; vertical-align: middle; border-top: 2px solid #777366; }
+#myth-relationships .epic-legend span:nth-child(2)::before { border-color: #477266; }
+#myth-relationships .epic-legend span:nth-child(3)::before { border-top: 2px dashed #994e43; }
+#myth-relationships .odyssey-map { width: min(100%, 900px); min-width: 555px; }
+#myth-relationships .odyssey-map .person circle { fill: var(--foreground); }
+#myth-relationships .odyssey-map .center circle { fill: #315b53; stroke: #315b5340; stroke-width: 8px; }
+#myth-relationships .odyssey-map .person text { font-size: 12px; paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+#myth-relationships .odyssey-map .center text { font-weight: 700; font-size: 15px; }
+#myth-relationships .odyssey-map .edge-label { font-size: 10px; fill: var(--muted-foreground); }
+#myth-relationships .odyssey-map .family path { stroke: #777366; }
+#myth-relationships .odyssey-map .help path { stroke: #477266; }
+#myth-relationships .odyssey-map .oppose path { stroke: #994e43; }
+@media (max-width: 680px) {
+  #myth-relationships { grid-template-columns: 1fr; padding-top: 145px; }
+  #myth-relationships .graph-menu { display: flex; flex-wrap: wrap; }
+}
