@@ -1820,3 +1820,5 @@ body:has(#app > #characters) > header nav,
   letter-spacing: .025em;
 }
 #characters .character-showcase .character-picker .is-active b { font-weight: 700; }
+
+#app :is(.athena-identity, .detail) h1 { font-family: "Noto Serif TC", "PMingLiU", serif; font-weight: 900; }

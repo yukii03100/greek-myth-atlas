@@ -42,8 +42,10 @@ const art={
   ,dionysus:['/dionysus-portrait.webp','戴歐尼修斯立繪 · jackmac34 / Pixabay · 去背處理','https://pixabay.com/photos/statue-7319627/','https://pixabay.com/service/license-summary/']
   ,hades:['/hades-portrait.webp','黑帝斯與刻耳柏洛斯像 · Mark Zamoyski',commons('Hades with cerberus.jpg')]
   ,persephone:['/persephone-portrait.webp','珀耳塞福涅大理石像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Persephone.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
-  ,agamemnon:[commonsImage('The mask of agamemnon.jpg'),'阿伽門農面具 · Xuan Che · CC BY 2.0',commons('The mask of agamemnon.jpg'),'https://creativecommons.org/licenses/by/2.0/']
-  ,circe:[commonsImage('John William Waterhouse - Circe, 1911.jpg'),'約翰・威廉・沃特豪斯〈喀耳刻〉· 公共領域',commons('John William Waterhouse - Circe, 1911.jpg')]
+  ,agamemnon:['/agamemnon-relation.png','阿伽門農面具 · 使用者提供的圖像']
+  ,circe:['/circe-relation.png','喀耳刻造型參考 · 使用者提供的圖像']
+  ,polyphemus:['/polyphemus-relation.png','波呂斐摩斯雕像參考 · 使用者提供的圖像']
+  ,telemachus:['/telemachus-relation.png','忒勒瑪科斯造型參考 · 使用者提供的圖像']
 };
 const profiles={
   zeus:{temper:'威嚴、易怒、維護秩序，也常因欲望介入人間。',symbols:'雷霆、權杖、王座',animals:'鷹、公牛',plants:'橡樹',family:'克羅諾斯與瑞亞之子；赫拉之夫'},
@@ -1018,7 +1020,7 @@ function timeline(){
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');
-  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.entries(art).map(([id])=>'<li>'+link(defaultCover(id).source,art[id][1])+'</li>').join('')}</ul></section>`;
+  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.values(art).map(([,note,source])=>'<li>'+(source?link(source,note):escapeHtml(note))+'</li>').join('')}</ul></section>`;
 }
 function studio(){
   return '<h1>我流希臘神話</h1><p>待更新</p>';
