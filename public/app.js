@@ -1,3 +1,4 @@
+import {relationshipView,bindMythRelationships} from './myth-relationships.js';
 import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
@@ -991,36 +992,6 @@ function guide(){
 function relationshipList(rows){
   return rows.length?'<ul>'+rows.map(([a,rel,b])=>'<li>'+personLink(a)+' <span>— '+rel+' —</span> '+personLink(b)+'</li>').join('')+'</ul>':'<p>關係待補充</p>';
 }
-function relationshipView(){
-  const box=(id,zh,en,x,y,w=160,extra='')=>`<a class="gene-node gene-chain${id?' linked':''} ${extra}" ${id?`href="#character/${id}"`:''} style="--gx:${x};--gy:${y};--gw:${w}"><b>${zh}</b><small>${en}</small></a>`;
-  return `<section class="chaos-gate" id="chaosGate"><button type="button" aria-controls="genealogyPanel" aria-expanded="false"><span class="chaos-orbit orbit-a"></span><span class="chaos-orbit orbit-b"></span><img src="/chaos-smoke.png" alt=""><span class="chaos-void"></span><span class="chaos-copy"><b>渾沌</b><small>CHAOS</small><em>點擊進入眾神關係</em></span><svg class="chaos-morph" viewBox="0 0 800 600" aria-hidden="true"><g class="outline-child outline-left"><circle cx="0" cy="-42" r="24"/><ellipse cx="0" cy="2" rx="29" ry="34"/><path d="M-24-8L-57 8M24-8L57 8M-16 30L-35 63M16 30L35 63"/></g><g class="outline-child outline-right"><circle cx="0" cy="-42" r="24"/><ellipse cx="0" cy="2" rx="29" ry="34"/><path d="M-24-8L-57 8M24-8L57 8M-16 30L-35 63M16 30L35 63"/></g><path class="morph-line line-left" d="M250 376V420"/><path class="morph-line line-right" d="M550 376V420"/><rect class="morph-box box-left" x="145" y="420" width="210" height="92" rx="8"/><rect class="morph-box box-right" x="445" y="420" width="210" height="92" rx="8"/><g class="morph-labels"><text x="250" y="458">夜神耐特</text><text x="250" y="485">NYX · NIGHT</text><text x="550" y="458">厄瑞玻斯</text><text x="550" y="485">EREBUS · DARKNESS</text></g></svg></button></section>
-  <section class="genealogy-panel" id="genealogyPanel" hidden><div class="diagram-heading"><div><small>FROM CHAOS TO OLYMPUS</small><h1>眾神關係</h1><p>從渾沌開始，沿著同一條脈絡往下閱讀；每位神只出現一次。</p></div></div>
-  <div class="gene-legend"><span class="gene-double">夫妻</span><span class="gene-single">親子</span></div>
-  <div class="genealogy-shell"><section class="genealogy-map genealogy-expanded" id="chaosGenealogy">
-    <svg viewBox="0 0 800 760" aria-hidden="true"><g class="gene-lines">
-      <path d="M400 86 V120 H270 V145 M400 120 H530 V145"/>
-      <path d="M400 225 V250 H320 V260 M400 250 H480 V260"/>
-      <line x1="390" y1="303" x2="410" y2="303"/><line x1="390" y1="309" x2="410" y2="309"/>
-      <path d="M400 309 V350 H320 V375 M400 350 H480 V375"/>
-      <line x1="390" y1="418" x2="410" y2="418"/><line x1="390" y1="424" x2="410" y2="424"/>
-      <path d="M400 424 V480 H70 V510 M400 480 H200 V510 M400 480 H330 V510 M400 480 H460 V510 M400 480 H590 V510 M400 480 H720 V510"/>
-      <path d="M200 590 V625 H80 V670"/>
-      <path d="M330 590 V625 H240 V670 M330 625 H400 V670 M330 625 H560 V670 M330 625 H720 V670"/>
-    </g><g class="gene-mothers"><text x="400" y="365">泰坦神族 · THE TITANS</text></g></svg>
-    ${box('chaos', '渾沌','Chaos',310,6,180,'gene-root')}
-    ${box('nyx', '夜神耐特','Nyx · Night',190,145,160,'gene-emerge gene-delay-1')}${box('erebus', '厄瑞玻斯','Erebus · Darkness',450,145,160,'gene-emerge gene-delay-2')}
-    ${box('gaia', '蓋亞','Gaia',250,260,140)}${box('uranus', '烏拉諾斯','Uranus',410,260,140)}
-    ${box('rhea', '瑞亞','Rhea',250,375,140)}${box('cronus', '克羅諾斯','Cronus',410,375,140)}
-    ${box('hestia', '赫斯提亞','Hestia',15,510,110)}${box('poseidon','波賽頓','Poseidon',145,510,110)}${box('zeus','宙斯','Zeus',275,510,110)}${box('hera','赫拉','Hera',405,510,110)}${box('demeter', '狄蜜特','Demeter',535,510,110)}${box('hades', '黑帝斯','Hades',665,510,110)}
-    ${box('polyphemus','波呂斐摩斯','Polyphemus',15,670,130)}${box('athena','雅典娜','Athena',175,670,130)}${box('hermes','赫米斯','Hermes',335,670,130)}${box('apollo','阿波羅','Apollo',495,670,130)}${box('aphrodite','阿芙蘿黛蒂','Aphrodite',655,670,130)}
-  </section></div></section>`;
-}
-
-function bindChaosGenealogy(){
-  const gate=document.querySelector('#chaosGate'),panel=document.querySelector('#genealogyPanel');if(!gate||!panel)return;
-  gate.querySelector('button')?.addEventListener('click',()=>{gate.classList.add('is-opening');panel.hidden=false;requestAnimationFrame(()=>panel.classList.add('is-revealed'));setTimeout(()=>{gate.classList.add('is-finished');panel.scrollIntoView({behavior:'smooth',block:'start'})},2250)});
-}
-
 function bindRelationMap(){
   const map=document.querySelector('.relation-map');if(!map)return;
   const reset=()=>map.querySelectorAll('.map-node,.relation-edge').forEach(item=>item.classList.remove('is-dim','is-related'));
@@ -1079,7 +1050,7 @@ function render({sharedAtlasEntry=false}={}){
   }));
   bindNotes();
   bindHermesTour();
-  bindChaosGenealogy();
+  if(route==='relations')bindMythRelationships(app.querySelector('#myth-relationships'));
   for(const a of document.querySelectorAll('nav a')){
     const active=a.getAttribute('href')==='#'+(entry||route==='characters'?'':route);
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
