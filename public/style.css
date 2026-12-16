@@ -1821,3 +1821,6 @@ body:has(#app > #characters) > header nav,
 #myth-relationships .family-result { width: 100%; }
 #myth-relationships .family-panorama svg { width: auto; height: 660px; min-width: 0; }
 #myth-relationships .family-panorama text { font-size: 19px; stroke-width: 5px; }
+
+#myth-relationships .odyssey-map .epic-portrait { clip-path: circle(15px at center); }
+#myth-relationships .odyssey-map .epic-portrait image { clip-path: none; }
