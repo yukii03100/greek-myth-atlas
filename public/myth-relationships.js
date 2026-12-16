@@ -1,129 +1,65 @@
 import {people} from './data.js';
 
-const branches = [
-  [
-    "原初神",
-    [
-      [
-        "卡俄斯",
-        "倪克斯、厄瑞玻斯"
-      ],
-      [
-        "倪克斯與厄瑞玻斯",
-        "埃忒耳（光）、赫墨拉（白晝）"
-      ],
-      [
-        "蓋亞",
-        "烏拉諾斯（天空）"
-      ]
-    ]
-  ],
-  [
-    "泰坦神族",
-    [
-      [
-        "俄刻阿諾斯與忒堤斯",
-        "河神、水澤女神、歐律諾墨、克呂墨涅"
-      ],
-      [
-        "許珀里翁與忒亞",
-        "赫利俄斯、塞勒涅、厄俄斯"
-      ],
-      [
-        "科俄斯與福柏",
-        "勒托、阿斯忒里亞"
-      ],
-      [
-        "伊阿珀托斯與克呂墨涅",
-        "阿特拉斯、普羅米修斯、厄庇墨透斯、墨諾提俄斯"
-      ]
-    ]
-  ],
-  [
-    "奧林匹斯及後代",
-    [
-      [
-        "宙斯與墨提斯",
-        "雅典娜"
-      ],
-      [
-        "宙斯與赫拉",
-        "阿瑞斯、赫柏、厄勒梯亞"
-      ],
-      [
-        "赫拉",
-        "赫菲斯托斯（《神譜》版本）"
-      ],
-      [
-        "宙斯與勒托",
-        "阿波羅與阿耳忒彌斯"
-      ],
-      [
-        "宙斯與邁亞",
-        "赫米斯"
-      ],
-      [
-        "宙斯與塞墨勒",
-        "戴歐尼修斯"
-      ],
-      [
-        "宙斯與狄蜜特",
-        "珀耳塞福涅，與黑帝斯結為夫妻"
-      ],
-      [
-        "宙斯與忒彌斯",
-        "司時女神與命運女神（《神譜》一支譜系）"
-      ],
-      [
-        "宙斯與謨涅摩敘涅",
-        "九位繆斯"
-      ],
-      ["宙斯與歐律諾墨", "美惠三女神"],
-      ["阿特拉斯與普勒俄涅", "邁亞與其他昴星姊妹"],
-      [
-        "烏拉諾斯被割下的血肉落海",
-        "阿芙蘿黛蒂由海泡誕生（《神譜》版本）"
-      ],
-      [
-        "波賽頓與托俄薩",
-        "波呂斐摩斯"
-      ]
-    ]
-  ]
-];
-
 function familyView(){
-  const ids = new Map(people.map(([id, name]) => [name, id]));
-  function nameTag(name){
-    const id = ids.get(name);
-    return id ? `<a href="#character/${id}">${name}</a>` : `<span>${name}</span>`;
-  }
-  function tree(parents, children){
-    return `<div class="descent"><div class="ancestors">${parents.split('與').map(nameTag).join('<span class="union" aria-label="伴侶">＝</span>')}</div><ul class="descendants">${children.map(name => `<li>${nameTag(name)}</li>`).join('')}</ul></div>`;
-  }
-  return `<div class="family-panorama" tabindex="0" aria-label="從大地與天空到泰坦、奧林匹斯諸神的家族圖">${familyPanorama()}</div>` + branches.map(([era, links]) => `<section class="family-branches" aria-label="${era}">${links.map(([parents, children]) => tree(parents, children.split("、"))).join('')}</section>`).join('');
-}
-
-function familyPanorama(){
-  const registry = new Map(people.map(([id, name]) => [id, name]));
-  const titanRow = [
-    [96,'hestia'],[247,'demeter'],[398,'hera'],[549,'hades'],[700,'poseidon'],[851,'zeus'],
+  const registry = new Map(people.map(([id, name]) => [id,name]));
+  const ids = new Map(people.map(([id,name]) => [name,id]));
+  const titanIds = ['cronus','rhea','oceanus','tethys','coeus','phoebe','iapetus','crius','hyperion','theia','themis','mnemosyne'];
+  const pairs = new Map([['cronus','rhea'],['oceanus','tethys'],['coeus','phoebe'],['iapetus','克呂墨涅'],['hyperion','theia'],['themis','zeus'],['mnemosyne','zeus']]);
+  const partnerIds = new Set(['rhea','tethys','phoebe','theia']);
+  const node = (name, children = [], partner = '') => ({name, children, partner});
+  const named = id => registry.get(id) || id;
+  const olympian = [
+    node('hestia'),node('demeter', [node('persephone', [], 'hades')], 'zeus'),
+    node('hera', [node('ares'),node('赫柏'),node('厄勒梯亞'),node('hephaestus')], 'zeus'),
+    node('hades'),node('poseidon',[node('polyphemus')],'托俄薩'),
+    node('zeus',[node('墨提斯',[node('athena')],'zeus'),node('塞墨勒',[node('dionysus')],'zeus')]),
   ];
-  function node(x,y,id){
-    const label = registry.get(id) || id;
-    const text = `<text x="${x}" y="${y}">${label}</text>`;
-    return registry.has(id) ? `<a href="#character/${id}">${text}</a>` : text;
+  const subtrees = {
+    cronus:olympian,
+    oceanus:[node('河神'),node('水澤女神'),node('克呂墨涅'),node('歐律諾墨',[node('美惠三女神')],'zeus')],
+    coeus:[node('勒托',[node('apollo'),node('artemis')],'zeus'),node('阿斯忒里亞')],
+    iapetus:[node('阿特拉斯',[node('邁亞',[node('hermes')],'zeus'),node('其他昴星姊妹')],'普勒俄涅'),node('普羅米修斯'),node('厄庇墨透斯'),node('墨諾提俄斯')],
+    hyperion:[node('赫利俄斯'),node('塞勒涅'),node('厄俄斯')],
+    themis:[node('司時女神'),node('命運女神')],
+    mnemosyne:[node('九位繆斯')]
+  };
+  const roots = [
+    node('chaos',[node('nyx',[node('埃忒耳'),node('赫墨拉')],'erebus')]),
+    node('gaia',[...titanIds.filter(id=>!partnerIds.has(id)).map(id=>node(id,subtrees[id],pairs.get(id))),node('獨眼巨人'),node('百臂巨人')],'uranus'),
+    node('烏拉諾斯之血肉入海',[node('aphrodite')]),
+    node('原初厄洛斯')
+  ];
+  const labels = [], lines = [];
+  const cell = 105, row = 118;
+  const span = item => Math.max(item.partner ? 2 : 1, item.children.reduce((width,child)=>width+span(child),0));
+  function nameTag(name,x,y){
+    const text = `<text x="${x}" y="${y}">${named(name)}</text>`;
+    const id = registry.has(name) ? name : ids.get(name);
+    return id ? `<a href="#character/${id}">${text}</a>` : text;
   }
-  const first = [[410,'cronus'],[650,'rhea'],[985,'oceanus'],[1135,'tethys'],[1285,'coeus'],[1435,'phoebe'],[1585,'iapetus'],[1735,'crius'],[1885,'hyperion'],[2035,'theia'],[2185,'themis'],[2335,'mnemosyne'],[2495,'獨眼巨人'],[2670,'百臂巨人']];
-  return `<svg viewBox="0 0 2770 310" aria-label="蓋亞與烏拉諾斯的後代" role="group">
-    <path d="M1370 54V98H410M1370 98H2670 ${first.map(([x])=>`M${x} 98V131`).join(' ')}
-      M530 146V224H96M530 224H851 ${titanRow.slice(0,6).map(([x])=>`M${x} 224V267`).join(' ')}"/>
-    <text class="tree-union" x="1370" y="50">＝</text>
-    <text class="tree-union" x="530" y="146">＝</text>
-    ${node(1265,50,'gaia')}${node(1480,50,'uranus')}
-    ${first.map(([x,id])=>node(x,146,id)).join('')}
-    ${titanRow.map(([x,id])=>node(x,284,id)).join('')}
-  </svg>`;
+  function draw(item,left,depth){
+    const width=span(item)*cell, x=left+width/2, y=34+depth*row;
+    const offset=item.partner?52:0;
+    labels.push(nameTag(item.name,x-offset,y));
+    if(item.partner){
+      labels.push(`<text class="tree-union" x="${x}" y="${y}">＝</text>`,nameTag(item.partner,x+offset,y));
+    }
+    if(item.children.length){
+      let childLeft=left+(width-item.children.reduce((total,child)=>total+span(child)*cell,0))/2;
+      const anchors=item.children.map(child=>{
+        const anchor=draw(child,childLeft,depth+1);
+        childLeft+=span(child)*cell;
+        return anchor;
+      });
+      const mid=y+row/2;
+      lines.push(`M${x} ${y+17}V${mid}`);
+      for(const child of anchors)lines.push(`M${x} ${mid}H${child.x}V${y+row-24}`);
+    }
+    return {x};
+  }
+  let left=24;
+  for(const root of roots){draw(root,left,0);left+=(span(root)+1)*cell;}
+  return `<div class="family-panorama" tabindex="0" aria-label="眾神完整譜系，可左右捲動"><svg width="${left}" height="660" viewBox="0 0 ${left} 660" role="group" aria-label="眾神譜系"><path d="${lines.join(' ')}"/>${labels.join('')}</svg></div>`;
 }
 
 export function relationshipView() {
