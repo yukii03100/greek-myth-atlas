@@ -15,21 +15,12 @@ const branches = [
       [
         "蓋亞",
         "烏拉諾斯（天空）"
-      ],
-      [
-        "蓋亞與烏拉諾斯",
-        "獨眼巨人、百臂巨人"
       ]
     ]
   ],
   [
     "泰坦神族",
     [
-      [
-        "蓋亞與烏拉諾斯",
-        "第一代十二位泰坦",
-        "oceanus tethys hyperion theia coeus phoebe crius iapetus themis mnemosyne cronus rhea"
-      ],
       [
         "俄刻阿諾斯與忒堤斯",
         "河神、水澤女神、歐律諾墨、克呂墨涅"
@@ -52,44 +43,32 @@ const branches = [
     "奧林匹斯及後代",
     [
       [
-        "克羅諾斯與瑞亞",
-        "子女",
-        "hestia demeter hera hades poseidon zeus"
-      ],
-      [
         "宙斯與墨提斯",
-        "雅典娜",
-        "athena"
+        "雅典娜"
       ],
       [
         "宙斯與赫拉",
-        "阿瑞斯、赫柏、厄勒梯亞",
-        "ares"
+        "阿瑞斯、赫柏、厄勒梯亞"
       ],
       [
         "赫拉",
-        "赫菲斯托斯（《神譜》版本）",
-        "hephaestus"
+        "赫菲斯托斯（《神譜》版本）"
       ],
       [
         "宙斯與勒托",
-        "阿波羅與阿耳忒彌斯",
-        "apollo artemis"
+        "阿波羅與阿耳忒彌斯"
       ],
       [
         "宙斯與邁亞",
-        "赫米斯",
-        "hermes"
+        "赫米斯"
       ],
       [
         "宙斯與塞墨勒",
-        "戴歐尼修斯",
-        "dionysus"
+        "戴歐尼修斯"
       ],
       [
         "宙斯與狄蜜特",
-        "珀耳塞福涅，與黑帝斯結為夫妻",
-        "persephone"
+        "珀耳塞福涅，與黑帝斯結為夫妻"
       ],
       [
         "宙斯與忒彌斯",
@@ -103,20 +82,17 @@ const branches = [
       ["阿特拉斯與普勒俄涅", "邁亞與其他昴星姊妹"],
       [
         "烏拉諾斯被割下的血肉落海",
-        "阿芙蘿黛蒂由海泡誕生（《神譜》版本）",
-        "aphrodite"
+        "阿芙蘿黛蒂由海泡誕生（《神譜》版本）"
       ],
       [
         "波賽頓與托俄薩",
-        "波呂斐摩斯",
-        "polyphemus"
+        "波呂斐摩斯"
       ]
     ]
   ]
 ];
 
 function familyView(){
-  const names = new Map(people.map(([id, name]) => [id, name]));
   const ids = new Map(people.map(([id, name]) => [name, id]));
   function nameTag(name){
     const id = ids.get(name);
@@ -125,18 +101,13 @@ function familyView(){
   function tree(parents, children){
     return `<div class="descent"><div class="ancestors">${parents.split('與').map(nameTag).join('<span class="union" aria-label="伴侶">＝</span>')}</div><ul class="descendants">${children.map(name => `<li>${nameTag(name)}</li>`).join('')}</ul></div>`;
   }
-  return `<div class="family-panorama" tabindex="0" aria-label="從大地與天空到泰坦、奧林匹斯諸神的家族圖">${familyPanorama()}</div>` + branches.map(([era, links]) => `<section class="family-branches" aria-label="${era}">${links.map(([parents, children, childIds]) => {
-    const directNames = childIds && ['第一代十二位泰坦','子女'].includes(children);
-    return tree(parents, directNames ? childIds.split(' ').map(id => names.get(id)) : children.split('、'));
-  }).join('')}</section>`).join('');
+  return `<div class="family-panorama" tabindex="0" aria-label="從大地與天空到泰坦、奧林匹斯諸神的家族圖">${familyPanorama()}</div>` + branches.map(([era, links]) => `<section class="family-branches" aria-label="${era}">${links.map(([parents, children]) => tree(parents, children.split("、"))).join('')}</section>`).join('');
 }
 
 function familyPanorama(){
   const registry = new Map(people.map(([id, name]) => [id, name]));
   const titanRow = [
     [96,'hestia'],[247,'demeter'],[398,'hera'],[549,'hades'],[700,'poseidon'],[851,'zeus'],
-    [1030,'波呂斐摩斯'],[1195,'阿波羅'],[1360,'阿耳忒彌斯'],
-    [1530,'普羅米修斯'],[1695,'阿特拉斯'],[1860,'赫利俄斯'],[2025,'塞勒涅'],
   ];
   function node(x,y,id){
     const label = registry.get(id) || id;
@@ -144,24 +115,14 @@ function familyPanorama(){
     return registry.has(id) ? `<a href="#character/${id}">${text}</a>` : text;
   }
   const first = [[410,'cronus'],[650,'rhea'],[985,'oceanus'],[1135,'tethys'],[1285,'coeus'],[1435,'phoebe'],[1585,'iapetus'],[1735,'crius'],[1885,'hyperion'],[2035,'theia'],[2185,'themis'],[2335,'mnemosyne'],[2495,'獨眼巨人'],[2670,'百臂巨人']];
-  return `<svg viewBox="0 0 2770 488" aria-label="蓋亞與烏拉諾斯的後代" role="group">
+  return `<svg viewBox="0 0 2770 310" aria-label="蓋亞與烏拉諾斯的後代" role="group">
     <path d="M1370 54V98H410M1370 98H2670 ${first.map(([x])=>`M${x} 98V131`).join(' ')}
-      M530 146V224H96M530 224H851 ${titanRow.slice(0,6).map(([x])=>`M${x} 224V267`).join(' ')}
-      M700 294V319H1030V350
-      M1360 151V194 M1360 228V241H1195V267M1360 241V267
-      M1585 146V215H1530V267M1585 215H1695V267
-      M1960 146V224H1860V267M1960 224H2025V267
-      M851 294V392H530M851 392H1490M530 392V427M770 392V427M1010 392V427M1250 392V427M1490 392V427"/>
+      M530 146V224H96M530 224H851 ${titanRow.slice(0,6).map(([x])=>`M${x} 224V267`).join(' ')}"/>
     <text class="tree-union" x="1370" y="50">＝</text>
     <text class="tree-union" x="530" y="146">＝</text>
-    <text class="tree-union" x="1060" y="146">＝</text>
-    <text class="tree-union" x="1360" y="146">＝</text>
-    <text class="tree-union" x="1960" y="146">＝</text>
     ${node(1265,50,'gaia')}${node(1480,50,'uranus')}
     ${first.map(([x,id])=>node(x,146,id)).join('')}
-    ${node(1360,221,'勒托')}
-    ${titanRow.map(([x,id])=>node(x,id==='波呂斐摩斯'?371:284,id)).join('')}
-    ${[[530,'athena'],[770,'ares'],[1010,'hermes'],[1250,'dionysus'],[1490,'persephone']].map(([x,id])=>node(x,451,id)).join('')}
+    ${titanRow.map(([x,id])=>node(x,284,id)).join('')}
   </svg>`;
 }
 
@@ -205,7 +166,7 @@ export function relationshipView() {
   </section>
   <section class="epic-panel" data-panel="odyssey" hidden>
     <h2>《奧德賽》關係圖</h2><div class="epic-legend"><span>親友</span><span>援助</span><span>衝突</span></div><div class="epic-viewport" tabindex="0" aria-label="人物關係圖">
-<svg class="odyssey-map" viewBox="0 0 430 360" role="img" aria-label="奧德修斯與雅典娜、卡呂普索、喀耳刻、波賽頓、波呂斐摩斯、潘妮洛佩、忒勒瑪科斯和歐邁奧斯的關係"><defs><marker id="odyssey-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="context-stroke"/></marker></defs><g class="help"><path d="M101 69Q151 105.5 181 158" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="124" y="111">協助返鄉</text></g><g class="help"><path d="M215 58V157" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="215" y="108">挽留</text></g><g class="help"><path d="M329 69Q299 105.5 249 158" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="303" y="111">指引航程</text></g><g class="oppose"><path d="M113 179H165" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="139" y="170">阻撓</text></g><g class="family"><path d="M266 179H316" marker-end="url(#odyssey-arrow)" marker-start="url(#odyssey-arrow)"/><text class="edge-label" x="291" y="170">夫妻</text></g><g class="family"><path d="M64 197V309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="64" y="247">父子</text></g><g class="family"><path d="M366 197V309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="366" y="247">母子</text></g><g class="oppose"><path d="M188 197Q148.5 245 89 309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="137" y="265">刺瞎</text></g><g class="family"><path d="M241 197Q301 245 341 309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="297" y="265">父子</text></g><g class="help"><path d="M211 309V198" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="211" y="258">忠誠相助</text></g><g class="person" transform="translate(75 52)"><image href="/athena-portrait.webp" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/athena"><text y="5">雅典娜</text></a></g><g class="person" transform="translate(215 40)"><a href="#character/calypso"><text y="5">卡呂普索</text></a></g><g class="person" transform="translate(355 52)"><a href="#character/circe"><text y="5">喀耳刻</text></a></g><g class="person" transform="translate(64 179)"><image href="/poseidon-figure.jpg" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/poseidon"><text y="5">波賽頓</text></a></g><g class="person center" transform="translate(215 179)"><image href="/odysseus-portrait.webp" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/odysseus"><text y="5">奧德修斯</text></a></g><g class="person" transform="translate(366 179)"><image href="/penelope-figure.jpg" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/penelope"><text y="5">潘妮洛佩</text></a></g><g class="person" transform="translate(64 327)"><a href="#character/polyphemus"><text y="5">波呂斐摩斯</text></a></g><g class="person" transform="translate(366 327)"><a href="#character/telemachus"><text y="5">忒勒瑪科斯</text></a></g><g class="person" transform="translate(211 327)"><text y="5">歐邁奧斯</text></g></svg></div>
+<svg class="odyssey-map" viewBox="0 0 430 360" role="img" aria-label="奧德修斯與雅典娜、卡呂普索、喀耳刻、波賽頓、波呂斐摩斯、潘妮洛佩、忒勒瑪科斯和歐邁奧斯的關係"><defs><marker id="odyssey-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="context-stroke"/></marker></defs><g class="help"><path d="M101 69Q151 105.5 181 158" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="124" y="111">協助返鄉</text></g><g class="help"><path d="M215 58V134" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="215" y="108">挽留</text></g><g class="help"><path d="M329 69Q299 105.5 249 158" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="303" y="111">指引航程</text></g><g class="oppose"><path d="M113 179H165" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="139" y="170">阻撓</text></g><g class="family"><path d="M266 179H316" marker-end="url(#odyssey-arrow)" marker-start="url(#odyssey-arrow)"/><text class="edge-label" x="291" y="170">夫妻</text></g><g class="family"><path d="M64 197V309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="64" y="247">父子</text></g><g class="family"><path d="M366 197V309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="366" y="247">母子</text></g><g class="oppose"><path d="M188 197Q148.5 245 89 309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="137" y="265">刺瞎</text></g><g class="family"><path d="M241 197Q301 245 341 309" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="297" y="265">父子</text></g><g class="help"><path d="M211 309V198" marker-end="url(#odyssey-arrow)"/><text class="edge-label" x="211" y="258">忠誠相助</text></g><g class="person" transform="translate(75 52)"><image href="/athena-portrait.webp" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/athena"><text y="5">雅典娜</text></a></g><g class="person" transform="translate(215 40)"><a href="#character/calypso"><text y="5">卡呂普索</text></a></g><g class="person" transform="translate(355 52)"><a href="#character/circe"><text y="5">喀耳刻</text></a></g><g class="person" transform="translate(64 179)"><image href="/poseidon-figure.jpg" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/poseidon"><text y="5">波賽頓</text></a></g><g class="person center" transform="translate(215 179)"><image href="/odysseus-portrait.webp" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/odysseus"><text y="5">奧德修斯</text></a></g><g class="person" transform="translate(366 179)"><image href="/penelope-figure.jpg" x="-16" y="-35" width="32" height="32" preserveAspectRatio="xMidYMin slice"/><a href="#character/penelope"><text y="5">潘妮洛佩</text></a></g><g class="person" transform="translate(64 327)"><a href="#character/polyphemus"><text y="5">波呂斐摩斯</text></a></g><g class="person" transform="translate(366 327)"><a href="#character/telemachus"><text y="5">忒勒瑪科斯</text></a></g><g class="person" transform="translate(211 327)"><text y="5">歐邁奧斯</text></g></svg></div>
   </section>
   </div>
 </div>`;

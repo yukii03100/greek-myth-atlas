@@ -1,4 +1,4 @@
-import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=111';
+import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=113';
 import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
