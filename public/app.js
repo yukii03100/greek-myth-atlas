@@ -1,4 +1,4 @@
-import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=109';
+import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=111';
 import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
@@ -987,7 +987,7 @@ function bindBoard(){
   board.querySelectorAll('.board-item').forEach(item=>item.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const resizing=e.target.classList.contains('board-resize');const startX=e.clientX,startY=e.clientY,startLeft=item.offsetLeft,startTop=item.offsetTop,startWidth=item.offsetWidth;item.setPointerCapture(e.pointerId);item.style.zIndex=String(Date.now());const move=ev=>{if(resizing)item.style.width=Math.max(80,startWidth+ev.clientX-startX)+'px';else{item.style.left=Math.max(0,startLeft+ev.clientX-startX)+'px';item.style.top=Math.max(0,startTop+ev.clientY-startY)+'px'}};const end=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',end);saveBoardPosition(item)};item.addEventListener('pointermove',move);item.addEventListener('pointerup',end)}));
 }
 function guide(){
-  return '<h1>使用導覽</h1><ul><li><a href="#">角色介紹</a>：用滾輪或左側名單換角色，再點「查看完整資料」。</li><li><a href="#timeline">時間線</a>：選一本故事，左右滑動閱讀事件。</li><li><a href="#relations">關係線</a>：點「渾沌」播放創世開場，或跳過開場直接看譜系。用左側選單切換史詩。</li><li><a href="#sources">資料來源</a>：查閱原典與圖像出處。</li><li><a href="#wardrobe">服裝參考</a>：瀏覽古希臘服裝與穿法。</li></ul>';
+  return '<h1>使用導覽</h1><ul><li><a href="#">角色介紹</a>：用滾輪或左側名單換角色，再點「查看完整資料」。角色頁下方的「創作工作區」可以製作 Moodboard（情緒板）。把圖片貼上、拖進畫布，或用「找參考圖片」加入素材。圖片位置和尺寸會自動儲存，也可連同筆記匯出 PNG 或 PDF。</li><li><a href="#timeline">時間線</a>：選一本故事，左右滑動閱讀事件。</li><li><a href="#relations">關係線</a>：點「渾沌」播放創世開場，或跳過開場直接看譜系。用左側選單切換史詩。</li><li><a href="#sources">資料來源</a>：查閱原典與圖像出處。</li><li><a href="#wardrobe">服裝參考</a>：瀏覽古希臘服裝與穿法。</li></ul>';
 }
 function relationshipList(rows){
   return rows.length?'<ul>'+rows.map(([a,rel,b])=>'<li>'+personLink(a)+' <span>— '+rel+' —</span> '+personLink(b)+'</li>').join('')+'</ul>':'<p>關係待補充</p>';
