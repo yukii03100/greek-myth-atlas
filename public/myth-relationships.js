@@ -74,7 +74,7 @@ function familyView(){
   children(themis,[single(525,804,'司時女神',themis.kin),single(625,804,'命運女神',themis.kin)]);children(mnemo,[single(905,804,'九位繆斯',mnemo.kin)]);
   const paths=elements.filter(e=>e.startsWith('<path')).join('');
   const labels=elements.filter(e=>!e.startsWith('<path')).join('');
-  return `<div class="myth-tree-wrap"><div class="myth-tree-toolbar"><span>━ 親子血緣</span><span>＝ 伴侶</span><button class="zeus-tag" data-highlight="宙斯">宙斯</button><button class="hades-tag" data-highlight="黑帝斯">黑帝斯</button><button type="button" class="tree-reset" hidden>清除標亮</button></div><div class="tree-scroll"><svg class="fit-family" viewBox="0 0 1490 832" role="group" aria-label="眾神完整譜系">${paths}${labels}</svg></div></div>`;
+  return `<div class="myth-tree-wrap"><div class="myth-tree-toolbar"><span>━ 親子血緣</span><span>＝ 伴侶</span><button type="button" class="tree-reset" hidden>清除標亮</button></div><div class="tree-scroll"><svg class="fit-family" viewBox="0 0 1490 832" role="group" aria-label="眾神完整譜系">${paths}${labels}</svg></div></div>`;
 }
 
 export function relationshipView() {
@@ -98,7 +98,6 @@ export function relationshipView() {
   <button type="button" class="gate" aria-expanded="false" aria-controls="chaos-gods-preview">
     <span>渾沌</span><small>CHAOS</small>
   </button>
-  <button type="button" class="skip-creation skip-intro">跳過開場</button>
   <div id="chaos-gods-preview" hidden>
     <div class="creation-story" data-step="0">
       <div class="first-gods">
@@ -186,13 +185,15 @@ export function relationshipView() {
         </figure>
       </div>
       <p class="scene-caption" aria-live="polite">渾沌中跳出兩個孩子。夜神奈特帶來夜，挨瑞布斯帶來幽暗。</p>
-      <button type="button" class="skip-creation">跳過開場</button>
-      <button class="scene-next" type="button">下一幕 →</button>
     </div>
     <div class="family-result" hidden>
       <h2 tabindex="-1">眾神的關係圖</h2>
       ${familyView()}
     </div>
+  </div>
+  <div class="creation-actions">
+    <button type="button" class="skip-creation">跳過開場</button>
+    <button class="scene-next" type="button">下一幕 →</button>
   </div>
   </div>
   <section class="epic-panel" data-panel="iliad" hidden>
@@ -223,6 +224,7 @@ export function bindMythRelationships(root) {
   const story = root.querySelector('.creation-story');
   const family = root.querySelector('.family-result');
   const next = root.querySelector('.scene-next');
+  const actions = root.querySelector('.creation-actions');
   const caption = root.querySelector('.scene-caption');
   const captions = [
     '渾沌中跳出兩個孩子。夜神奈特帶來夜，挨瑞布斯帶來幽暗。',
@@ -233,20 +235,27 @@ export function bindMythRelationships(root) {
   ];
   let step = 0;
   function showFamily() {
+    graph.hidden = false;
+    gate.hidden = true;
+    actions.hidden = true;
     story.hidden = true;
     family.hidden = false;
     root.dataset.scene = "family";
     family.querySelector('h2').focus();
   }
-  const skipIntro = root.querySelector('.skip-intro');
-  root.querySelector('.creation-story .skip-creation').addEventListener('click', showFamily);
-  skipIntro.addEventListener('click', () => {
-    graph.hidden = false;
+  actions.querySelector('.skip-creation').addEventListener('click', showFamily);
+  function startStory() {
     gate.hidden = true;
-    skipIntro.hidden = true;
-    showFamily();
-  });
+    gate.setAttribute("aria-expanded","true");
+    graph.hidden = false;
+    root.dataset.scene = "0";
+    next.focus();
+  }
   next.addEventListener('click', () => {
+    if (!gate.hidden) {
+      startStory();
+      return;
+    }
     step++;
     if (step === captions.length) {
       showFamily();
@@ -257,14 +266,7 @@ export function bindMythRelationships(root) {
     caption.textContent = captions[step];
     next.textContent = step === captions.length - 1 ? '展開眾神譜系 →' : '下一幕 →';
   });
-  gate.addEventListener('click', () => {
-    gate.hidden = true;
-    gate.setAttribute("aria-expanded","true");
-    skipIntro.hidden = true;
-    graph.hidden = false;
-    root.dataset.scene = "0";
-    next.focus();
-  });
+  gate.addEventListener('click', startStory);
   const wrap=root.querySelector('.myth-tree-wrap');
   const reset=wrap.querySelector('.tree-reset');
   let active='';
@@ -303,7 +305,7 @@ export function bindMythRelationships(root) {
     graph.hidden=true;
     gate.hidden=false;
     gate.setAttribute('aria-expanded','false');
-    skipIntro.hidden=false;
+    actions.hidden=false;
     delete root.dataset.scene;
     choices.find(choice=>choice.dataset.graph==='gods').click();
     gate.focus();
