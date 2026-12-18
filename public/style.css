@@ -2238,3 +2238,73 @@ main#app:has(>.wardrobe-poster){padding-top:clamp(18px,2.2vw,40px);padding-botto
 .wardrobe-patterns figcaption span{margin-inline-start:.5em;color:#8b8d84;font-size:.75rem;}
 .wardrobe-pattern-credit{margin:15px 0 0;font-size:.73rem;line-height:1.5;color:#77786e;}
 @media(max-width:620px){.wardrobe-patterns{gap:12px}.wardrobe-patterns figcaption span{display:block;margin-inline-start:0}}
+
+/* Responsive navigation and content */
+#myth-relationships .tree-zoom { display:none; }
+@media (max-width: 999px) {
+  body > header { gap:12px; padding-inline:clamp(16px,3vw,30px); }
+  body > header > nav { gap:5px 14px; }
+  body > header > nav a { white-space:nowrap; }
+  #myth-relationships { grid-template-columns:minmax(0,1fr); padding-top:clamp(120px,16vh,160px); gap:12px; }
+  #myth-relationships .graph-menu { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; padding-right:100px; }
+  #myth-relationships .graph-menu button { padding:.5rem; }
+  #myth-relationships .replay-creation { top:clamp(120px,16vh,160px); right:3.5vw; }
+  #myth-relationships [data-panel="gods"]:has(.creation-actions:not([hidden])) {
+    min-height:max(260px,calc(100svh - clamp(120px,16vh,160px) - 100px));
+  }
+  #myth-relationships .creation-actions { left:50%; }
+  #myth-relationships .fit-family { width:100%; height:auto; aspect-ratio:1490/832; }
+  #myth-relationships .tree-zoom {
+    display:inline-block; padding:.25rem .55rem; font:inherit; color:inherit;
+    border:0; border-bottom:1px solid currentColor; background:transparent;
+  }
+  #myth-relationships .is-zoomed .tree-scroll {
+    overflow:auto; max-height:70svh; scrollbar-width:none; overscroll-behavior:contain;
+  }
+  #myth-relationships .is-zoomed .tree-scroll::-webkit-scrollbar { display:none; }
+  #myth-relationships .is-zoomed .fit-family { width:max(100%,1200px); max-width:none; }
+  .wardrobe-poster { grid-template-columns:minmax(0,1fr); }
+  .wardrobe-rail { position:static; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:0; }
+  .wardrobe-rail-sections { grid-column:1/-1; }
+  .wardrobe-hero-grid .wardrobe-museum { margin-top:0; }
+}
+@media (max-width: 680px) {
+  body > header { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:12px 16px; }
+  body > header > nav { display:grid; width:100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px 8px; margin:0; justify-content:start; }
+  body > header > nav a { font-size:.8rem; line-height:1.45; white-space:normal; padding:4px 0; }
+  #myth-relationships { padding:155px 12px 20px; }
+  #myth-relationships .graph-menu { gap:2px; padding-right:0; }
+  #myth-relationships .graph-menu button { font-size:.8rem; }
+  #myth-relationships .replay-creation { top:130px; right:12px; font-size:.72rem; }
+  #myth-relationships [data-panel="gods"]:has(.creation-actions:not([hidden])) { min-height:max(240px,calc(100svh - 225px)); padding-bottom:100px; }
+  #myth-relationships .creation-actions { bottom:max(20px,env(safe-area-inset-bottom)); grid-template-columns:7.5em 9em; font-size:.88rem; }
+  #myth-relationships .scene-caption { font-size:.9rem; }
+  #myth-relationships .epic-panel { min-width:0; }
+  #myth-relationships .odyssey-map { width:100%; }
+  #characters .character-showcase { min-height:0; }
+  #characters .character-showcase .preview-art { height:min(400px,44svh); }
+  #characters .character-showcase .preview-info { padding-block:10px 14px; }
+  .timeline-shelf { gap:8px; }
+  .timeline-book { width:min(100%, 180px); }
+  .timeline-spine { font-size:.78rem; }
+  .timeline-stage { padding-inline:8px; touch-action:pan-x pan-y; }
+  .timeline-leaf { flex-basis:min(76vw,300px); width:min(76vw,300px); padding-inline:20px; }
+  .wardrobe-hero-grid { grid-template-columns:minmax(0,1fr); }
+  .wardrobe-photo img { max-height: min(65svh,540px); }
+  .wardrobe-rail button { font-size:.8rem; padding:.55rem .4rem; }
+  .wardrobe-display { font-size:clamp(2.05rem,9vw,4rem); letter-spacing:.07em; }
+  .wardrobe-steps { grid-template-columns:1fr; gap:14px; }
+  .wardrobe-steps article { display:grid; grid-template-columns:minmax(95px,36%) minmax(0,1fr); grid-template-rows:auto 1fr; gap:4px 14px; }
+  .wardrobe-drawing { grid-row:1/3; align-self:center; min-height:100px; padding:4px; }
+  .wardrobe-steps h3 { font-size:.95rem; margin:.25em 0 0; }
+  .wardrobe-steps p { font-size:.88rem; }
+  .wardrobe-quick { grid-template-columns:1fr; }
+  .wardrobe-swatches { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wardrobe-color,.wardrobe-bibliography { grid-template-columns:minmax(0,1fr); }
+  .board-swatch .swatch-remove { opacity:1; }
+  main#app { overflow-wrap:break-word; }
+}
+@media (hover:none) and (pointer:coarse) {
+  .timeline-book { transform:rotateY(0); }
+  .timeline-cover:active .timeline-book { transform:translateY(-4px) rotateY(0); }
+}

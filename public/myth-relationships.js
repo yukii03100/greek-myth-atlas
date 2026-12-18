@@ -74,7 +74,7 @@ function familyView(){
   children(themis,[single(525,804,'司時女神',themis.kin),single(625,804,'命運女神',themis.kin)]);children(mnemo,[single(905,804,'九位繆斯',mnemo.kin)]);
   const paths=elements.filter(e=>e.startsWith('<path')).join('');
   const labels=elements.filter(e=>!e.startsWith('<path')).join('');
-  return `<div class="myth-tree-wrap"><div class="myth-tree-toolbar"><span>━ 親子血緣</span><span>＝ 伴侶</span><button type="button" class="tree-reset" hidden>清除標亮</button></div><div class="tree-scroll"><svg class="fit-family" viewBox="0 0 1490 832" role="group" aria-label="眾神完整譜系">${paths}${labels}</svg></div></div>`;
+  return `<div class="myth-tree-wrap"><div class="myth-tree-toolbar"><span>━ 親子血緣</span><span>＝ 伴侶</span><button type="button" class="tree-reset" hidden>清除標亮</button><button type="button" class="tree-zoom" aria-expanded="false">放大關係圖</button></div><div class="tree-scroll"><svg class="fit-family" viewBox="0 0 1490 832" role="group" aria-label="眾神完整譜系">${paths}${labels}</svg></div></div>`;
 }
 
 export function relationshipView() {
@@ -269,6 +269,17 @@ export function bindMythRelationships(root) {
   gate.addEventListener('click', startStory);
   const wrap=root.querySelector('.myth-tree-wrap');
   const reset=wrap.querySelector('.tree-reset');
+  const zoom=wrap.querySelector('.tree-zoom');
+  zoom.addEventListener('click',()=>{
+    const expanded=wrap.classList.toggle('is-zoomed');
+    zoom.setAttribute('aria-expanded',String(expanded));
+    zoom.textContent=expanded?'縮回全圖':'放大關係圖';
+    if(!expanded){
+      const viewport=wrap.querySelector('.tree-scroll');
+      viewport.scrollLeft=0;
+      viewport.scrollTop=0;
+    }
+  });
   let active='';
   function highlight(entity){
     active=active===entity?'':entity;
