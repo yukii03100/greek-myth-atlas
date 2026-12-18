@@ -3,6 +3,7 @@ import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
+import {wardrobe,bindWardrobe,wardrobeSources} from './myth-wardrobe.js?v=2';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -679,17 +680,6 @@ const figureResearch={
   telemachus:['忒勒瑪科斯與涅斯托耳 · 浮雕紀錄','https://zenodo.org/records/20220430'],
   agamemnon:['希臘國家美術館 · 阿伽門農群像','https://www.nationalgallery.gr/en/artwork/agamemnon-clytemnestra-and-aegisthus/']
 };
-const dressSource='https://www.metmuseum.org/essays/ancient-greek-dress';
-const dressRefs=[
-  ['古希臘女裝圖解','https://michelleninglo.pixnet.net/blog/posts/8068757430','女裝輪廓、布料垂墜與披裹方式的視覺參考。'],
-  ['古希臘服裝圖解','https://michelleninglo.pixnet.net/blog/posts/8068774766','搭配前篇閱讀，觀察男女服裝的比例、固定位置與外輪廓。'],
-  ['古希臘服裝整理','https://zhuanlan.zhihu.com/p/702016822','補充 Doric／Ionic Chiton、Peplos、Himation 與 Chlamys 的穿法差異。']
-];
-function wardrobe(){
-  return `<h1>希臘服裝參考</h1><div class="wardrobe-layout"><div><section><h2>服裝結構與穿法</h2><div class="dress-notes"><article><b>Chiton</b><p>肩部固定、腰部束帶。Doric 式布料較厚、固定點較少；Ionic 式從肩到手臂可有多個固定點，形成較密的垂直褶線。</p></article><article><b>Peplos</b><p>上緣先向外翻折，再於雙肩固定並繫腰帶。設計時先抓胸前雙層布、腰線和側邊開口。</p></article><article><b>Himation／Chlamys</b><p>Himation 是大面積披裹外衣；Chlamys 較短，常在單肩固定，適合需要活動性的角色。</p></article></div></section>
-  <section><h2>服裝圖解</h2><div class="dress-image-grid"><figure><img src="/dress-women-01.jpg" alt="多利安式 Peplos 女裝圖解"><figcaption>Peplos：肩部固定、腰帶與上緣翻折。</figcaption></figure><figure><img src="/dress-women-02.jpg" alt="Ionic Chiton 與 Himation 女裝圖解"><figcaption>Ionic Chiton 搭配 Himation。</figcaption></figure><figure><img src="/dress-men-01.jpg" alt="古希臘短袍男裝圖解"><figcaption>短袍與腰帶，便於活動。</figcaption></figure><figure><img src="/dress-men-02.jpg" alt="古希臘 Himation 男裝圖解"><figcaption>Himation 的大片斜披輪廓。</figcaption></figure></div></section></div><aside class="wardrobe-sources"><h2>資料來源</h2><a href="${dressSource}" target="_blank" rel="noreferrer"><b>The Met</b><span>Ancient Greek Dress</span></a>${dressRefs.map(([title,url,note],index)=>`<a href="${url}" target="_blank" rel="noreferrer"><small>REFERENCE 0${index+1}</small><b>${title}</b><span>${note}</span></a>`).join('')}</aside></div>
-  <section><h2>文物穿法</h2><div class="grid">${figure(starter.athena[1],"穿愛奧尼式 Chiton 的雅典娜")}${figure({image:"venus-figure.jpg",note:"觀察貼身 Chiton 的垂墜。The Met · 公共領域",source:metObject(253372)},"穿 Chiton 的阿芙蘿黛蒂像")}</div></section>`;
-}
 
 function boardLayout(item,index){try{const data=JSON.parse(item.note||'{}');return {x:Number(data.x)||30+(index%4)*190,y:Number(data.y)||30+Math.floor(index/4)*180,w:Number(data.w)||170,z:Number(data.z)||index+1}}catch{return {x:30+(index%4)*190,y:30+Math.floor(index/4)*180,w:170,z:index+1}}}
 function boardImageCard(item,index){
@@ -1020,7 +1010,7 @@ function timeline(){
 }
 function sources(){
   const characterSources=people.filter(row=>row[6]).map(row=>`<li>${link(row[6],row[1]+' '+row[2])}</li>`).join('');
-  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${link(dressSource,"The Met · 古希臘服裝")}</li>${dressRefs.map(([title,url])=>`<li>${link(url,title)} · 服裝圖解與穿法參考</li>`).join('')}</ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.values(art).map(([,note,source])=>'<li>'+(source?link(source,note):escapeHtml(note))+'</li>').join('')}</ul></section>`;
+  return `<h1>資料來源</h1><section><h2>神話百科與譜系</h2><ul><li>${link('https://www.theoi.com/Tree.html','Theoi · Greek Gods Family Tree')}</li><li>${link('https://www.theoi.com/TreeKey.html','Theoi · 關係圖閱讀方式與資料說明')}</li><li>${link(gods,'Theoi · 奧林帕斯諸神')}</li></ul><p>人物資料以 Theoi 的分類、譜系與古典文獻引文為主要索引；站內文字為繁中摘要，並保留每位角色的原始條目連結。</p><p>介面圖示 · <a href="https://dooicons.vercel.app/">Dooicons</a></p></section><section><h2>象徵物、動物與植物</h2><ul class="source-columns">${Object.entries(symbolMeta).map(([id,item])=>`<li>${link(item[2],person(id)?.[1]+' · '+item[1])}</li>`).join('')}</ul></section><section><h2>人物條目</h2><ul class="source-columns">${characterSources}</ul></section><section><h2>史詩文本</h2><ul><li>${link(book(1,1),'荷馬《伊利亞德》')}</li><li>${link(book(2,1),'荷馬《奧德賽》')}</li></ul><p>各卷引用 Theoi Classical Texts Library 所收錄的英譯。</p></section><section><h2>服裝資料與圖像</h2><ul><li>${wardrobeSources.map(([name,url])=>link(url,name)).join("</li><li>")}</li></ul></section><section><h2>角色圖像</h2><ul><li>${link(metObject(252453),'The Met · 薩第斯阿耳忒彌斯神廟石柱')}</li>${Object.values(art).map(([,note,source])=>'<li>'+(source?link(source,note):escapeHtml(note))+'</li>').join('')}</ul></section>`;
 }
 function studio(){
   return '<h1>我流希臘神話</h1><p>待更新</p>';
@@ -1040,6 +1030,7 @@ function render({sharedAtlasEntry=false}={}){
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
   app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
   if(route==='timeline')bindTimelineBooks(app.querySelector('.timeline-books'));
+  if(route==='wardrobe')bindWardrobe(app.querySelector('.wardrobe-poster'));
   bindCharacterPreview();
   bindBoard();
   app.querySelectorAll('[data-athena-view]').forEach(button=>button.addEventListener('click',()=>{
