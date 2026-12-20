@@ -1,14 +1,14 @@
-import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=124';
-import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=4';
+import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=125';
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=5';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
-import {wardrobe,bindWardrobe,wardrobeSources} from './myth-wardrobe.js?v=2';
+import {wardrobe,bindWardrobe,wardrobeSources} from './myth-wardrobe.js?v=3';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>';
-const uiIcon=name=>'<img class="ui-icon" src="/icons/dooicons/'+name+'.svg" alt="" aria-hidden="true" width="18" height="18">';
+const uiIcon=name=>'<img class="ui-icon" src="./icons/dooicons/'+name+'.svg" alt="" aria-hidden="true" width="18" height="18">';
 const person=id=>people.find(row=>row[0]===id);
 const personLink=id=>link('#character/'+id,person(id)[1]);
 const volume=(work,n)=>link(book(work,n),'第 '+n+' 卷');
@@ -17,7 +17,7 @@ let filter=-1;
 let focusPerson='athena';
 const mainOlympians=['zeus','hera','poseidon','demeter','athena','apollo','artemis','ares','aphrodite','hephaestus','hermes','dionysus'];
 const symbolMeta={
-  zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['/artemis-portrait.webp','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['/ares-portrait.webp','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['/aphrodite-portrait.webp','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
+  zeus:['lightning','雷霆','https://www.theoi.com/Olympios/Zeus.html'],hera:['crown','權杖與王冠','https://www.theoi.com/Olympios/Hera.html'],poseidon:['trident','三叉戟','https://www.theoi.com/Olympios/Poseidon.html'],demeter:['wheat','麥穗','https://www.theoi.com/Olympios/DemeterTreasures.html'],athena:['owl','貓頭鷹與埃癸斯盾','https://www.theoi.com/Olympios/Athena.html'],apollo:['lyre','里拉琴','https://www.theoi.com/Olympios/Apollon.html'],artemis:['./artemis-portrait.webp','弓箭與鹿','https://www.theoi.com/Olympios/ArtemisTreasures.html'],ares:['./ares-portrait.webp','長矛與盾牌','https://www.theoi.com/Olympios/Ares.html'],aphrodite:['./aphrodite-portrait.webp','鴿子與貝殼','https://www.theoi.com/Olympios/AphroditeTreasures.html'],hephaestus:['hammer','鐵鎚與鐵砧','https://www.theoi.com/Olympios/HephaistosTreasures.html'],hermes:['caduceus','雙蛇杖與翼鞋','https://www.theoi.com/Olympios/HermesTreasures.html'],dionysus:['grape','葡萄藤與酒神杖','https://www.theoi.com/Summary/Dionysos.html']
 };
 const metObject=id=>'https://www.metmuseum.org/art/collection/search/'+id;
 const commons=name=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(name);
@@ -25,28 +25,28 @@ const commonsImage=name=>'https://commons.wikimedia.org/wiki/Special:Redirect/fi
 const art={
   athena:['athena-figure-cutout.png','雅典娜與貓頭鷹青銅小像 · The Met · 公共領域',metObject(254648)],
   hermes:['hermes-figure.jpg','赫米斯青銅小像 · The Met · 公共領域',metObject(246679)],
-  apollo:['/apollo-versailles.webp','凡爾賽阿波羅像 · Guapsie / Pixabay · 去背顯示','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
-  poseidon:['/poseidon-trident-cutout.png','尼普頓持三叉戟像 · PublicDomainPictures / Pixabay · 去背處理','https://pixabay.com/photos/god-315137/','https://pixabay.com/service/license-summary/'],
-  aphrodite:['/aphrodite-portrait.webp','《阿爾勒維納斯》 · Marie-Lan Nguyen 攝 · CC BY 2.5 · 去背顯示',commons('Venus_of_Arles_Louvre_Ma439_n01.jpg'),'https://creativecommons.org/licenses/by/2.5/','https://collections.louvre.fr/ark:/53355/cl010277986'],
+  apollo:['./apollo-versailles.webp','凡爾賽阿波羅像 · Guapsie / Pixabay · 去背顯示','https://pixabay.com/photos/versailles-1217799/','https://pixabay.com/service/license-summary/'],
+  poseidon:['./poseidon-trident-cutout.png','尼普頓持三叉戟像 · PublicDomainPictures / Pixabay · 去背處理','https://pixabay.com/photos/god-315137/','https://pixabay.com/service/license-summary/'],
+  aphrodite:['./aphrodite-portrait.webp','《阿爾勒維納斯》 · Marie-Lan Nguyen 攝 · CC BY 2.5 · 去背顯示',commons('Venus_of_Arles_Louvre_Ma439_n01.jpg'),'https://creativecommons.org/licenses/by/2.5/','https://collections.louvre.fr/ark:/53355/cl010277986'],
   zeus:['zeus-figure.jpg','宙斯／朱庇特青銅小像 · The Met · 公共領域',metObject(246539)],
-  hera:['/hera-campana-louvre.jpg','坎帕納赫拉像 · Marie-Lan Nguyen 攝 · 公共領域',commons('Hera_Campana_Louvre_Ma2283.jpg')],
-  achilles:['/achilles-portrait.webp','阿基里斯雕像 · LJeandupeux · CC BY-SA 4.0 · 去背處理',commons('Achille_Achilleon.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/'],
-  hector:['/hector-portrait.webp','依卡諾瓦的赫克托耳雕像製作的版畫 · Rijksmuseum · 公共領域','https://id.rijksmuseum.nl/200146850'],
-  odysseus:['/odysseus-portrait.webp','羅馬大理石奧德修斯像 · Mark Landon / Wikimedia Commons · CC BY 4.0 · 縮圖',commons('Venice_MAN_98_Statue_of_Odysseus_01.jpg'),'https://creativecommons.org/licenses/by/4.0/'],
-  patroclus:['/patroclus-portrait.webp','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
-  penelope:['/penelope-epic-cutout.png','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0 · 去背處理',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
-  ,demeter:['/demeter-cutout.webp','克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
-  ,ares:['/ares-portrait.webp','博爾蓋塞式阿瑞斯像石膏翻製 · Dornicke · CC BY-SA 4.0',commons('Ares Borghese MNBA 01.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
-  ,artemis:['/artemis-portrait.webp','狩獵女神阿耳忒彌斯像 · Carole Raddato · CC BY-SA 2.0',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
-  ,hephaestus:['/hephaestus-portrait.webp','羅浮宮伏爾坎大理石像 · Jastrow / World History Encyclopedia · 公共領域 · 去背處理','https://www.worldhistory.org/image/687/hephaistos--vulcan/']
-  ,hestia:['/hestia-portrait.webp','賈斯蒂尼亞尼式赫斯提亞像 · 公共領域',commons('Hestia Giustiniani.jpg')]
-  ,dionysus:['/dionysus-portrait.webp','戴歐尼修斯立繪 · jackmac34 / Pixabay · 去背處理','https://pixabay.com/photos/statue-7319627/','https://pixabay.com/service/license-summary/']
-  ,hades:['/hades-portrait.webp','黑帝斯與刻耳柏洛斯像 · Mark Zamoyski',commons('Hades with cerberus.jpg')]
-  ,persephone:['/persephone-portrait.webp','珀耳塞福涅大理石像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Persephone.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
-  ,agamemnon:['/agamemnon-relation.png','阿伽門農面具 · 使用者提供的圖像']
-  ,circe:['/circe-relation.png','喀耳刻造型參考 · 使用者提供的圖像']
-  ,polyphemus:['/polyphemus-relation.png','波呂斐摩斯雕像參考 · 使用者提供的圖像']
-  ,telemachus:['/telemachus-relation.png','忒勒瑪科斯造型參考 · 使用者提供的圖像']
+  hera:['./hera-campana-louvre.jpg','坎帕納赫拉像 · Marie-Lan Nguyen 攝 · 公共領域',commons('Hera_Campana_Louvre_Ma2283.jpg')],
+  achilles:['./achilles-portrait.webp','阿基里斯雕像 · LJeandupeux · CC BY-SA 4.0 · 去背處理',commons('Achille_Achilleon.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/'],
+  hector:['./hector-portrait.webp','依卡諾瓦的赫克托耳雕像製作的版畫 · Rijksmuseum · 公共領域','https://id.rijksmuseum.nl/200146850'],
+  odysseus:['./odysseus-portrait.webp','羅馬大理石奧德修斯像 · Mark Landon / Wikimedia Commons · CC BY 4.0 · 縮圖',commons('Venice_MAN_98_Statue_of_Odysseus_01.jpg'),'https://creativecommons.org/licenses/by/4.0/'],
+  patroclus:['./patroclus-portrait.webp','傳為墨涅拉俄斯抱著帕特羅克洛斯的群像 · sonofgroucho · CC BY 2.0',commons('Firenze-piazza_signoria_statue02.jpg'),'https://creativecommons.org/licenses/by/2.0/'],
+  penelope:['./penelope-epic-cutout.png','傳為潘妮洛佩的雕像 · Fabrizio Garrisi · CC BY-SA 4.0 · 去背處理',commons('Statua_detta_di_Penelope,_I_sec._d.C._-FG1.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
+  ,demeter:['./demeter-cutout.webp','克尼多斯的狄蜜特大理石像 · Raymond Ellis · CC0',commons('Marble Statue of Demeter.jpg'),'https://creativecommons.org/publicdomain/zero/1.0/']
+  ,ares:['./ares-portrait.webp','博爾蓋塞式阿瑞斯像石膏翻製 · Dornicke · CC BY-SA 4.0',commons('Ares Borghese MNBA 01.jpg'),'https://creativecommons.org/licenses/by-sa/4.0/']
+  ,artemis:['./artemis-portrait.webp','狩獵女神阿耳忒彌斯像 · Carole Raddato · CC BY-SA 2.0',commons('Statue of the hunting Artemis (Diana), from Perge, 2nd century AD, Antalya Museum, Turkey.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
+  ,hephaestus:['./hephaestus-portrait.webp','羅浮宮伏爾坎大理石像 · Jastrow / World History Encyclopedia · 公共領域 · 去背處理','https://www.worldhistory.org/image/687/hephaistos--vulcan/']
+  ,hestia:['./hestia-portrait.webp','賈斯蒂尼亞尼式赫斯提亞像 · 公共領域',commons('Hestia Giustiniani.jpg')]
+  ,dionysus:['./dionysus-portrait.webp','戴歐尼修斯立繪 · jackmac34 / Pixabay · 去背處理','https://pixabay.com/photos/statue-7319627/','https://pixabay.com/service/license-summary/']
+  ,hades:['./hades-portrait.webp','黑帝斯與刻耳柏洛斯像 · Mark Zamoyski',commons('Hades with cerberus.jpg')]
+  ,persephone:['./persephone-portrait.webp','珀耳塞福涅大理石像 · MumblerJamie · CC BY-SA 2.0',commons('Statue of Persephone.jpg'),'https://creativecommons.org/licenses/by-sa/2.0/']
+  ,agamemnon:['./agamemnon-relation.png','阿伽門農面具 · 使用者提供的圖像']
+  ,circe:['./circe-relation.png','喀耳刻造型參考 · 使用者提供的圖像']
+  ,polyphemus:['./polyphemus-relation.png','波呂斐摩斯雕像參考 · 使用者提供的圖像']
+  ,telemachus:['./telemachus-relation.png','忒勒瑪科斯造型參考 · 使用者提供的圖像']
 };
 const profiles={
   zeus:{temper:'威嚴、易怒、維護秩序，也常因欲望介入人間。',symbols:'雷霆、權杖、王座',animals:'鷹、公牛',plants:'橡樹',family:'克羅諾斯與瑞亞之子；赫拉之夫'},
@@ -78,7 +78,8 @@ function defaultCover(id){
 }
 let saved={};
 async function loadSaved(){
-  try{const rows=await fetch('/api/references').then(r=>r.json());saved={};for(const item of rows){const current=saved[item.owner]||{refs:[]};if(item.kind==='cover')current.cover=item;else current.refs.push(item);saved[item.owner]=current}}catch{saved={}}
+  if(location.hostname.endsWith('github.io')){saved={};return}
+  try{const res=await fetch('/api/references');if(!res.ok){saved={};return}const rows=await res.json();saved={};for(const item of rows){const current=saved[item.owner]||{refs:[]};if(item.kind==='cover')current.cover=item;else current.refs.push(item);saved[item.owner]=current}}catch{saved={}}
 }
 function safeUrl(value){
   try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}
@@ -90,7 +91,7 @@ function figure(item,alt){
     : item.source?' · <a href="#sources">來源見資料來源</a>':'';
   return '<figure><img src="'+escapeHtml(item.image)+'" alt="'+escapeHtml(alt)+'"><figcaption>'+escapeHtml(item.note)+credit+(item.id?' · <span class="asset-status">'+status+'</span><span class="asset-actions"><button data-edit="'+item.id+'">'+uiIcon('draw-pencil')+'編輯</button><button data-delete="'+item.id+'">'+uiIcon('delete-dustbin-01')+'刪除</button></span>':'')+'</figcaption></figure>';
 }
-const atlasPortraits={athena:'/athena-portrait.webp',hermes:'/hermes-statue-cutout.png',zeus:'/zeus-portrait.webp',hera:'/hera-portrait.webp'};
+const atlasPortraits={athena:'./athena-portrait.webp',hermes:'./hermes-statue-cutout.png',zeus:'./zeus-portrait.webp',hera:'./hera-portrait.webp'};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
   return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
@@ -345,12 +346,12 @@ function bindCharacterPreview(){
   });
 }
 
-function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="/hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
+function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="./hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-switch" role="group" aria-label="雅典娜展示">
-      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="/athena-portrait.webp" alt=""></span><span><small>角色</small>雅典娜</span></button>
-      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="/athena-shield-photo.jpg" alt=""></span><span><small>裝備</small>艾吉斯盾</span></button>
+      <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="./athena-portrait.webp" alt=""></span><span><small>角色</small>雅典娜</span></button>
+      <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="./athena-shield-photo.jpg" alt=""></span><span><small>裝備</small>艾吉斯盾</span></button>
     </div>
     <div class="athena-spread" id="athena-person">
       <div class="athena-copy">
@@ -363,17 +364,17 @@ function athenaAtlas(customCover,bio){
       <article class="athena-armor">
         <h3>常見衣物與外貌</h3>
         <div class="athena-garments">
-          <figure><img src="/athena-peplos-princeton.webp" alt="穿佩普洛斯的古羅馬大理石雕像" loading="lazy"><figcaption><strong>佩普洛斯長袍</strong>　看胸前翻折的布層，以及下襬垂直的長衣褶。</figcaption></figure>
-          <figure><img src="/athena-pixabay-detail.jpg" alt="雅典娜的高冠頭盔和持矛姿態" loading="lazy"><figcaption><strong>高冠頭盔與長矛</strong>　可搭配披在肩胸的艾吉斯。「灰眼」也可譯為「閃亮之眼」。</figcaption></figure>
+          <figure><img src="./athena-peplos-princeton.webp" alt="穿佩普洛斯的古羅馬大理石雕像" loading="lazy"><figcaption><strong>佩普洛斯長袍</strong>　看胸前翻折的布層，以及下襬垂直的長衣褶。</figcaption></figure>
+          <figure><img src="./athena-pixabay-detail.jpg" alt="雅典娜的高冠頭盔和持矛姿態" loading="lazy"><figcaption><strong>高冠頭盔與長矛</strong>　可搭配披在肩胸的艾吉斯。「灰眼」也可譯為「閃亮之眼」。</figcaption></figure>
         </div>
       </article>
       <button class="atlas-read-more" type="button" data-open-atlas-dossier="athena-full" aria-controls="athena-full">查看完整資料</button>
-      <article class="athena-olive"><img src="/athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>神話中由雅典娜創造並贈給雅典城，是她的專屬象徵。</p></article>
-      <article class="athena-owl"><img src="/athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的聖獸。</p></article>
+      <article class="athena-olive"><img src="./athena-olive-photo.jpg" alt="橄欖枝" loading="lazy"><h3>橄欖樹</h3><p>神話中由雅典娜創造並贈給雅典城，是她的專屬象徵。</p></article>
+      <article class="athena-owl"><img src="./athena-owl-coin.jpg" alt="古雅典銀幣背面鑄刻的貓頭鷹圖案" loading="lazy"><h3>貓頭鷹</h3><p>雅典娜的聖獸。</p></article>
     </div>
     </div>
       <div class="athena-focus">
-        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="/athena-portrait.webp" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
+        ${customCover?figure(customCover,'我的雅典娜角色設計'):'<img src="./athena-portrait.webp" alt="戴高冠頭盔、持長矛與圓盾的雅典娜全身立繪" fetchpriority="high">'}
       </div>
     </div>
     <section id="athena-aegis" class="athena-object" aria-labelledby="athena-aegis-title" hidden>
@@ -390,7 +391,7 @@ function athenaAtlas(customCover,bio){
           <ul><li>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.738–742 · 帶有戈耳工頭像的艾吉斯')}</li><li>${link('https://hcmc.uvic.ca/project/myths/APOL1-L2.html','《書庫》2.4.3 · 梅杜莎頭像與盾')}</li></ul>
         </details>
       </div>
-      <figure><div class="athena-shield-closeup"><img src="/athena-shield-photo.jpg" alt="雕像圓盾中央的梅杜莎浮雕特寫" loading="lazy"></div><figcaption>圓盾造型參考 · 梅杜莎浮雕</figcaption></figure>
+      <figure><div class="athena-shield-closeup"><img src="./athena-shield-photo.jpg" alt="雕像圓盾中央的梅杜莎浮雕特寫" loading="lazy"></div><figcaption>圓盾造型參考 · 梅杜莎浮雕</figcaption></figure>
     </section>
     <details id="athena-full" class="athena-full">
       <summary>雅典娜完整資料</summary>
@@ -434,7 +435,7 @@ function hermesAtlas(customCover){
   return `<section class="athena-atlas hermes-atlas" aria-labelledby="hermes-atlas-title">
     <div class="athena-switch" role="group" aria-label="赫米斯展示">
       <button type="button" data-athena-view="hermes-person" aria-controls="hermes-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫米斯</span></button>
-      <button type="button" data-athena-view="hermes-staff" aria-controls="hermes-staff" aria-pressed="false"><span class="athena-switch-thumb"><img src="/hermes-staff.jpg" alt=""></span><span><small>裝備</small>雙蛇杖</span></button>
+      <button type="button" data-athena-view="hermes-staff" aria-controls="hermes-staff" aria-pressed="false"><span class="athena-switch-thumb"><img src="./hermes-staff.jpg" alt=""></span><span><small>裝備</small>雙蛇杖</span></button>
     </div>
     <div class="athena-spread" id="hermes-person">
       <div class="athena-copy">
@@ -447,8 +448,8 @@ function hermesAtlas(customCover){
           <article class="athena-armor">
             <h3>常見衣物與外貌</h3>
             <div class="athena-garments">
-              <figure><img src="/hermes-hat.jpg" alt="大理石雕像頭戴有翼旅行帽" loading="lazy"><figcaption><strong>寬邊旅行帽</strong>　低冠寬邊，部分作品在帽上加翼。</figcaption></figure>
-              <figure><img src="/hermes-sandals.jpg" alt="赫米斯雕像的腳踝綁帶與涼鞋特寫" loading="lazy"><figcaption><strong>飛翼涼鞋</strong>　腳踝兩側的翼是他的造型特徵。畫動作時，可以抓住腳尖剛離地的瞬間。</figcaption></figure>
+              <figure><img src="./hermes-hat.jpg" alt="大理石雕像頭戴有翼旅行帽" loading="lazy"><figcaption><strong>寬邊旅行帽</strong>　低冠寬邊，部分作品在帽上加翼。</figcaption></figure>
+              <figure><img src="./hermes-sandals.jpg" alt="赫米斯雕像的腳踝綁帶與涼鞋特寫" loading="lazy"><figcaption><strong>飛翼涼鞋</strong>　腳踝兩側的翼是他的造型特徵。畫動作時，可以抓住腳尖剛離地的瞬間。</figcaption></figure>
             </div>
           </article>
           <button class="atlas-read-more" type="button" data-open-atlas-dossier="hermes-full" aria-controls="hermes-full">查看完整資料</button>
@@ -465,7 +466,7 @@ function hermesAtlas(customCover){
         <h3>一根能喚醒人的杖</h3><p>荷馬描寫赫米斯以金杖使人入睡或甦醒。引領亡者時，他也手持這根杖上路。</p>
         <details class="athena-inline-sources"><summary>故事來源</summary><p>《奧德賽》第五、二十四卷。</p></details>
       </div>
-      <figure><img src="/hermes-staff.jpg" alt="兩條蛇盤繞在杖身，頂端帶有雙翼" loading="lazy"><figcaption>雙蛇杖與短披風</figcaption></figure>
+      <figure><img src="./hermes-staff.jpg" alt="兩條蛇盤繞在杖身，頂端帶有雙翼" loading="lazy"><figcaption>雙蛇杖與短披風</figcaption></figure>
     </section>
     <details class="athena-full" id="hermes-full"><summary>赫米斯完整資料</summary>
       <div class="athena-dossier">
@@ -500,7 +501,7 @@ function zeusAtlas(customCover){
   return `<section class="athena-atlas zeus-atlas" aria-labelledby="zeus-atlas-title">
     <div class="athena-switch" role="group" aria-label="宙斯展示">
       <button type="button" data-athena-view="zeus-person" aria-controls="zeus-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>宙斯</span></button>
-      <button type="button" data-athena-view="zeus-gear" aria-controls="zeus-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="/zeus-thunderbolt.jpg" alt=""></span><span><small>裝備</small>雷霆與權杖</span></button>
+      <button type="button" data-athena-view="zeus-gear" aria-controls="zeus-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="./zeus-thunderbolt.jpg" alt=""></span><span><small>裝備</small>雷霆與權杖</span></button>
     </div>
     <div class="athena-spread" id="zeus-person">
       <div class="athena-copy">
@@ -513,8 +514,8 @@ function zeusAtlas(customCover){
           <article class="athena-armor">
             <h3>常見衣物與外貌</h3>
             <div class="athena-garments">
-              <figure><img src="/zeus.jpg" alt="宙斯雕像頭部的波浪捲髮與鬍鬚" loading="lazy"><figcaption><strong>波浪捲髮與鬍鬚</strong>　成熟面容、濃髮與厚鬍鬚能抓出他的輪廓。</figcaption></figure>
-              <figure><img src="/zeus-marbury.jpg" alt="朱庇特大理石坐像，披布從肩頭垂到腿部" loading="lazy"><figcaption><strong>厚重披布與王座</strong>　布料從肩頭垂到膝上，坐姿讓輪廓更沉穩。</figcaption></figure>
+              <figure><img src="./zeus.jpg" alt="宙斯雕像頭部的波浪捲髮與鬍鬚" loading="lazy"><figcaption><strong>波浪捲髮與鬍鬚</strong>　成熟面容、濃髮與厚鬍鬚能抓出他的輪廓。</figcaption></figure>
+              <figure><img src="./zeus-marbury.jpg" alt="朱庇特大理石坐像，披布從肩頭垂到腿部" loading="lazy"><figcaption><strong>厚重披布與王座</strong>　布料從肩頭垂到膝上，坐姿讓輪廓更沉穩。</figcaption></figure>
             </div>
           </article>
           <button class="atlas-read-more" type="button" data-open-atlas-dossier="zeus-full" aria-controls="zeus-full">查看完整資料</button>
@@ -532,8 +533,8 @@ function zeusAtlas(customCover){
         <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.733–742 · 艾吉斯')} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
       </div>
       <div class="zeus-gear-photos">
-        <figure><img src="/zeus-louvre-scepter.jpg" alt="羅浮宮朱庇特大理石立像，左手持長權杖，腳邊有鷹" loading="lazy"><figcaption><a href="https://collections.louvre.fr/en/ark:/53355/cl010277023" target="_blank" rel="noopener">羅浮宮《朱庇特》Ma 33</a><br>${link('https://commons.wikimedia.org/wiki/File:Roman_Marble_Statue_of_Jupiter_(Zeus)_Accompanied_by_Eagle,_2nd_C._AD_(27683776204).jpg','Gary Todd 攝 · Wikimedia Commons')} · ${link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0')}</figcaption></figure>
-        <figure><img src="/zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}<br>公有領域</figcaption></figure>
+        <figure><img src="./zeus-louvre-scepter.jpg" alt="羅浮宮朱庇特大理石立像，左手持長權杖，腳邊有鷹" loading="lazy"><figcaption><a href="https://collections.louvre.fr/en/ark:/53355/cl010277023" target="_blank" rel="noopener">羅浮宮《朱庇特》Ma 33</a><br>${link('https://commons.wikimedia.org/wiki/File:Roman_Marble_Statue_of_Jupiter_(Zeus)_Accompanied_by_Eagle,_2nd_C._AD_(27683776204).jpg','Gary Todd 攝 · Wikimedia Commons')} · ${link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0')}</figcaption></figure>
+        <figure><img src="./zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}<br>公有領域</figcaption></figure>
       </div>
     </section>
     <details class="athena-full" id="zeus-full"><summary>宙斯完整資料</summary>
@@ -568,7 +569,7 @@ function heraAtlas(customCover){
   return `<section class="athena-atlas hera-atlas" aria-labelledby="hera-atlas-title">
     <div class="athena-switch" role="group" aria-label="赫拉展示">
       <button type="button" data-athena-view="hera-person" aria-controls="hera-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫拉</span></button>
-      <button type="button" data-athena-view="hera-gear" aria-controls="hera-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="/hera-figure.jpg" alt=""></span><span><small>裝備</small>王冠與權杖</span></button>
+      <button type="button" data-athena-view="hera-gear" aria-controls="hera-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="./hera-figure.jpg" alt=""></span><span><small>裝備</small>王冠與權杖</span></button>
     </div>
     <div class="athena-spread" id="hera-person">
       <div class="athena-copy">
@@ -584,7 +585,7 @@ function heraAtlas(customCover){
     </div>
     <section id="hera-gear" class="athena-object" aria-labelledby="hera-gear-title" hidden>
       <div><h2 id="hera-gear-title">王冠與權杖</h2><h3>王冠</h3><p>高冠凸顯赫拉作為神后的身分。</p><h3>皇家權杖</h3><p>權杖象徵神后的權威。保薩尼亞記載，阿爾戈斯的赫拉神像權杖頂端有一隻杜鵑。</p><details class="athena-inline-sources"><summary>資料來源</summary><p>${link(symbolMeta.hera[2],'Theoi · 赫拉資料與古典文獻')}</p></details></div>
-      <figure><img src="/hera-figure.jpg" alt="戴高冠的巴貝里尼赫拉像" loading="lazy"><figcaption>${link(commons('Barberini_Hera.jpg'),'巴貝里尼赫拉像 · Wikimedia Commons')} · 公共領域</figcaption></figure>
+      <figure><img src="./hera-figure.jpg" alt="戴高冠的巴貝里尼赫拉像" loading="lazy"><figcaption>${link(commons('Barberini_Hera.jpg'),'巴貝里尼赫拉像 · Wikimedia Commons')} · 公共領域</figcaption></figure>
     </section>
     <details class="athena-full" id="hera-full"><summary>赫拉完整資料</summary>
       <div class="athena-dossier">
@@ -601,7 +602,7 @@ function olympianAtlas([id,name,en,,,volumes,source],customCover){
   const cover=defaultCover(id);
   const portraitUrl=escapeHtml(customCover?.image||cover.image);
   const [icon,,attributeSource]=symbolMeta[id];
-  const symbol=`<svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${icon}"></use></svg>`;
+  const symbol=`<svg viewBox="0 0 120 120" aria-hidden="true"><use href="./symbols.svg#${icon}"></use></svg>`;
   const imageCredit=link(cover.source,cover.note)
     +(cover.license?' · '+link(cover.license,'授權條款'):'')
     +(cover.collection?' · '+link(cover.collection,'羅浮宮館藏 Ma 439'):'');
@@ -664,7 +665,7 @@ function detail(character){
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${'<a href="#">'+uiIcon('arrow-left')+' 所有角色</a>'}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="/symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
+  return `${hermesPet()}<p>${'<a href="#">'+uiIcon('arrow-left')+' 所有角色</a>'}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="./symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
 ${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-controls="character-reference-board" aria-expanded="true">收起我的參考板</button><button type="button" class="reference-search-trigger" data-reference-search aria-controls="reference-search-panel" aria-expanded="false">找參考圖片</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><section class="reference-search" id="reference-search-panel" aria-labelledby="reference-search-title" hidden><header><h3 id="reference-search-title">搜尋 Openverse 圖片</h3><button type="button" data-close-reference-search>關閉搜尋</button></header><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></section><div id="character-reference-board" data-creator-content="references"><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</div></section>
 ${atlas&&!epicProfiles[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;

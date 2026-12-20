@@ -198,7 +198,7 @@ class GalleryColumn extends HTMLElement {
       stone.needsUpdate = true;
       draw();
     };
-    photo.src = '/gallery-marble-pool.webp';
+    photo.src = './gallery-marble-pool.webp';
     this.cleanup = () => {
       events.abort();
       observer.disconnect();

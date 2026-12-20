@@ -19,7 +19,7 @@ main#app:has(> .tl-aegean-root) {
   background:
     radial-gradient(ellipse at 4% 4%, rgba(255, 244, 214, 0.72), transparent 52%),
     linear-gradient(180deg, rgba(242, 246, 250, 0.62) 0%, rgba(246, 248, 250, 0.44) 54%, rgba(215, 229, 234, 0.28) 100%),
-    url('/gallery-marble-pool.webp') center bottom / cover no-repeat,
+    url('./gallery-marble-pool.webp') center bottom / cover no-repeat,
     #d8e2ec;
   color: var(--tl-ink);
   min-height: calc(100svh - 80px);

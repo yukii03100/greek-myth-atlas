@@ -53,7 +53,7 @@ const fragmentShader = `
 
 export async function bindWaterSurface(water) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !water.isConnected) return;
-  const photo = await new THREE.TextureLoader().loadAsync('/gallery-marble-pool.webp');
+  const photo = await new THREE.TextureLoader().loadAsync('./gallery-marble-pool.webp');
   if (!water.isConnected) {
     photo.dispose();
     return;

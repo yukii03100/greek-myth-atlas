@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 
 let scan;
 function loadScan() {
-  scan ??= fetch('/models/athena-kas255.stl').then(async response => {
+  scan ??= fetch('./models/athena-kas255.stl').then(async response => {
     if (!response.ok) throw new Error('SMK scan unavailable');
     const data = new DataView(await response.arrayBuffer());
     const faces = data.getUint32(80, true);

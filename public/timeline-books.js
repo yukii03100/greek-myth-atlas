@@ -1,6 +1,6 @@
 // Drop-in replacement for public/timeline-books.js (v3 Final)
 // Features:
-// - Live MYTHS homepage Aegean Marble Pool aesthetic (/gallery-marble-pool.webp + #245464)
+// - Live MYTHS homepage Aegean Marble Pool aesthetic (./gallery-marble-pool.webp + #245464)
 // - 1999-style transparent left sidebar (3 cleanly separated categories, zero scrollbars)
 // - Complete 8 Greek mythology chapters / 47 historically grounded events (Gods, Iliad, Odyssey,
 //   Heracles, Perseus, Theseus, Jason, Orpheus)
@@ -28,23 +28,23 @@ const CHAPTERS = [
       {
         num: '01', title: '推翻天空・泰坦紀元', source: '赫西俄德《神譜》154–210',
         body: '原初天神烏拉諾斯囚禁大地之子，最幼小的泰坦克羅諾斯接過蓋亞鍛造的石鐮推翻父親成為第二代神王，卻因懼怕預言而吞下自己的子女。',
-        chars: ['蓋亞', '烏拉諾斯', '克羅諾斯', '瑞亞'], img: '/hera-portrait.webp', game: null
+        chars: ['蓋亞', '烏拉諾斯', '克羅諾斯', '瑞亞'], img: './hera-portrait.webp', game: null
       },
       {
         num: '02', title: '泰坦之戰', source: '赫西俄德《神譜》617–735',
         body: '瑞亞以石頭掉包救下宙斯；長大後的宙斯救出兄姊，解放獨眼巨人與百臂巨人取得雷霆，鏖戰十年擊敗泰坦神族，三兄弟抽籤分掌天空、海洋與冥界。',
-        chars: ['宙斯', '克羅諾斯', '波賽頓', '黑帝斯'], img: '/zeus-portrait.webp',
+        chars: ['宙斯', '克羅諾斯', '波賽頓', '黑帝斯'], img: './zeus-portrait.webp',
         game: { status: 'planned', name: '《雷霆奪權》', gameUrl: '' }
       },
       {
         num: '03', title: '巨人之戰', source: '《書庫》1.6',
         body: '大地女神蓋亞孕育巨人族（吉甘特斯）反撲奧林帕斯；神諭預言須有凡人英雄相助方能取勝，宙斯召來赫拉克勒斯與雅典娜並肩擊退巨人。',
-        chars: ['雅典娜', '宙斯', '阿瑞斯'], img: '/athena-portrait.webp', game: null
+        chars: ['雅典娜', '宙斯', '阿瑞斯'], img: './athena-portrait.webp', game: null
       },
       {
         num: '04', title: '普羅米修斯盜火', source: '赫西俄德《神譜》561–616',
         body: '泰坦後裔普羅米修斯憐憫人類受寒，瞞著宙斯用茴香莖盜走天火開啟人類文明，卻遭赫菲斯托斯奉命鎖在高加索山岩每日受鷲鷹啄肝之刑。',
-        chars: ['宙斯', '赫菲斯托斯'], img: '/hephaestus-portrait.webp', game: null
+        chars: ['宙斯', '赫菲斯托斯'], img: './hephaestus-portrait.webp', game: null
       },
       {
         num: '05', title: '潘朵拉之盒', source: '赫西俄德《工作與時日》60–105',
@@ -54,7 +54,7 @@ const CHAPTERS = [
       {
         num: '06', title: '雅典城守護權之爭', source: '《書庫》3.14.1',
         body: '波賽頓以三叉戟擊石湧出鹹泉，雅典娜讓土地長出第一棵結實累累的橄欖樹；城民最終推舉雅典娜為守護神，城邦也以她為名。',
-        chars: ['雅典娜', '波賽頓'], img: '/poseidon-trident-cutout.png', game: null
+        chars: ['雅典娜', '波賽頓'], img: './poseidon-trident-cutout.png', game: null
       }
     ]
   },
@@ -69,37 +69,37 @@ const CHAPTERS = [
       {
         num: '01', title: '金蘋果與帕里斯評判', source: '《書庫》摘要 E.3.2',
         body: '不和女神厄里斯在婚宴拋下「獻給最美女神」的金蘋果；特洛伊王子帕里斯為獲得世間最美女子海倫而判給阿芙蘿黛蒂，引爆希臘聯軍十年遠征。',
-        chars: ['阿芙蘿黛蒂', '赫拉', '雅典娜'], img: '/aphrodite-portrait.webp', game: null
+        chars: ['阿芙蘿黛蒂', '赫拉', '雅典娜'], img: './aphrodite-portrait.webp', game: null
       },
       {
         num: '02', title: '阿基里斯的憤怒', source: '《伊利亞德》第 1 卷',
         body: '聯軍統帥阿伽門農強奪戰俘布里塞伊絲，雅典娜現身拉住阿基里斯頭髮阻止拔劍；阿基里斯氣極罷工，跑去海邊向母神忒提斯哭訴找宙斯討公道。',
-        chars: ['阿基里斯', '阿伽門農', '雅典娜', '宙斯'], img: '/achilles-portrait.webp', game: null
+        chars: ['阿基里斯', '阿伽門農', '雅典娜', '宙斯'], img: './achilles-portrait.webp', game: null
       },
       {
         num: '03', title: '赫克托耳與安德洛瑪刻', source: '《伊利亞德》第 6 卷',
         body: '特洛伊主將赫克托耳在斯開亞城門與妻子安德洛瑪刻及襁褓中的幼子深情道別，明知城破難免仍選擇披甲出戰。',
-        chars: ['赫克托耳'], img: '/hector-portrait.webp', game: null
+        chars: ['赫克托耳'], img: './hector-portrait.webp', game: null
       },
       {
         num: '04', title: '帕特羅克洛斯戰死', source: '《伊利亞德》第 16 卷',
         body: '眼見希臘船隊危在旦夕，摯友帕特羅克洛斯借穿阿基里斯的戰甲出陣鼓舞士氣，卻在特洛伊城下誤敵赫克托耳而戰死。',
-        chars: ['帕特羅克洛斯', '阿基里斯', '赫克托耳'], img: '/patroclus-portrait.webp', game: null
+        chars: ['帕特羅克洛斯', '阿基里斯', '赫克托耳'], img: './patroclus-portrait.webp', game: null
       },
       {
         num: '05', title: '赫克托耳戰死', source: '《伊利亞德》第 22 卷',
         body: '痛失摯友的阿基里斯披上赫菲斯托斯連夜鑄造的新甲重返戰場，在城外追擊並單挑殺死赫克托耳。',
-        chars: ['阿基里斯', '赫克托耳', '赫菲斯托斯'], img: '/ares-portrait.webp', game: null
+        chars: ['阿基里斯', '赫克托耳', '赫菲斯托斯'], img: './ares-portrait.webp', game: null
       },
       {
         num: '06', title: '普里阿摩斯夜赴敵營', source: '《伊利亞德》第 24 卷',
         body: '特洛伊老王普里阿摩斯在赫米斯護送下孤身潛入希臘營帳，懇求阿基里斯想起自己年邁的父親，終於打動對方歸還赫克托耳遺體。',
-        chars: ['阿基里斯', '赫克托耳', '赫米斯'], img: '/zeus-portrait.webp', game: null
+        chars: ['阿基里斯', '赫克托耳', '赫米斯'], img: './zeus-portrait.webp', game: null
       },
       {
         num: '07', title: '阿基里斯之踵', source: '《書庫》摘要 E.5.3',
         body: '特洛伊陷落前夕，帕里斯在阿波羅暗中引導下射出致命冷箭，精準穿透阿基里斯全身唯一未被冥河水浸濕的腳踝。',
-        chars: ['阿基里斯', '阿波羅'], img: '/apollo-versailles.webp', game: null
+        chars: ['阿基里斯', '阿波羅'], img: './apollo-versailles.webp', game: null
       },
       {
         num: '木馬', slug: 'trojan-horse', title: '特洛伊木馬屠城', source: '《奧德賽》第 4、8 卷',
@@ -107,7 +107,7 @@ const CHAPTERS = [
         canonNote: '荷馬史詩原典（《奧德賽》4、8 卷回述）：希臘軍假裝撤退留下巨型木馬，奧德修斯與精銳伏於馬腹中，入夜後潛出開啟特洛伊城門。',
         gameNote: '互動小遊戲改編：化身隊長奧德修斯，在特洛伊月夜下應對隊友唱歌、拔劍、偷吃硬麵包、憋尿危機與海倫偽聲考驗，滿氣還能召喚雅典娜加持。',
         chars: ['奧德修斯', '雅典娜'], img: null, customArt: 'horse',
-        game: { status: 'ready', name: '《木馬屠城記》', gameUrl: '/games/trojan-horse/index.html' }
+        game: { status: 'ready', name: '《木馬屠城記》', gameUrl: './games/trojan-horse/index.html' }
       }
     ]
   },
@@ -119,23 +119,23 @@ const CHAPTERS = [
       {
         num: '01', title: '忒勒瑪科斯出海尋父', source: '《奧德賽》第 1–4 卷',
         body: '雅典娜化身老友鼓勵王子出海打探父親下落；王宮內，母親潘妮洛佩靠「白天織布、夜晚拆線」巧妙拖延 108 名求婚者。',
-        chars: ['忒勒瑪科斯', '雅典娜', '潘妮洛佩'], img: '/athena-portrait.webp', game: null
+        chars: ['忒勒瑪科斯', '雅典娜', '潘妮洛佩'], img: './athena-portrait.webp', game: null
       },
       {
         num: '02', title: '獨眼巨人波呂斐摩斯', source: '《奧德賽》第 9 卷',
         body: '奧德修斯一行受困洞穴，自稱「無名氏」灌醉並刺瞎獨眼巨人逃脫；波呂斐摩斯向父親波賽頓哭訴求援，招來海神十年封殺。',
-        chars: ['奧德修斯', '波呂斐摩斯', '波賽頓'], img: '/poseidon-trident-cutout.png',
+        chars: ['奧德修斯', '波呂斐摩斯', '波賽頓'], img: './poseidon-trident-cutout.png',
         game: { status: 'planned', name: '《洞穴脫逃》', gameUrl: '' }
       },
       {
         num: '03', title: '喀耳刻的魔藥之島', source: '《奧德賽》第 10 卷',
         body: '女巫喀耳刻用魔藥把船員變成豬，奧德修斯靠赫米斯給的解毒草藥化解法術救回同伴，並獲她指引前往冥界求問歸途。',
-        chars: ['奧德修斯', '喀耳刻', '赫米斯'], img: '/aphrodite-portrait.webp', game: null
+        chars: ['奧德修斯', '喀耳刻', '赫米斯'], img: './aphrodite-portrait.webp', game: null
       },
       {
         num: '04', title: '冥界招魂與先知預言', source: '《奧德賽》第 11 卷',
         body: '奧德修斯航向世界盡頭獻祭招魂，向盲眼先知忒瑞西阿斯問明返鄉禁忌，也與亡母及戰友阿基里斯的靈魂對話。',
-        chars: ['奧德修斯', '黑帝斯', '阿基里斯'], img: '/hades-portrait.webp', game: null
+        chars: ['奧德修斯', '黑帝斯', '阿基里斯'], img: './hades-portrait.webp', game: null
       },
       {
         num: '05', title: '賽蓮之歌與海怪海峽', source: '《奧德賽》第 12 卷',
@@ -145,17 +145,17 @@ const CHAPTERS = [
       {
         num: '06', title: '離開卡呂普索的孤島', source: '《奧德賽》第 5 卷',
         body: '寧芙女神卡呂普索愛上奧德修斯並以永生挽留他七年，他卻日日望海思妻，直到赫米斯奉宙斯旨意傳令才獲准造筏返鄉。',
-        chars: ['奧德修斯', '卡呂普索', '赫米斯'], img: '/odysseus-portrait.webp', game: null
+        chars: ['奧德修斯', '卡呂普索', '赫米斯'], img: './odysseus-portrait.webp', game: null
       },
       {
         num: '07', title: '乞丐歸鄉與父子相認', source: '《奧德賽》第 16 卷',
         body: '雅典娜將奧德修斯化裝成老乞丐潛回伊薩卡，他在忠誠牧豬人歐邁奧斯的小屋中向忒勒瑪科斯表明身分，攜手布下反擊之局。',
-        chars: ['奧德修斯', '忒勒瑪科斯', '雅典娜'], img: '/odysseus-portrait.webp', game: null
+        chars: ['奧德修斯', '忒勒瑪科斯', '雅典娜'], img: './odysseus-portrait.webp', game: null
       },
       {
         num: '08', title: '穿斧神射與橄欖樹婚床', source: '《奧德賽》第 21–23 卷',
         body: '奧德修斯一人拉開硬弓射穿十二把斧孔清場求婚者，最後答出「以活橄欖樹打造、無法移動的婚床」秘密，終於與潘妮洛佩相擁重逢。',
-        chars: ['奧德修斯', '潘妮洛佩', '忒勒瑪科斯'], img: '/penelope-epic-cutout.png', game: null
+        chars: ['奧德修斯', '潘妮洛佩', '忒勒瑪科斯'], img: './penelope-epic-cutout.png', game: null
       }
     ]
   },
@@ -169,33 +169,33 @@ const CHAPTERS = [
       {
         num: '01', title: '赫拉的詛咒與德爾斐神諭', source: '《書庫》2.4.12',
         body: '赫拉克勒斯遭赫拉降下瘋狂鑄成大錯，清醒後赴德爾斐求問神諭，奉命替邁錫尼王歐律斯透斯完成十二項不可能試煉以洗清罪孽。',
-        chars: ['赫拉', '阿波羅', '宙斯'], img: '/hera-portrait.webp', game: null
+        chars: ['赫拉', '阿波羅', '宙斯'], img: './hera-portrait.webp', game: null
       },
       {
         num: '02', title: '徒手勒斃涅墨亞猛獅', source: '《書庫》2.5.1',
         body: '第一試煉：涅墨亞巨獅毛皮刀槍不入，赫拉克勒斯捨棄弓箭以雙臂硬生生勒斃猛獅，再用獅爪剝下毛皮作為標誌性防身披風。',
-        chars: ['宙斯'], img: '/achilles-portrait.webp',
+        chars: ['宙斯'], img: './achilles-portrait.webp',
         game: { status: 'planned', name: '《猛獅對決》', gameUrl: '' }
       },
       {
         num: '03', title: '火燒九頭蛇海德拉', source: '《書庫》2.5.2',
         body: '第二試煉：勒拿湖九頭蛇砍一頭會長兩頭，他與侄子伊奧勞斯合作，每砍一頭立刻以火把灼燒斷口防止再生，並以劇毒蛇血淬箭。',
-        chars: ['雅典娜', '赫拉'], img: '/ares-portrait.webp', game: null
+        chars: ['雅典娜', '赫拉'], img: './ares-portrait.webp', game: null
       },
       {
         num: '04', title: '引河清洗奧革阿斯牛廄', source: '《書庫》2.5.5',
         body: '第五試煉：須在一天內清完三十年未清的萬頭牛廄；赫拉克勒斯開鑿堤岸引來兩條大河奔流沖刷，展現過人機智而不只靠蠻力。',
-        chars: ['雅典娜'], img: '/poseidon-trident-cutout.png', game: null
+        chars: ['雅典娜'], img: './poseidon-trident-cutout.png', game: null
       },
       {
         num: '05', title: '替阿特拉斯扛起蒼穹', source: '《書庫》2.5.11',
         body: '第十一試煉：為取得赫斯珀里得斯金蘋果，他暫時替泰坦阿特拉斯扛起整片天空，對方摘完想賴帳時再巧計騙回蒼穹脫身。',
-        chars: ['宙斯', '雅典娜'], img: '/zeus-portrait.webp', game: null
+        chars: ['宙斯', '雅典娜'], img: './zeus-portrait.webp', game: null
       },
       {
         num: '06', title: '徒手降服冥府三頭犬', source: '《書庫》2.5.12',
         body: '第十二試煉：深入冥界向黑帝斯請求，在不帶任何武器的約束下徒手制伏守門巨犬刻耳柏洛斯帶回人間，完成全部十二項試煉重獲自由。',
-        chars: ['黑帝斯', '珀耳塞福涅', '赫米斯'], img: '/hades-portrait.webp', game: null
+        chars: ['黑帝斯', '珀耳塞福涅', '赫米斯'], img: './hades-portrait.webp', game: null
       }
     ]
   },
@@ -207,17 +207,17 @@ const CHAPTERS = [
       {
         num: '01', title: '黃金雨降生與木箱漂流', source: '《書庫》2.4.1',
         body: '阿爾戈斯國王因畏懼外孫弒君預言將女兒達那厄囚於銅塔；宙斯化作黃金雨與她生下珀耳修斯，母子遭裝進木箱推入大海卻被漁夫救起。',
-        chars: ['宙斯'], img: '/zeus-portrait.webp', game: null
+        chars: ['宙斯'], img: './zeus-portrait.webp', game: null
       },
       {
         num: '02', title: '被迫許諾取女妖頭顱', source: '《書庫》2.4.2',
         body: '塞里福斯島國王波呂德克忒斯覬覦其母，刻意設宴激怒年輕的珀耳修斯，逼他立誓去取看一眼就會石化的蛇髮女妖梅杜莎頭顱。',
-        chars: ['雅典娜'], img: '/patroclus-portrait.webp', game: null
+        chars: ['雅典娜'], img: './patroclus-portrait.webp', game: null
       },
       {
         num: '03', title: '神祇賜寶・鏡盾與翼鞋', source: '《書庫》2.4.2',
         body: '雅典娜賜予拋光如鏡的青銅盾，赫米斯借出神鐮與飛翼涼鞋，加上黑帝斯的隱身盔與神袋，珀耳修斯奪走格賴埃三姊妹共享的獨眼問出巢穴位置。',
-        chars: ['雅典娜', '赫米斯', '黑帝斯'], img: '/athena-portrait.webp', game: null
+        chars: ['雅典娜', '赫米斯', '黑帝斯'], img: './athena-portrait.webp', game: null
       },
       {
         num: '04', title: '鏡影斬殺梅杜莎', source: '《書庫》2.4.2',
@@ -228,7 +228,7 @@ const CHAPTERS = [
       {
         num: '05', title: '解救安德洛墨達與獻盾', source: '《書庫》2.4.3',
         body: '歸途遇見公主安德洛墨達被綁在海崖獻祭海怪，他亮出女妖頭顱將海怪石化救下公主結為夫妻，最後把梅杜莎頭顱獻給雅典娜嵌在艾吉斯盾中央。',
-        chars: ['雅典娜', '波賽頓'], img: '/aphrodite-portrait.webp', game: null
+        chars: ['雅典娜', '波賽頓'], img: './aphrodite-portrait.webp', game: null
       }
     ]
   },
@@ -240,7 +240,7 @@ const CHAPTERS = [
       {
         num: '01', title: '舉起巨石取得父王佩劍', source: '《書庫》3.15.7',
         body: '雅典王子忒修斯成年後移開巨岩取出父王埃勾斯藏下的佩劍與涼鞋，毅然選擇險峻陸路一路清剿六大惡盜前往雅典認親。',
-        chars: ['波賽頓'], img: '/hector-portrait.webp', game: null
+        chars: ['波賽頓'], img: './hector-portrait.webp', game: null
       },
       {
         num: '02', title: '自請成為克里特血貢', source: '《書庫》摘要 E.1.7',
@@ -250,7 +250,7 @@ const CHAPTERS = [
       {
         num: '03', title: '阿里阿德涅的紅線球', source: '《書庫》摘要 E.1.8',
         body: '克里特公主阿里阿德涅對忒修斯一見傾心，暗中交給他一團線球，囑咐他把線頭綁在迷宮門口，斬殺怪物後便可順線走出無盡迴廊。',
-        chars: ['戴歐尼修斯'], img: '/penelope-epic-cutout.png', game: null
+        chars: ['戴歐尼修斯'], img: './penelope-epic-cutout.png', game: null
       },
       {
         num: '04', title: '迷宮決戰米諾陶洛斯', source: '《書庫》摘要 E.1.9',
@@ -261,7 +261,7 @@ const CHAPTERS = [
       {
         num: '05', title: '遺忘的白帆與愛琴海', source: '《書庫》摘要 E.1.10',
         body: '返航途中忒修斯忘了把船上的黑帆換成白帆；在懸崖日夜盼望的父王埃勾斯見黑帆駛近，誤以為愛子遇難而悲痛投海，那片海從此名為「愛琴海」。',
-        chars: ['波賽頓'], img: '/poseidon-trident-cutout.png', game: null
+        chars: ['波賽頓'], img: './poseidon-trident-cutout.png', game: null
       }
     ]
   },
@@ -273,7 +273,7 @@ const CHAPTERS = [
       {
         num: '01', title: '單鞋英雄與奪位考驗', source: '《書庫》1.9.16',
         body: '篡位叔父珀利阿斯忌憚「只穿一隻鞋的人」神諭；伊阿宋渡河背負化身老婦的赫拉而遺失一隻涼鞋，遭叔父派往遙遠科爾喀斯取回金羊毛。',
-        chars: ['赫拉'], img: '/hera-portrait.webp', game: null
+        chars: ['赫拉'], img: './hera-portrait.webp', game: null
       },
       {
         num: '02', title: '阿爾戈號英雄集結', source: '《阿爾戈船英雄紀》第 1 卷',
@@ -283,17 +283,17 @@ const CHAPTERS = [
       {
         num: '03', title: '美狄亞魔藥與龍牙武士', source: '《書庫》1.9.23',
         body: '赫拉與阿芙蘿黛蒂讓科爾喀斯公主美狄亞愛上伊阿宋；她贈予防火魔藥助他馴服噴火銅牛、耕地播下龍牙，並投石引誘出土武士自相殘殺。',
-        chars: ['赫拉', '阿芙蘿黛蒂', '阿瑞斯'], img: '/ares-portrait.webp', game: null
+        chars: ['赫拉', '阿芙蘿黛蒂', '阿瑞斯'], img: './ares-portrait.webp', game: null
       },
       {
         num: '04', title: '催眠巨龍奪取金羊毛', source: '《書庫》1.9.23',
         body: '美狄亞以魔藥與催眠歌聲讓永不闔眼的守護巨龍沉睡，伊阿宋順利從聖林樹梢取下閃耀的金羊毛，兩人連夜乘阿爾戈號突圍逃離。',
-        chars: ['赫拉', '雅典娜'], img: '/odysseus-portrait.webp', game: null
+        chars: ['赫拉', '雅典娜'], img: './odysseus-portrait.webp', game: null
       },
       {
         num: '05', title: '背棄誓言與美狄亞復仇', source: '歐里庇得斯《美狄亞》',
         body: '多年後伊阿宋為貪圖王位背棄美狄亞改娶科林斯公主，激起美狄亞毀滅性的復仇；失去一切的伊阿宋最終在腐朽的阿爾戈船頭下孤獨終老。',
-        chars: ['赫拉'], img: '/aphrodite-portrait.webp', game: null
+        chars: ['赫拉'], img: './aphrodite-portrait.webp', game: null
       }
     ]
   },
@@ -310,17 +310,17 @@ const CHAPTERS = [
       {
         num: '02', title: '獨闖冥界・感動冥王', source: '奧維德《變形記》第 10 卷',
         body: '他抱琴孤身走下冥界，以深情樂聲催眠三頭犬、說服擺渡人卡戎，連鐵面無私的黑帝斯與冥后珀耳塞福涅都為之動容落淚。',
-        chars: ['黑帝斯', '珀耳塞福涅', '阿波羅'], img: '/hades-portrait.webp', game: null
+        chars: ['黑帝斯', '珀耳塞福涅', '阿波羅'], img: './hades-portrait.webp', game: null
       },
       {
         num: '03', title: '唯一約定：絕不可回頭', source: '奧維德《變形記》第 10 卷',
         body: '冥王破例放行讓歐律狄刻走在後方跟隨俄耳甫斯重返陽光，唯獨設下嚴格條件：兩人完全踏出冥界大門前，他絕不可回頭看她一眼。',
-        chars: ['珀耳塞福涅', '黑帝斯'], img: '/persephone-portrait.webp', game: null
+        chars: ['珀耳塞福涅', '黑帝斯'], img: './persephone-portrait.webp', game: null
       },
       {
         num: '04', title: '最後一步的回眸', source: '維吉爾《農事詩》4／《變形記》10',
         body: '眼看陽光就在眼前，俄耳甫斯因聽不見亡靈的腳步聲而心急回頭確認；只差一步之遙，歐律狄刻留下一聲輕嘆便化為霧影二度永別。',
-        chars: ['黑帝斯', '赫米斯'], img: '/apollo-versailles.webp', game: null
+        chars: ['黑帝斯', '赫米斯'], img: './apollo-versailles.webp', game: null
       }
     ]
   }
