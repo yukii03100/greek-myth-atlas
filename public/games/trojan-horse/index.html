@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《木馬屠城記》｜MYTHS 互動小遊戲</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0e1114;
+      color: #f4eee4;
+      font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Full-bleed responsive 16:9 theater stage (zero external clutter inside iframe!) */
+    .game-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: calc(100vh * 16 / 9);
+      max-height: calc(100vw * 9 / 16);
+      aspect-ratio: 16 / 9;
+      background: #12100e;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    canvas#stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Discreet Floating Sound Toggle (top-right inside stage) */
+    .sfx-fab {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      z-index: 25;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 214, 182, 0.34);
+      background: rgba(16, 18, 20, 0.58);
+      color: #efe3ce;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .sfx-fab:hover {
+      background: rgba(36, 84, 100, 0.85);
+      border-color: #ebd099;
+    }
+
+    /* Athena Blessing Floating Callout */
+    @keyframes ultGlow {
+      0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 20px rgba(232, 198, 128, 0.55); }
+      50%      { transform: translateX(-50%) scale(1.045); box-shadow: 0 0 34px rgba(248, 220, 152, 0.92); }
+    }
+    .ult-btn {
+      position: absolute;
+      left: 50%;
+      top: 58px;
+      transform: translateX(-50%);
+      z-index: 18;
+      padding: 6px 20px;
+      border-radius: 999px;
+      border: 1px solid #f2d79c;
+      background: linear-gradient(135deg, rgba(36, 84, 100, 0.96), rgba(20, 52, 64, 0.96));
+      color: #fff8e6;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      animation: ultGlow 1.35s ease-in-out infinite;
+    }
+    .ult-btn[hidden] { display: none !important; }
+
+    /* Refined Museum-Editorial Overlay (Start & End Screens) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 28px) clamp(18px, 4vw, 44px);
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(36, 84, 100, 0.22), transparent 62%),
+        linear-gradient(180deg, rgba(14, 17, 20, 0.88) 0%, rgba(16, 13, 11, 0.94) 100%);
+      backdrop-filter: blur(5px);
+      text-align: center;
+      overflow-y: auto;
+    }
+    .overlay[hidden] { display: none !important; }
+
+    .ov-inner {
+      width: min(720px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kicker {
+      font-family: "Baskerville Old Face", Baskerville, Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0.34em;
+      color: #d8b87a;
+    }
+
+    .overlay h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.9vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #faf5eb;
+    }
+
+    .hairline {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #d8b87a, transparent);
+    }
+
+    .overlay p.lead {
+      margin: 0;
+      max-width: 580px;
+      font-size: clamp(11px, 1.3vw, 13px);
+      line-height: 1.65;
+      color: #d8d0c3;
+    }
+
+    /* Minimalist 3-column editorial strip (no heavy boxes!) */
+    .rules-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 4px 0 6px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(244, 238, 228, 0.14);
+      border-bottom: 1px solid rgba(244, 238, 228, 0.14);
+      text-align: left;
+    }
+    .rule-col {
+      font-size: clamp(10px, 1.15vw, 11.5px);
+      line-height: 1.55;
+      color: #cfc6b8;
+    }
+    .rule-col b {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11.5px;
+      color: #f4dfba;
+      letter-spacing: 0.05em;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      padding: 9px 26px;
+      border: 1px solid #e67d65;
+      background: #c84b31;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: #dc583d; transform: translateY(-1px); }
+
+    .btn-ghost {
+      padding: 9px 18px;
+      border: 1px solid rgba(244, 238, 228, 0.32);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f2ece1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: #d8b87a; }
+
+    /* End Screen Rank + Odysseus Monologue + Canon Comparison */
+    .result-badge {
+      padding: 3px 16px;
+      border: 1px solid rgba(216, 184, 122, 0.65);
+      color: #f3d9a4;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .monologue-box {
+      width: 100%;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, rgba(36, 84, 100, 0.28), rgba(36, 84, 100, 0.08));
+      border-left: 3px solid #d8b87a;
+      text-align: left;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .monologue-box span {
+      flex: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #e8c782;
+    }
+    .monologue-box p {
+      margin: 0;
+      font-size: clamp(11px, 1.25vw, 12.5px);
+      line-height: 1.6;
+      color: #fbf5e9;
+    }
+
+    .compare-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+    .compare-card {
+      padding: 8px 12px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.04);
+      border-top: 1.5px solid #245464;
+      color: #d8d0c3;
+    }
+    .compare-card.is-game { border-top-color: #c84b31; }
+    .compare-card strong { display: block; margin-bottom: 2px; font-size: 11px; color: #9ad1e2; }
+    .compare-card.is-game strong { color: #f09b88; }
+
+    .key-hint {
+      font-size: 10.5px;
+      color: rgba(232, 224, 210, 0.52);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 640px) {
+      .rules-strip, .compare-grid { grid-template-columns: 1fr; gap: 8px; }
+      .overlay { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-frame" class="game-frame">
+    <canvas id="stage" width="960" height="540"></canvas>
+
+    <button type="button" id="btn-sfx" class="sfx-fab" onclick="toggleSfx()" title="開關音效" aria-label="開關音效">🔊</button>
+
+    <button type="button" id="btn-ult" class="ult-btn" onclick="castAthenaUltimate()" hidden>
+      雅典娜加持・智慧清場（空白鍵）
+    </button>
+
+    <!-- Start Overlay -->
+    <div id="screen-start" class="overlay">
+      <div class="ov-inner">
+        <div class="kicker">THE TROJAN HORSE · ODYSSEY BOOK IV &amp; VIII</div>
+        <h1>木馬屠城記</h1>
+        <div class="hairline"></div>
+        <p class="lead">
+          你扮演隊長<strong>奧德修斯</strong>，與《奧德賽》原典中潛伏馬腹的 4 位同伴——<strong>厄佩俄斯、墨涅拉俄斯、安提克洛斯、迪俄墨得斯</strong>一起透過木縫觀察特洛伊夜色，撐過 45 秒即可開門破城。
+        </p>
+
+        <div class="rules-strip">
+          <div class="rule-col">
+            <b>01 · 四種體感操作</b>
+            唱歌・憋尿：<strong>連點</strong>安撫<br>
+            拔劍衝動：<strong>長按</strong>壓回原位<br>
+            偷啃軍糧：抓準<strong>綠區一擊</strong>沒收
+          </div>
+          <div class="rule-col">
+            <b>02 · 馬腹突發事件</b>
+            <strong>偷渡老鼠</strong>：直接點擊拍飛<br>
+            <strong>守衛貼縫</strong>：紅燈停別亂點<br>
+            <strong>海倫試探</strong>：狂捂 [3] 安提克洛斯
+          </div>
+          <div class="rule-col">
+            <b>03 · 雅典娜加持大招</b>
+            集滿神諭按<strong>空白鍵</strong>，真・雅典娜雕像降臨：全場靜音＋降 30% 警戒＋4 秒冷靜護盾（可直接引開海倫！）
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn-primary" onclick="startGame('story')">▶ 開始 45 秒史詩通關</button>
+          <button type="button" class="btn-ghost" onclick="startGame('endless')">無盡撐最久挑戰</button>
+        </div>
+        <div class="key-hint">點擊或鍵盤 1–4 操作四位同伴 · Space 召喚雅典娜</div>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div id="screen-end" class="overlay" hidden>
+      <div class="ov-inner">
+        <div id="end-badge" class="result-badge">S 級・最能忍的木馬隊長</div>
+        <h1 id="end-title">午夜已至！木馬開門，特洛伊陷落！</h1>
+        <p id="end-stats" class="lead"></p>
+
+        <div class="monologue-box">
+          <span>奧德修斯心聲</span>
+          <p id="end-monologue"></p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <strong>荷馬史詩原典（《奧德賽》第 4、8 卷）</strong>
+            奧德修斯獻計造空心木馬潛伏精銳；<strong>海倫繞木馬三圈模仿戰士妻子聲音試探</strong>，安提克洛斯差點回話被奧德修斯死捂住嘴，最後正是<strong>雅典娜親自引開海倫</strong>。
+          </div>
+          <div class="compare-card is-game">
+            <strong>本小遊戲原創趣味改編</strong>
+            馬內憋尿危機、長按壓制墨涅拉俄斯、節奏沒收硬麵包、拍飛偷渡大老鼠、守衛貼縫紅燈停與雅典娜大招系統皆為互動遊戲化創作。
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn-primary" onclick="startGame(currentMode)">↻ 再挑戰一次</button>
+          <button type="button" class="btn-ghost" onclick="startGame(currentMode === 'story' ? 'endless' : 'story')">
+            改玩「<span id="alt-mode-label">無盡撐最久</span>」
+          </button>
+          <button type="button" class="btn-ghost" onclick="returnToTimeline()">← 返回時間線原事件</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CUSTOM_PORTRAITS: 之後畫好你自己的 4 顆手繪塗鴉頭像／胸像，填入檔名即可自動替換！
+    // =========================================================================
+    const CUSTOM_PORTRAITS = {
+      epeius: '',    // 例如：'./epeius-doodle.png'
+      menelaus: '',  // 例如：'./menelaus-doodle.png'
+      anticlus: '',  // 例如：'./anticlus-doodle.png'
+      diomedes: '',  // 例如：'./diomedes-doodle.png'
+      odysseus: '',
+      helen: '',
+      athena: ''
+    };
+
+    const STATUE_SRC = {
+      epeius:   CUSTOM_PORTRAITS.epeius   || '/met_exomis_artisan_255344.jpg',
+      menelaus: CUSTOM_PORTRAITS.menelaus || '/met_himation_man_257580.jpg',
+      anticlus: CUSTOM_PORTRAITS.anticlus || '',
+      diomedes: CUSTOM_PORTRAITS.diomedes || '',
+      odysseus: CUSTOM_PORTRAITS.odysseus || '/odysseus-portrait.webp',
+      helen:    CUSTOM_PORTRAITS.helen    || '/met_chiton_himation_247004.jpg',
+      athena:   CUSTOM_PORTRAITS.athena   || '/athena-portrait.webp'
+    };
+
+    function loadImg(src) {
+      if (!src) return null;
+      const im = new Image();
+      im.src = src;
+      return im;
+    }
+
+    const ART = {
+      soldiers: [
+        loadImg(STATUE_SRC.epeius),
+        loadImg(STATUE_SRC.menelaus),
+        loadImg(STATUE_SRC.anticlus),
+        loadImg(STATUE_SRC.diomedes)
+      ],
+      odysseus: loadImg(STATUE_SRC.odysseus),
+      helen: loadImg(STATUE_SRC.helen),
+      athena: loadImg(STATUE_SRC.athena)
+    };
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 540;
+
+    let sfxEnabled = true;
+    let currentMode = 'story';
+    let gameState = 'title';
+
+    function safeGetStorage(key, fallback) {
+      try { return window.localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+    }
+    function safeSetStorage(key, value) {
+      try { window.localStorage.setItem(key, String(value)); } catch {}
+    }
+
+    // Subtle matte print grain texture
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 96; grainCanvas.height = 96;
+    const gCtx = grainCanvas.getContext('2d');
+    for (let y = 0; y < 96; y += 2) {
+      for (let x = 0; x < 96; x += 2) {
+        const v = Math.random() > 0.5 ? 255 : 0;
+        gCtx.fillStyle = `rgba(${v},${v},${v},0.022)`;
+        gCtx.fillRect(x, y, 2, 2);
+      }
+    }
+    const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+    // Drifting ambient dust motes catching moonlight from the peephole slit
+    const dustMotes = Array.from({ length: 22 }, () => ({
+      x: 60 + Math.random() * (W - 120),
+      y: 140 + Math.random() * 290,
+      r: 0.9 + Math.random() * 1.6,
+      vy: 6 + Math.random() * 10,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // -------------------- Web Audio SFX --------------------
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!sfxEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch { return null; }
+    }
+
+    function playTone(freq, dur, type = 'triangle', vol = 0.13, slideTo = null) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch {}
+    }
+
+    const SFX = {
+      shush()   { playTone(320, 0.08, 'sine', 0.14, 170); },
+      tapHit()  { playTone(520, 0.08, 'triangle', 0.13, 700); },
+      perfect() { playTone(660, 0.09, 'sine', 0.15, 990); setTimeout(() => playTone(990, 0.14, 'triangle', 0.13, 1320), 75); },
+      alert()   { playTone(600, 0.09, 'square', 0.055, 460); },
+      squeak()  { playTone(1150, 0.07, 'sine', 0.10, 1650); setTimeout(() => playTone(1400, 0.08, 'sine', 0.09, 900), 80); },
+      peek()    { playTone(250, 0.18, 'sawtooth', 0.075, 185); },
+      heat()    { playTone(180, 0.25, 'triangle', 0.10, 240); },
+      knock()   {
+        playTone(135, 0.12, 'triangle', 0.20, 82);
+        setTimeout(() => playTone(128, 0.12, 'triangle', 0.18, 78), 210);
+        setTimeout(() => playTone(140, 0.14, 'triangle', 0.20, 85), 420);
+      },
+      ult()  { [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'sine', 0.14), i * 70)); },
+      leak() { playTone(220, 0.22, 'sawtooth', 0.10, 110); },
+      win()  { [392, 494, 587, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 110)); },
+      lose() { [310, 260, 210, 150].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'sawtooth', 0.10), i * 120)); }
+    };
+
+    // -------------------- 4 Canon Companions in Arched Niches --------------------
+    const SOLDIER_DEFS = [
+      { key: '1', name: '厄佩俄斯',   en: 'ΕΠΕΙΟΣ',   role: '造馬木匠', x: 162, baseY: 454, tint: '#245464' },
+      { key: '2', name: '墨涅拉俄斯', en: 'ΜΕΝΕΛΑΟΣ', role: '斯巴達王', x: 374, baseY: 454, tint: '#9e4330' },
+      { key: '3', name: '安提克洛斯', en: 'ΑΝΤΙΚΛΟΣ', role: '思妻戰士', x: 586, baseY: 454, tint: '#9b7838' },
+      { key: '4', name: '迪俄墨得斯', en: 'ΔΙΟΜΗΔΗΣ', role: '希臘猛將', x: 798, baseY: 454, tint: '#3d6355' }
+    ];
+
+    const CRISIS_POOL = {
+      sing:   { id: 'sing',   mech: 'tap',    tag: '♪',  label: '緊張想哼歌！', sub: '連點貼封條', taps: 3, time: 4.3, voice: '啦～啦～♪' },
+      rush:   { id: 'rush',   mech: 'hold',   tag: '⚔',  label: '想衝出去開打！', sub: '長按壓住！', holdNeed: 1.05, time: 4.6, voice: '讓我出去打！' },
+      crunch: { id: 'crunch', mech: 'timing', tag: '✦',  label: '偷咬硬麵包！', sub: '綠區點沒收！', time: 4.4, voice: '喀滋喀滋…' },
+      sneeze: { id: 'sneeze', mech: 'reflex', tag: '!',  label: '鼻子癢快噴嚏！', sub: '秒點 1 下！', taps: 1, time: 2.35, voice: '哈…哈啾！' },
+      pee:    { id: 'pee',    mech: 'tap',    tag: '💧', label: '快憋不住想尿！', sub: '連點幫他分心', taps: 3, time: 4.1, voice: '木板怎麼在滴水?!' }
+    };
+
+    const STORY_DURATION = 45;
+    let elapsed = 0;
+    let noise = 0;
+    let saves = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let ultUsedCount = 0;
+    let ratsBonked = 0;
+    let peeSavedCount = 0;
+    let lastFailReason = 'generic';
+    let bestEndless = Number(safeGetStorage('myths-horse-best-sec', 0) || 0);
+
+    let athenaCharge = 35;
+    let athenaShieldTime = 0;
+    let athenaSlideAnim = 0;
+
+    let rat = { active: false, x: 40, dir: 1, y: 456, scaredSet: new Set() };
+    let guardPeek = { active: false, timer: 0 };
+    let heatwave = { active: false, timer: 0 };
+    let nextSurpriseAt = 8.5;
+    let surpriseIdx = 0;
+    let eventBanner = { text: '', color: '#245464', timer: 0 };
+
+    let soldiers = [];
+    let particles = [];
+    let floatTexts = [];
+    let shakeTime = 0;
+    let holdingIdx = -1;
+
+    let guardX = 100;
+    let guardDir = 1;
+    let guardSuspicion = 0;
+
+    let helen = {
+      active: false, doneInStory: false, timer: 0, duration: 8.6,
+      x: 200, tapsNeeded: 8, tapsDone: 0, quoteIdx: 0
+    };
+    const HELEN_QUOTES = [
+      '「親愛的～你在裡面嗎？」',
+      '「（輕拍木板）我是你老婆呀～」',
+      '「別裝雕像啦，快回話嘛～」'
+    ];
+    let spawnCooldown = 1.0;
+    let odysseusComment = '奧德修斯：「全體保持雕像般冷靜！唱歌憋尿連點、衝動長按、偷吃抓綠區。」';
+
+    function resetSoldiers() {
+      soldiers = SOLDIER_DEFS.map((d, i) => ({
+        ...d, idx: i,
+        crisis: null,
+        tapsLeft: 0,
+        holdProg: 0,
+        timingPos: 0,
+        timingDir: 1,
+        timer: 0, maxTimer: 1,
+        shushAnim: 0, failAnim: 0
+      }));
+    }
+
+    function showBanner(text, color = '#245464', dur = 2.9) {
+      eventBanner = { text, color, timer: dur };
+    }
+
+    function addCharge(amount) {
+      if (athenaShieldTime > 0) return;
+      const wasReady = athenaCharge >= 100;
+      athenaCharge = Math.min(100, athenaCharge + amount);
+      syncUltButton();
+      if (!wasReady && athenaCharge >= 100) {
+        SFX.perfect();
+        showBanner('雅典娜神諭已滿！點上方按鈕或按【空白鍵】請女神降臨清場！', '#1d4c5c', 3.0);
+      }
+    }
+
+    function syncUltButton() {
+      const btn = document.getElementById('btn-ult');
+      if (!btn) return;
+      btn.hidden = !(gameState === 'playing' && athenaCharge >= 100 && athenaShieldTime <= 0);
+    }
+
+    function addFloat(x, y, text, color = '#f6efe2') {
+      floatTexts.push({ x, y, text, color, life: 1.05 });
+    }
+
+    function addBurst(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const sp = 42 + Math.random() * 72;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 18, r: 2.2 + Math.random() * 2.2, color, life: 0.6 });
+      }
+    }
+
+    function startGame(mode) {
+      currentMode = mode;
+      gameState = 'playing';
+      elapsed = 0;
+      noise = 0;
+      saves = 0;
+      combo = 0;
+      maxCombo = 0;
+      ultUsedCount = 0;
+      ratsBonked = 0;
+      peeSavedCount = 0;
+      lastFailReason = 'generic';
+      athenaCharge = 35;
+      athenaShieldTime = 0;
+      athenaSlideAnim = 0;
+      holdingIdx = -1;
+
+      rat = { active: false, x: 40, dir: 1, y: 456, scaredSet: new Set() };
+      guardPeek = { active: false, timer: 0 };
+      heatwave = { active: false, timer: 0 };
+      nextSurpriseAt = 8.5;
+      surpriseIdx = 0;
+      eventBanner = { text: '', color: '#245464', timer: 0 };
+
+      spawnCooldown = 0.9;
+      guardSuspicion = 0;
+      particles = [];
+      floatTexts = [];
+      helen = { active: false, doneInStory: false, timer: 0, duration: 8.6, x: 200, tapsNeeded: 8, tapsDone: 0, quoteIdx: 0 };
+      resetSoldiers();
+      odysseusComment = '奧德修斯：「全體保持雕像般冷靜！唱歌憋尿連點、衝動長按、偷吃抓綠區。」';
+
+      document.getElementById('screen-start').hidden = true;
+      document.getElementById('screen-end').hidden = true;
+      syncUltButton();
+      ensureAudio();
+      SFX.tapHit();
+    }
+
+    function castAthenaUltimate() {
+      if (gameState !== 'playing' || athenaCharge < 100 || athenaShieldTime > 0) return;
+      athenaCharge = 0;
+      athenaShieldTime = 4.2;
+      athenaSlideAnim = 2.0;
+      ultUsedCount += 1;
+      syncUltButton();
+
+      let cleared = 0;
+      soldiers.forEach(s => {
+        if (s.crisis) {
+          cleared += 1;
+          s.crisis = null;
+          s.shushAnim = 0.5;
+          addBurst(s.x, s.baseY - 95, '#edd095', 10);
+        }
+      });
+
+      if (rat.active) { rat.active = false; addBurst(rat.x, rat.y, '#edd095', 12); }
+      if (heatwave.active) { heatwave.active = false; heatwave.timer = 0; }
+      if (guardPeek.active) { guardPeek.active = false; guardPeek.timer = 0; }
+
+      if (helen.active) {
+        helen.active = false;
+        saves += 3;
+        showBanner('【雅典娜加持】智慧女神現身把海倫引開了！（《奧德賽》原典神還原！）', '#245464', 3.8);
+        odysseusComment = '雅典娜：「海倫我帶走了，你們給我安分一點。」';
+      } else {
+        saves += Math.max(1, cleared);
+        showBanner('【雅典娜加持】全場靜音！警戒 -30% ＋ 4 秒智慧冷靜護盾！', '#245464', 3.4);
+        odysseusComment = '雅典娜：「智慧光環展開——4 秒內誰也不准出聲。」';
+      }
+
+      noise = Math.max(0, noise - 30);
+      combo += 2;
+      maxCombo = Math.max(maxCombo, combo);
+      SFX.ult();
+    }
+
+    function triggerSurpriseEvent() {
+      if (helen.active || athenaShieldTime > 0) return;
+      const cycle = ['rat', 'peek', 'heat'];
+      const pick = cycle[surpriseIdx % cycle.length];
+      surpriseIdx += 1;
+
+      if (pick === 'rat') {
+        rat = { active: true, x: 42, dir: 1, y: 456, scaredSet: new Set() };
+        showBanner('突發事件：特洛伊大老鼠跑進馬肚！快直接點擊把它拍飛！', '#9a3e28', 3.2);
+        odysseusComment = '奧德修斯：「腳邊有老鼠！！快點牠一巴掌拍飛！」';
+        SFX.squeak();
+      } else if (pick === 'peek') {
+        guardPeek = { active: true, timer: 3.1 };
+        showBanner('突發事件：守衛貼近木縫偷看！別亂點沒事的同伴，木板會嘎吱響！', '#8f2920', 3.1);
+        odysseusComment = '奧德修斯：「守衛就貼在木縫外偷看！千萬別手滑！」';
+        SFX.peek();
+      } else if (pick === 'heat') {
+        heatwave = { active: true, timer: 5.5 };
+        showBanner('突發事件：木馬內部悶熱熱浪！接下來 5 秒同伴更容易崩潰！', '#a8441e', 3.2);
+        odysseusComment = '奧德修斯：「馬肚子裡快蒸熟了…撐住啊各位！」';
+        SFX.heat();
+      }
+    }
+
+    function triggerHelenEvent() {
+      helen.active = true;
+      helen.doneInStory = true;
+      helen.timer = helen.duration;
+      helen.x = 220;
+      helen.tapsNeeded = 8;
+      helen.tapsDone = 0;
+      helen.quoteIdx = 0;
+
+      guardPeek.active = false;
+      rat.active = false;
+      soldiers.forEach(s => { s.crisis = null; });
+
+      const anti = soldiers[2];
+      anti.crisis = {
+        id: 'helen', mech: 'tap',
+        tag: '♥', label: '是老婆的聲音！！', sub: '狂點貼封條／放大招！',
+        taps: helen.tapsNeeded, time: helen.duration, voice: '老婆我在這——！'
+      };
+      anti.tapsLeft = helen.tapsNeeded;
+      anti.timer = helen.duration;
+      anti.maxTimer = helen.duration;
+
+      showBanner('【原典名場面】海倫在馬外模仿老婆聲音！狂點 [3] 或按空白鍵請雅典娜引開她！', '#9e531d', 4.2);
+      odysseusComment = '奧德修斯：「安提克洛斯冷靜！那是海倫在模仿你老婆的聲音！！」';
+      SFX.knock();
+      shakeTime = 0.25;
+    }
+
+    function spawnCrisis() {
+      if (athenaShieldTime > 0) return;
+      const idle = soldiers.filter(s => !s.crisis);
+      if (!idle.length) return;
+      const target = idle[Math.floor(Math.random() * idle.length)];
+
+      let template;
+      const r = Math.random();
+      if (r < 0.24) template = CRISIS_POOL.pee;
+      else if (r < 0.42) template = CRISIS_POOL.sneeze;
+      else if (target.idx === 0) template = CRISIS_POOL.sing;
+      else if (target.idx === 1) template = CRISIS_POOL.rush;
+      else if (target.idx === 3) template = CRISIS_POOL.crunch;
+      else template = Math.random() < 0.5 ? CRISIS_POOL.pee : CRISIS_POOL.sing;
+
+      const speedMult = heatwave.active ? 0.78 : 1.0;
+      const diff = Math.min(1, elapsed / 44);
+      const dur = Math.max(1.85, (template.time - diff * 0.95) * speedMult);
+
+      target.crisis = template;
+      target.tapsLeft = template.taps || 1;
+      target.holdProg = 0;
+      target.timingPos = Math.random();
+      target.timingDir = Math.random() < 0.5 ? 1 : -1;
+      target.timer = dur;
+      target.maxTimer = dur;
+      SFX.alert();
+    }
+
+    function resolveSoldierSuccess(s, msg, extraCharge = 18, noiseDrop = 7, isPerfect = false) {
+      s.crisis = null;
+      s.shushAnim = 0.5;
+      if (holdingIdx === s.idx) holdingIdx = -1;
+      saves += 1;
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      noise = Math.max(0, noise - noiseDrop);
+      addCharge(extraCharge);
+      addBurst(s.x, s.baseY - 105, isPerfect ? '#edd095' : '#8ed9b0', isPerfect ? 14 : 8);
+      addFloat(s.x, s.baseY - 185, msg, isPerfect ? '#f7df99' : '#9ce8bc');
+      if (isPerfect) SFX.perfect(); else SFX.tapHit();
+    }
+
+    function pressSoldier(idx) {
+      if (gameState !== 'playing') return;
+      const s = soldiers[idx];
+      if (!s) return;
+
+      if (!s.crisis) {
+        s.shushAnim = 0.3;
+        if (guardPeek.active) {
+          noise = Math.min(100, noise + 16);
+          guardSuspicion = 1;
+          shakeTime = 0.2;
+          lastFailReason = 'peek';
+          addFloat(s.x, s.baseY - 165, '嘎吱！守衛聽到了 +16%', '#f2826f');
+          SFX.leak();
+          if (noise >= 100) finishGame(false);
+        } else {
+          addFloat(s.x, s.baseY - 165, '噓…！', '#e6cca0');
+          SFX.shush();
+        }
+        return;
+      }
+
+      const mech = s.crisis.mech;
+      if (mech === 'hold') {
+        holdingIdx = idx;
+        SFX.shush();
+        return;
+      }
+
+      if (mech === 'timing') {
+        const distFromCenter = Math.abs(s.timingPos - 0.5);
+        if (distFromCenter <= 0.19) {
+          resolveSoldierSuccess(s, 'PERFECT 瞬間沒收硬麵包！', 26, 12, true);
+        } else if (distFromCenter <= 0.32) {
+          resolveSoldierSuccess(s, '沒收成功！', 16, 6, false);
+        } else {
+          noise = Math.min(100, noise + 8);
+          addFloat(s.x, s.baseY - 170, '手滑掉屑 +8%', '#f0a675');
+          SFX.leak();
+          if (noise >= 100) finishGame(false);
+        }
+        return;
+      }
+
+      s.tapsLeft -= 1;
+      s.shushAnim = 0.44;
+      addBurst(s.x, s.baseY - 105, '#d6b26f', 6);
+
+      if (s.crisis.id === 'helen') {
+        helen.tapsDone += 1;
+        SFX.shush();
+        addFloat(s.x, s.baseY - 180, `貼緊封條！(${helen.tapsDone}/${helen.tapsNeeded})`, '#f5d996');
+        if (s.tapsLeft <= 0) {
+          helen.active = false;
+          athenaSlideAnim = 1.8;
+          resolveSoldierSuccess(s, '成功捂住！雅典娜引開海倫！', 30, 18, true);
+          showBanner('雅典娜出手引開了海倫！（《奧德賽》第 4 卷原典過關！）', '#245464', 3.4);
+          odysseusComment = '奧德修斯：「安提克洛斯你差點害我們全滅…」';
+          spawnCooldown = 1.5;
+        }
+        return;
+      }
+
+      if (s.tapsLeft <= 0) {
+        if (s.crisis.id === 'pee') {
+          peeSavedCount += 1;
+          resolveSoldierSuccess(s, '成功憋住！想像沙漠生效！', 22, 9, true);
+        } else {
+          const msg = s.crisis.id === 'sneeze' ? '秒捏鼻子！成功靜音' : '成功貼上封口條！';
+          resolveSoldierSuccess(s, msg, s.crisis.id === 'sneeze' ? 22 : 18, 7, s.crisis.id === 'sneeze');
+        }
+      } else {
+        const hint = s.crisis.id === 'pee'
+          ? (s.tapsLeft === 2 ? '「想沙漠！別聽水聲！」' : '「背九九乘法！」')
+          : `再按 ${s.tapsLeft} 下`;
+        addFloat(s.x, s.baseY - 175, hint, '#f5dfae');
+        SFX.shush();
+      }
+    }
+
+    function releaseHold(idx = -1) {
+      if (idx === -1 || holdingIdx === idx) holdingIdx = -1;
+    }
+
+    function bonkRat() {
+      if (!rat.active) return;
+      rat.active = false;
+      ratsBonked += 1;
+      saves += 1;
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      noise = Math.max(0, noise - 10);
+      addCharge(30);
+      addBurst(rat.x, rat.y, '#edd095', 14);
+      addFloat(rat.x, rat.y - 34, '拍飛大老鼠！神諭 +30%', '#f7df99');
+      SFX.perfect();
+    }
+
+    function getOdysseusMonologue(won) {
+      if (won) {
+        if (peeSavedCount >= 2) {
+          return '「十年圍城沒把我們打垮，倒是差點被馬肚子裡的膀胱危機團滅……還好大家都撐住了！走，破城完我要立刻回家找潘妮洛佩！」';
+        }
+        if (noise < 25) {
+          return '「……居然真的零失誤撐到午夜？這群隊友平常吵得要死，關鍵時刻還是挺能忍的嘛。破完這座城就能回家見老婆了——應該很快就能到家吧？（並不會，還要漂十年）」';
+        }
+        if (noise < 62) {
+          return '「我的手掌現在還留著安提克洛斯的口水跟麵包屑……特洛伊終於要陷落了，下次再也不跟這群人一起擠密閉空間，我要回家找潘妮洛佩！」';
+        }
+        return '「守衛都舉火把貼在木縫外看三次了竟然沒發現，特洛伊人的警覺心是跟獨眼巨人一樣只有一隻眼嗎？算了，衝啊——！！！」';
+      }
+
+      if (currentMode === 'endless') {
+        return `「我們在密閉木馬裡硬撐了 ${elapsed.toFixed(1)} 秒，這已經是人類膀胱與耐性的極限了……潘妮洛佩，你老公為了回家真的很拼命喔。」`;
+      }
+
+      const failQuotes = {
+        pee:    '「十年特洛伊戰爭、眾神下場博弈、我絞盡腦汁設計的傳奇木馬……最後竟然敗給『有人在馬肚子裡憋不住』？！拜託荷馬這段千萬別寫進史詩裡！！」',
+        helen:  '「安提克洛斯！！我都兩隻手死死捂住你嘴巴了你還能喊出去？！那明明是海倫在裝你老婆的聲音啊！我這輩子沒這麼無語過……」',
+        sing:   '「厄佩俄斯，你是造木馬的木匠不是遊吟詩人！！在敵營正中央開個人演唱會是想怎樣啦？！」',
+        crunch: '「迪俄墨得斯，特洛伊城裡什麼吃的沒有，你偏要在守衛腳邊啃全希臘最硬的軍糧麵包？喀滋聲連奧林帕斯山都聽到了！！」',
+        rush:   '「墨涅拉俄斯你冷靜一點行不行！我們是來潛伏偷襲的，不是來演斯巴達正面衝鋒的啊！！！」',
+        peek:   '「都說了守衛貼在木縫外面偷聽不要亂動！！誰剛剛拍木板拍得那麼大聲？！雅典娜，我可以申請換一組隊友嗎？」',
+        sneeze: '「全希臘最聰明的戰術計畫，居然毀在一個噴嚏上……算了，看來今晚要提早硬打了。」'
+      };
+      return failQuotes[lastFailReason] || '「看來下次我還是自己一個人鑽進木馬比較安全……（心累）」';
+    }
+
+    function finishGame(won) {
+      gameState = won ? 'win' : 'lose';
+      holdingIdx = -1;
+      syncUltButton();
+      if (currentMode === 'endless' && elapsed > bestEndless) {
+        bestEndless = Math.floor(elapsed);
+        safeSetStorage('myths-horse-best-sec', bestEndless);
+      }
+
+      const endScreen = document.getElementById('screen-end');
+      document.getElementById('alt-mode-label').textContent = currentMode === 'story' ? '無盡撐最久' : '45 秒史詩通關';
+      document.getElementById('end-monologue').textContent = getOdysseusMonologue(won);
+
+      if (won) {
+        document.getElementById('end-badge').textContent = noise < 25 ? 'S 級・最能忍的木馬隊長' : noise < 62 ? 'A 級・智將奧德修斯' : 'B 級・驚險破城門';
+        document.getElementById('end-title').textContent = '午夜已至！木馬開門，特洛伊陷落！';
+        document.getElementById('end-stats').textContent = `成功救火 ${saves} 次（連擊 ${maxCombo}x）、化解憋尿危機 ${peeSavedCount} 次、召喚雅典娜 ${ultUsedCount} 次！`;
+        SFX.win();
+      } else {
+        document.getElementById('end-badge').textContent = currentMode === 'endless' ? `無盡撐了 ${elapsed.toFixed(1)} 秒（最佳 ${bestEndless} 秒）` : '警戒爆表・行動暴露';
+        document.getElementById('end-title').textContent = lastFailReason === 'pee' ? '「木馬肚子怎麼在滴水？！」行動暴露啦！' : '「這尊木馬裡面怎麼這麼吵？！」守衛發現啦！';
+        document.getElementById('end-stats').textContent = `撐了 ${elapsed.toFixed(1)} 秒、救火 ${saves} 次、化解憋尿 ${peeSavedCount} 次。`;
+        SFX.lose();
+      }
+      endScreen.hidden = false;
+    }
+
+    function returnToTimeline() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'myths-game-return', event: 'trojan-horse' }, '*');
+        }
+      } catch {}
+      gameState = 'title';
+      syncUltButton();
+      document.getElementById('screen-end').hidden = true;
+      document.getElementById('screen-start').hidden = false;
+    }
+
+    function getCanvasPoint(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * W,
+        y: ((e.clientY - r.top) / r.height) * H
+      };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      if (gameState !== 'playing') return;
+      const pt = getCanvasPoint(e);
+
+      if (rat.active && Math.hypot(pt.x - rat.x, pt.y - rat.y) < 44) {
+        bonkRat();
+        return;
+      }
+
+      let hitIdx = -1;
+      let bestDist = 108;
+      soldiers.forEach((s, i) => {
+        const inBubble = s.crisis && Math.abs(pt.x - s.x) < 76 && pt.y >= 170 && pt.y <= 258;
+        const d = Math.hypot(pt.x - s.x, pt.y - (s.baseY - 98));
+        if (inBubble || d < bestDist) {
+          bestDist = inBubble ? 0 : d;
+          hitIdx = i;
+        }
+      });
+      if (hitIdx >= 0) pressSoldier(hitIdx);
+    });
+
+    window.addEventListener('pointerup', () => releaseHold());
+    window.addEventListener('pointercancel', () => releaseHold());
+
+    window.addEventListener('keydown', e => {
+      if (gameState !== 'playing') return;
+      if (e.code === 'Space') { e.preventDefault(); castAthenaUltimate(); return; }
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx >= 0 && !e.repeat) { e.preventDefault(); pressSoldier(idx); }
+    });
+    window.addEventListener('keyup', e => {
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx >= 0) releaseHold(idx);
+    });
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('btn-sfx').textContent = sfxEnabled ? '🔊' : '🔇';
+    }
+
+    // -------------------- Update Loop --------------------
+    let lastTs = performance.now();
+
+    function update(dt) {
+      dustMotes.forEach(m => {
+        m.y += m.vy * dt;
+        m.x += Math.sin(elapsed + m.phase) * 5 * dt;
+        if (m.y > 460) { m.y = 148; m.x = 60 + Math.random() * (W - 120); }
+      });
+
+      if (gameState !== 'playing') return;
+
+      elapsed += dt;
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+      if (eventBanner.timer > 0) eventBanner.timer = Math.max(0, eventBanner.timer - dt);
+      if (athenaSlideAnim > 0) athenaSlideAnim = Math.max(0, athenaSlideAnim - dt);
+
+      if (athenaShieldTime > 0) {
+        athenaShieldTime = Math.max(0, athenaShieldTime - dt);
+        if (athenaShieldTime === 0) syncUltButton();
+      }
+
+      if (currentMode === 'story' && elapsed >= STORY_DURATION) {
+        finishGame(true);
+        return;
+      }
+
+      if (guardPeek.active) {
+        guardPeek.timer -= dt;
+        guardX += (480 - guardX) * Math.min(1, dt * 6);
+        if (guardPeek.timer <= 0) {
+          guardPeek.active = false;
+          addFloat(480, 178, '守衛走開了…', '#9ce8bc');
+        }
+      } else {
+        guardX += guardDir * (54 + noise * 0.7) * dt;
+        if (guardX > 860) { guardX = 860; guardDir = -1; }
+        if (guardX < 95)  { guardX = 95;  guardDir = 1; }
+      }
+      guardSuspicion = Math.max(0, guardSuspicion - dt * 0.8);
+
+      if (heatwave.active) {
+        heatwave.timer -= dt;
+        if (heatwave.timer <= 0) heatwave.active = false;
+      }
+
+      if (rat.active) {
+        rat.x += rat.dir * 185 * dt;
+        soldiers.forEach(s => {
+          if (!rat.scaredSet.has(s.idx) && Math.abs(rat.x - s.x) < 28) {
+            rat.scaredSet.add(s.idx);
+            if (!s.crisis) {
+              s.crisis = CRISIS_POOL.sneeze;
+              s.tapsLeft = 1;
+              s.timer = 2.4;
+              s.maxTimer = 2.4;
+              addFloat(s.x, s.baseY - 190, '嚇到差點出聲！', '#f0a675');
+              SFX.alert();
+            }
+          }
+        });
+        if (rat.x > W - 30) rat.active = false;
+      }
+
+      if (elapsed >= nextSurpriseAt && !helen.active && athenaShieldTime <= 0) {
+        triggerSurpriseEvent();
+        nextSurpriseAt = elapsed + (currentMode === 'story' ? 11.5 : 10.5);
+      }
+
+      if (!helen.active && athenaShieldTime <= 0) {
+        if (currentMode === 'story' && !helen.doneInStory && elapsed >= 21.0) {
+          triggerHelenEvent();
+        } else if (currentMode === 'endless' && elapsed > 20 && Math.floor(elapsed) % 28 === 0 && !soldiers[2].crisis) {
+          triggerHelenEvent();
+        }
+      } else if (helen.active) {
+        helen.timer -= dt;
+        helen.x = 460 + Math.sin(elapsed * 1.35) * 195;
+        helen.quoteIdx = Math.floor((helen.duration - helen.timer) / 2.6) % HELEN_QUOTES.length;
+      }
+
+      if (!helen.active && athenaShieldTime <= 0) {
+        spawnCooldown -= dt;
+        if (spawnCooldown <= 0) {
+          spawnCrisis();
+          const activeCount = soldiers.filter(s => s.crisis).length;
+          const heatFactor = heatwave.active ? 0.72 : 1.0;
+          const baseCd = Math.max(0.9, (2.25 - elapsed * 0.024) * heatFactor);
+          spawnCooldown = activeCount >= 2 ? baseCd + 0.7 : baseCd;
+        }
+      }
+
+      soldiers.forEach(s => {
+        if (s.shushAnim > 0) s.shushAnim = Math.max(0, s.shushAnim - dt);
+        if (s.failAnim > 0) s.failAnim = Math.max(0, s.failAnim - dt);
+        if (!s.crisis) return;
+
+        if (s.crisis.mech === 'hold') {
+          if (holdingIdx === s.idx) {
+            s.holdProg += dt / s.crisis.holdNeed;
+            s.shushAnim = 0.15;
+            if (s.holdProg >= 1) {
+              resolveSoldierSuccess(s, '成功把墨涅拉俄斯壓回原位！', 22, 9, true);
+              return;
+            }
+          } else {
+            s.holdProg = Math.max(0, s.holdProg - dt * 0.45);
+          }
+        }
+
+        if (s.crisis.mech === 'timing') {
+          s.timingPos += s.timingDir * dt * 1.45;
+          if (s.timingPos >= 1) { s.timingPos = 1; s.timingDir = -1; }
+          if (s.timingPos <= 0) { s.timingPos = 0; s.timingDir = 1; }
+        }
+
+        s.timer -= dt;
+        if (s.timer <= 0) {
+          const cid = s.crisis.id;
+          const isHelen = cid === 'helen';
+          const voice = s.crisis.voice;
+          lastFailReason = cid;
+          s.crisis = null;
+          s.failAnim = 0.85;
+          if (holdingIdx === s.idx) holdingIdx = -1;
+          combo = 0;
+          noise = Math.min(100, noise + (isHelen ? 44 : 25));
+          guardSuspicion = 1.0;
+          shakeTime = 0.35;
+          if (isHelen) helen.active = false;
+          addFloat(s.x, s.baseY - 185, `💥 ${voice}`, '#f2826f');
+          addBurst(s.x, s.baseY - 100, '#c84b31', 14);
+          odysseusComment = isHelen
+            ? '奧德修斯：「安提克洛斯你真的出聲了！！守衛聽到了啦！！」'
+            : cid === 'pee'
+              ? `奧德修斯：「${s.name}！！你真的忍不住了嗎？！木板在滴水了啦！！」`
+              : `奧德修斯：「${s.name}！你剛剛破功出聲了！」`;
+          SFX.leak();
+
+          if (noise >= 100) finishGame(false);
+        }
+      });
+
+      if (!soldiers.some(s => s.crisis)) {
+        noise = Math.max(0, noise - dt * 2.4);
+      }
+
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; });
+      particles = particles.filter(p => p.life > 0);
+      floatTexts.forEach(f => { f.y -= 28 * dt; f.life -= dt * 1.15; });
+      floatTexts = floatTexts.filter(f => f.life > 0);
+    }
+
+    // -------------------- Refined Museum-Editorial Rendering --------------------
+    function traceArch(cx, topY, w, h) {
+      const r = w / 2;
+      const left = cx - r;
+      const right = cx + r;
+      const bottom = topY + h;
+      ctx.beginPath();
+      ctx.moveTo(left, bottom);
+      ctx.lineTo(left, topY + r);
+      ctx.arc(cx, topY + r, r, Math.PI, 0, false);
+      ctx.lineTo(right, bottom);
+      ctx.closePath();
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawStage(t) {
+      // 1. Warm Candlelit Architectural Timber Interior (soft radial vignette, zero harsh boxes!)
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, W * 0.68);
+      bg.addColorStop(0, '#231c17');
+      bg.addColorStop(0.55, '#171310');
+      bg.addColorStop(1, '#0c0a09');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle architectural timber horizontal grain lines
+      for (let py = 32; py < H; py += 46) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.fillRect(0, py, W, 2);
+        ctx.fillStyle = 'rgba(232, 204, 160, 0.032)';
+        ctx.fillRect(0, py + 2, W, 1);
+      }
+
+      // 2. Feathered Wooden Peephole Slit (y = 66..144) Looking Out to Troy's Aegean Night!
+      const slitX = 44, slitY = 66, slitW = W - 88, slitH = 78;
+      ctx.save();
+      drawRoundRect(slitX, slitY, slitW, slitH, 4);
+      ctx.clip();
+
+      const nightG = ctx.createLinearGradient(0, slitY, 0, slitY + slitH);
+      nightG.addColorStop(0, '#0d1a24');
+      nightG.addColorStop(1, '#1d3746');
+      ctx.fillStyle = nightG;
+      ctx.fillRect(slitX, slitY, slitW, slitH);
+
+      // Rising crescent moon moving toward midnight
+      const prog = currentMode === 'story' ? Math.min(1, elapsed / STORY_DURATION) : (Math.sin(elapsed * 0.08) * 0.5 + 0.5);
+      const moonX = slitX + 75 + prog * (slitW - 150);
+      const moonY = slitY + 32 - Math.sin(prog * Math.PI) * 12;
+      const mg = ctx.createRadialGradient(moonX, moonY, 3, moonX, moonY, 44);
+      mg.addColorStop(0, 'rgba(245, 228, 184, 0.50)');
+      mg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(moonX, moonY, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6e7c2';
+      ctx.beginPath(); ctx.arc(moonX, moonY, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#122430';
+      ctx.beginPath(); ctx.arc(moonX - 5, moonY - 2, 10, 0, Math.PI * 2); ctx.fill();
+
+      // Distant classical Trojan battlements silhouette
+      ctx.fillStyle = '#0b141b';
+      ctx.fillRect(slitX, slitY + 54, slitW, 26);
+      ctx.fillRect(slitX + 44, slitY + 34, 52, 44);
+      ctx.fillRect(slitX + slitW - 108, slitY + 30, 62, 48);
+
+      // Patrolling Anonymous Trojan Guard Silhouette + Warm Flickering Torchlight
+      const gSlitX = slitX + ((guardX - 95) / 765) * slitW;
+      const torchR = guardPeek.active ? 115 : 74;
+      const tg = ctx.createRadialGradient(gSlitX, slitY + 46, 5, gSlitX, slitY + 46, torchR + Math.sin(t * 16) * 4);
+      tg.addColorStop(0, guardPeek.active ? 'rgba(255, 118, 76, 0.72)' : 'rgba(255, 206, 122, 0.52)');
+      tg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(gSlitX, slitY + 46, torchR + 8, 0, Math.PI * 2); ctx.fill();
+
+      const gBob = guardPeek.active ? 0 : Math.abs(Math.sin(t * 7)) * 2.5;
+      ctx.save();
+      ctx.translate(gSlitX, slitY + slitH - gBob);
+      ctx.fillStyle = '#090f14';
+      ctx.beginPath(); ctx.arc(0, -46, 11, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -37, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-13, -27, 26, 32);
+      ctx.strokeStyle = '#d6b26f'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(14, 6); ctx.lineTo(14, -70); ctx.stroke();
+      ctx.fillStyle = '#ffd27a';
+      ctx.beginPath(); ctx.arc(-15, -40, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Helen passing outside during Book 4 Boss Event
+      if (helen.active) {
+        const hSlitX = slitX + ((helen.x - 160) / 620) * slitW;
+        const hg = ctx.createRadialGradient(hSlitX, slitY + 42, 6, hSlitX, slitY + 42, 86);
+        hg.addColorStop(0, 'rgba(255, 228, 158, 0.65)');
+        hg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(hSlitX, slitY + 42, 88, 0, Math.PI * 2); ctx.fill();
+
+        if (ART.helen && ART.helen.complete && ART.helen.naturalWidth) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(hSlitX, slitY + 42, 32, 0, Math.PI * 2); ctx.clip();
+          ctx.drawImage(ART.helen, hSlitX - 34, slitY + 4, 68, 102);
+          ctx.restore();
+          ctx.strokeStyle = '#f2d08c'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(hSlitX, slitY + 42, 32, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // Slim vertical timber beams framing the peephole
+      ctx.fillStyle = '#15100d';
+      [268, 480, 692].forEach(bx => ctx.fillRect(bx - 6, slitY, 12, slitH));
+
+      // Soft inner shadow around slit edges so it looks recessed in wood
+      const slitShadow = ctx.createLinearGradient(0, slitY, 0, slitY + slitH);
+      slitShadow.addColorStop(0, 'rgba(0,0,0,0.55)');
+      slitShadow.addColorStop(0.22, 'rgba(0,0,0,0)');
+      slitShadow.addColorStop(0.82, 'rgba(0,0,0,0)');
+      slitShadow.addColorStop(1, 'rgba(0,0,0,0.5)');
+      ctx.fillStyle = slitShadow;
+      ctx.fillRect(slitX, slitY, slitW, slitH);
+      ctx.restore();
+
+      // Hairline antique gold trim around the peephole
+      ctx.strokeStyle = 'rgba(216, 184, 122, 0.34)';
+      ctx.lineWidth = 1;
+      drawRoundRect(slitX, slitY, slitW, slitH, 4);
+      ctx.stroke();
+
+      // Volumetric Moonlight Cone + Drifting Dust Motes spilling down onto the 4 arches!
+      ctx.save();
+      const beamG = ctx.createLinearGradient(0, slitY + slitH, 0, 465);
+      if (athenaShieldTime > 0) {
+        beamG.addColorStop(0, 'rgba(246, 224, 160, 0.32)');
+        beamG.addColorStop(1, 'rgba(246, 224, 160, 0)');
+      } else if (guardPeek.active) {
+        beamG.addColorStop(0, 'rgba(224, 98, 66, 0.24)');
+        beamG.addColorStop(1, 'rgba(224, 98, 66, 0)');
+      } else {
+        beamG.addColorStop(0, 'rgba(216, 232, 240, 0.12)');
+        beamG.addColorStop(1, 'rgba(216, 232, 240, 0)');
+      }
+      ctx.fillStyle = beamG;
+      ctx.beginPath();
+      ctx.moveTo(slitX + 8, slitY + slitH);
+      ctx.lineTo(slitX + slitW - 8, slitY + slitH);
+      ctx.lineTo(W - 14, 470);
+      ctx.lineTo(14, 470);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft floating dust motes inside beam
+      dustMotes.forEach(m => {
+        ctx.fillStyle = `rgba(244, 232, 206, ${(0.18 + 0.15 * Math.sin(t * 2 + m.phase)).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      // Heatwave subtle warm shimmer
+      if (heatwave.active) {
+        ctx.fillStyle = `rgba(205, 76, 44, ${(0.16 + Math.sin(t * 7) * 0.05).toFixed(3)})`;
+        ctx.fillRect(0, slitY + slitH, W, H - slitY - slitH);
+      }
+
+      // Subtle floor horizon rule under the 4 arches
+      const flG = ctx.createLinearGradient(0, 452, 0, H);
+      flG.addColorStop(0, 'rgba(216, 184, 122, 0.16)');
+      flG.addColorStop(0.03, 'rgba(10, 9, 8, 0.72)');
+      flG.addColorStop(1, 'rgba(8, 8, 8, 0.96)');
+      ctx.fillStyle = flG;
+      ctx.fillRect(0, 452, W, H - 452);
+
+      // Helen or Guard Peek Echo Pill right beneath the peephole
+      if (helen.active) {
+        const q = HELEN_QUOTES[helen.quoteIdx] || HELEN_QUOTES[0];
+        const label = `馬外海倫輕拍木板：${q}`;
+        ctx.font = 'bold 12px "Noto Serif TC", sans-serif';
+        const tw = ctx.measureText(label).width + 30;
+        drawRoundRect(W / 2 - tw / 2, slitY + slitH + 8, tw, 26, 13);
+        ctx.fillStyle = '#faf5eb'; ctx.fill();
+        ctx.strokeStyle = '#c84b31'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#241b16'; ctx.textAlign = 'center';
+        ctx.fillText(label, W / 2, slitY + slitH + 25);
+      } else if (guardPeek.active) {
+        const label = '守衛貼在木縫外偷看！別亂點沒事的同伴';
+        ctx.font = 'bold 12px "Noto Serif TC", sans-serif';
+        const tw = ctx.measureText(label).width + 28;
+        drawRoundRect(W / 2 - tw / 2, slitY + slitH + 8, tw, 26, 13);
+        ctx.fillStyle = '#b83726'; ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+        ctx.fillText(label, W / 2, slitY + slitH + 25);
+      }
+    }
+
+    function drawCompanionArch(s, t) {
+      const active = Boolean(s.crisis);
+      const isHeld = holdingIdx === s.idx;
+      const tilt = active && !isHeld ? Math.sin(t * 22) * 0.055 : (isHeld ? 0 : Math.sin(t * 2.1 + s.idx) * 0.01);
+      const sx = isHeld ? 1.05 : (s.shushAnim > 0 ? 1.04 : 1);
+      const sy = isHeld ? 0.92 : (s.shushAnim > 0 ? 0.96 : 1);
+      const cx = s.x;
+      const archW = 148;
+      const archH = 204;
+      const topY = s.baseY - archH;
+
+      ctx.save();
+
+      // Soft warm ambient halo behind active arch
+      if (active) {
+        const ag = ctx.createRadialGradient(cx, topY + archH * 0.5, 20, cx, topY + archH * 0.5, 115);
+        ag.addColorStop(0, s.crisis.id === 'helen' ? 'rgba(232, 192, 112, 0.36)' : 'rgba(208, 78, 52, 0.34)');
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.arc(cx, topY + archH * 0.5, 115, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Draw Classical Roman Arch Niche!
+      ctx.save();
+      ctx.translate(cx, s.baseY);
+      ctx.rotate(tilt);
+      ctx.scale(sx, sy);
+      ctx.translate(-cx, -s.baseY);
+
+      traceArch(cx, topY, archW, archH);
+      ctx.save();
+      ctx.clip();
+
+      const im = ART.soldiers[s.idx];
+      if (im && im.complete && im.naturalWidth) {
+        const scale = Math.max(archW / im.naturalWidth, archH / im.naturalHeight);
+        const dw = im.naturalWidth * scale;
+        const dh = im.naturalHeight * scale;
+        ctx.drawImage(im, cx - dw / 2, topY - 4, dw, dh);
+        const vig = ctx.createLinearGradient(0, topY, 0, s.baseY);
+        vig.addColorStop(0, 'rgba(16, 14, 12, 0.10)');
+        vig.addColorStop(0.68, 'rgba(16, 14, 12, 0.08)');
+        vig.addColorStop(1, 'rgba(14, 12, 10, 0.82)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(cx - archW / 2, topY, archW, archH);
+      } else {
+        // Refined Classical Stele Arch for companions without photos yet
+        const sg = ctx.createLinearGradient(0, topY, 0, s.baseY);
+        sg.addColorStop(0, '#232d33');
+        sg.addColorStop(0.65, '#171f24');
+        sg.addColorStop(1, '#101518');
+        ctx.fillStyle = sg;
+        ctx.fillRect(cx - archW / 2, topY, archW, archH);
+
+        // Delicate inner arch trim
+        ctx.save();
+        traceArch(cx, topY + 9, archW - 18, archH - 18);
+        ctx.strokeStyle = 'rgba(216, 184, 122, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle classical crested helmet emblem
+        ctx.fillStyle = 'rgba(216, 184, 122, 0.16)';
+        ctx.beginPath(); ctx.arc(cx, topY + 76, 26, Math.PI, 0); ctx.lineTo(cx + 22, topY + 110); ctx.lineTo(cx - 22, topY + 110); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(216, 184, 122, 0.72)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(cx, topY + 68, 19, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+
+        ctx.fillStyle = '#e5ca94';
+        ctx.font = 'bold 12px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(s.en, cx, topY + 136);
+      }
+
+      // Integrated Museum Nameplate smoothly faded into bottom of the arch (no clunky extra rectangle!)
+      ctx.fillStyle = active ? '#ffddb0' : '#f4eee4';
+      ctx.font = 'bold 14px "Noto Serif TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${s.name}`, cx, s.baseY - 22);
+
+      ctx.fillStyle = active ? '#f5b89e' : 'rgba(232, 224, 210, 0.65)';
+      ctx.font = '10.5px "Noto Serif TC", sans-serif';
+      ctx.fillText(`[${s.key}] ${s.role}`, cx, s.baseY - 7);
+      ctx.restore();
+
+      // Crisp Arch Outline
+      traceArch(cx, topY, archW, archH);
+      ctx.strokeStyle = active
+        ? (s.crisis.id === 'helen' ? '#f2cf84' : '#e06046')
+        : (athenaShieldTime > 0 ? '#edd095' : 'rgba(216, 184, 122, 0.32)');
+      ctx.lineWidth = active ? 2.2 : 1.2;
+      ctx.stroke();
+
+      // Playful Minimalist Stickers on the arch
+      if (active) {
+        if (s.crisis.id === 'sing') {
+          ctx.fillStyle = '#f2826f'; ctx.font = 'bold 24px Georgia, serif';
+          ctx.fillText('♪', cx + 48, topY + 46 + Math.sin(t * 10) * 5);
+        } else if (s.crisis.id === 'pee') {
+          ctx.fillStyle = '#7cd4f0'; ctx.font = 'bold 18px sans-serif';
+          ctx.fillText('💧', cx + 48, topY + 48 + Math.abs(Math.sin(t * 14)) * 10);
+          ctx.fillText('💧', cx - 50, topY + 64 + Math.abs(Math.cos(t * 15)) * 10);
+        }
+      }
+
+      // Crisp Red Paper Seal when shushed
+      if (s.shushAnim > 0 && !isHeld) {
+        ctx.save();
+        ctx.translate(cx, topY + 96);
+        ctx.rotate(-0.07);
+        drawRoundRect(-34, -12, 68, 24, 3);
+        ctx.fillStyle = '#c84b31'; ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Noto Serif TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('靜音！', 0, 4.5);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Sleek Floating Crisis Pill above the arch (y = 176..238)
+      if (active) {
+        const mech = s.crisis.mech;
+        const pw = 142, ph = 58;
+        const bx = cx - pw / 2;
+        const by = 178 + Math.sin(t * 14) * 2;
+        drawRoundRect(bx, by, pw, ph, 6);
+        ctx.fillStyle = '#faf5eb'; ctx.fill();
+        ctx.strokeStyle = mech === 'hold' ? '#245464' : (mech === 'timing' ? '#2a7d50' : '#c84b31');
+        ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = '#161b1f'; ctx.font = 'bold 11.5px "Noto Serif TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${s.crisis.tag} ${s.crisis.label}`, cx, by + 18);
+
+        if (mech === 'hold') {
+          ctx.fillStyle = '#245464'; ctx.font = 'bold 10.5px "Noto Serif TC", sans-serif';
+          ctx.fillText(isHeld ? '壓制中…別放！' : '長按壓回原位！', cx, by + 33);
+          drawRoundRect(bx + 10, by + 39, pw - 20, 7, 3.5);
+          ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fill();
+          if (s.holdProg > 0) {
+            drawRoundRect(bx + 10, by + 39, (pw - 20) * Math.min(1, s.holdProg), 7, 3.5);
+            ctx.fillStyle = '#245464'; ctx.fill();
+          }
+        } else if (mech === 'timing') {
+          ctx.fillStyle = '#216e43'; ctx.font = 'bold 10.5px "Noto Serif TC", sans-serif';
+          ctx.fillText('綠區精準點一下！', cx, by + 33);
+          ctx.fillStyle = '#dbd3c5'; ctx.fillRect(bx + 10, by + 39, pw - 20, 7);
+          ctx.fillStyle = '#3ea86b'; ctx.fillRect(bx + 48, by + 39, 46, 7);
+          const mx = bx + 10 + s.timingPos * (pw - 20);
+          ctx.fillStyle = '#c84b31'; ctx.fillRect(mx - 2.5, by + 37, 5, 11);
+        } else {
+          ctx.fillStyle = '#c84b31'; ctx.font = 'bold 10.5px "Noto Serif TC", sans-serif';
+          ctx.fillText(`${s.crisis.sub} (${s.tapsLeft})`, cx, by + 34);
+        }
+
+        const pct = Math.max(0, s.timer / s.maxTimer);
+        ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(bx + 10, by + 50, pw - 20, 3.5);
+        ctx.fillStyle = pct < 0.35 ? '#c83b2b' : '#d4843e';
+        ctx.fillRect(bx + 10, by + 50, (pw - 20) * pct, 3.5);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRatAndAthena(t) {
+      if (rat.active) {
+        ctx.save();
+        const ry = rat.y + Math.abs(Math.sin(t * 22)) * -5;
+        ctx.translate(rat.x, ry);
+        ctx.strokeStyle = '#edd095'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -4, 24 + Math.sin(t * 14) * 3, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = '#36302d'; ctx.strokeStyle = '#f3e4c6'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, -4, 16, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(10, -11, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0604a'; ctx.beginPath(); ctx.arc(13, -5, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d4b5a6'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-15, -3); ctx.quadraticCurveTo(-25, -12, -30, -2); ctx.stroke();
+
+        ctx.fillStyle = '#ffe58f'; ctx.font = 'bold 11.5px "Noto Serif TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('點我拍飛！', 0, -32);
+        ctx.restore();
+      }
+
+      if (athenaSlideAnim > 0 && ART.athena && ART.athena.complete && ART.athena.naturalWidth) {
+        const p = 1 - athenaSlideAnim / 2.0;
+        const alpha = p < 0.2 ? p / 0.2 : (p > 0.78 ? (1 - p) / 0.22 : 1);
+        const ax = 845 - Math.sin(Math.min(1, p * 2.2) * Math.PI * 0.5) * 45;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        const glow = ctx.createRadialGradient(ax, 320, 18, ax, 320, 180);
+        glow.addColorStop(0, 'rgba(240, 214, 152, 0.60)');
+        glow.addColorStop(1, 'rgba(240, 214, 152, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(ax, 320, 180, 0, Math.PI * 2); ctx.fill();
+
+        const dh = 295;
+        const dw = (ART.athena.naturalWidth / ART.athena.naturalHeight) * dh;
+        ctx.drawImage(ART.athena, ax - dw / 2, 485 - dh, dw, dh);
+        ctx.restore();
+      }
+    }
+
+    function drawMinimalHUD() {
+      ctx.save();
+
+      // 1. Sleek Floating Top Strip (NO heavy gray box — just soft vignette + clean typography!)
+      const topG = ctx.createLinearGradient(0, 0, 0, 62);
+      topG.addColorStop(0, 'rgba(10, 11, 13, 0.84)');
+      topG.addColorStop(1, 'rgba(10, 11, 13, 0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, W, 62);
+
+      // Left: Classical Serif Countdown
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#d8b87a';
+      ctx.font = '10px "Noto Serif TC", sans-serif';
+      ctx.fillText(currentMode === 'story' ? '距離午夜' : '已撐時間', 44, 22);
+      ctx.fillStyle = '#faf5eb';
+      ctx.font = 'bold 22px Georgia, serif';
+      ctx.fillText(currentMode === 'story' ? `${Math.max(0, STORY_DURATION - elapsed).toFixed(1)}s` : `${elapsed.toFixed(1)}s`, 44, 46);
+
+      // Center-Left: Sleek Hairline Guard Alert Meter
+      ctx.fillStyle = '#e8dfd1';
+      ctx.font = '11px "Noto Serif TC", sans-serif';
+      ctx.fillText(`守衛警戒 ${Math.round(noise)}%`, 170, 24);
+      drawRoundRect(170, 32, 235, 6, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
+      if (noise > 0) {
+        drawRoundRect(170, 32, (noise / 100) * 235, 6, 3);
+        ctx.fillStyle = noise > 72 ? '#d94d36' : noise > 42 ? '#dfa046' : '#58ad82';
+        ctx.fill();
+      }
+
+      // Center-Right: Sleek Hairline Athena Blessing Meter
+      ctx.fillStyle = athenaCharge >= 100 ? '#f4d58d' : '#9ad0e0';
+      ctx.fillText(
+        athenaShieldTime > 0 ? `雅典娜護盾 ${athenaShieldTime.toFixed(1)}s` : `雅典娜加持 ${Math.round(athenaCharge)}%`,
+        445, 24
+      );
+      drawRoundRect(445, 32, 235, 6, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
+      const ultPct = athenaShieldTime > 0 ? (athenaShieldTime / 4.2) : (athenaCharge / 100);
+      if (ultPct > 0) {
+        drawRoundRect(445, 32, ultPct * 235, 6, 3);
+        ctx.fillStyle = athenaCharge >= 100 || athenaShieldTime > 0 ? '#ebd094' : '#3a869e';
+        ctx.fill();
+      }
+
+      // Right: Clean Combo Counter (leaving room for sound fab)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#d8b87a';
+      ctx.font = '10px "Noto Serif TC", sans-serif';
+      ctx.fillText('救火 · 連擊', W - 64, 22);
+      ctx.fillStyle = '#faf5eb';
+      ctx.font = 'bold 17px Georgia, serif';
+      ctx.fillText(`${saves} · ${combo}x`, W - 64, 44);
+
+      // Event Banner Pill
+      if (eventBanner.timer > 0) {
+        const bw = Math.min(W - 100, 560);
+        const by = athenaCharge >= 100 && athenaShieldTime <= 0 ? 104 : 62;
+        drawRoundRect(W / 2 - bw / 2, by, bw, 28, 14);
+        ctx.fillStyle = eventBanner.color; ctx.fill();
+        ctx.strokeStyle = 'rgba(242, 214, 152, 0.75)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff8e6'; ctx.textAlign = 'center';
+        ctx.font = 'bold 11.5px "Noto Serif TC", sans-serif';
+        ctx.fillText(eventBanner.text, W / 2, by + 18);
+      }
+
+      // 2. Cinema Subtitle Gradient Strip at Bottom (Odysseus Arch Portrait + Dialogue)
+      const botG = ctx.createLinearGradient(0, H - 72, 0, H);
+      botG.addColorStop(0, 'rgba(10, 10, 11, 0)');
+      botG.addColorStop(0.45, 'rgba(10, 10, 11, 0.82)');
+      botG.addColorStop(1, 'rgba(8, 8, 9, 0.96)');
+      ctx.fillStyle = botG;
+      ctx.fillRect(0, H - 72, W, 72);
+
+      if (ART.odysseus && ART.odysseus.complete && ART.odysseus.naturalWidth) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(54, H - 26, 17, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(ART.odysseus, 34, H - 46, 40, 56);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(216, 184, 122, 0.65)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(54, H - 26, 17, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = helen.active ? '#f5d996' : '#f2ebe0';
+      ctx.font = '12.5px "Noto Serif TC", sans-serif';
+      ctx.fillText(odysseusComment, 82, H - 22);
+
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life * 1.4);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      floatTexts.forEach(f => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.life);
+        ctx.font = 'bold 13px "Noto Serif TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0e1114'; ctx.fillText(f.text, f.x + 1, f.y + 1);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      });
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const t = now / 1000;
+
+      update(dt);
+
+      ctx.save();
+      if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+
+      drawStage(t);
+      soldiers.forEach(s => drawCompanionArch(s, t));
+      drawRatAndAthena(t);
+      drawEffects();
+      if (gameState === 'playing') drawMinimalHUD();
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    resetSoldiers();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

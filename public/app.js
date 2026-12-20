@@ -1,5 +1,5 @@
 import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=124';
-import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=3';
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=4';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
 import {olympianAtlases} from './olympian-atlases.js?v=2';
 import {epicProfiles} from './epic-profiles.js?v=1';
@@ -994,8 +994,8 @@ function bindRelationMap(){
 }
 function timeline(){
   const titles = {
-    1: {1:'阿基里斯的憤怒',6:'赫克托耳與安德洛玛達',16:'帕特羅克洛斯戰死',22:'赫克托耳戰死'},
-    2: {1:'忒勒瑪科斯尋父',5:'離開卡呂普索的島',9:'獨眼巨人',10:'嗀耳刻的島',16:'父子相認',23:'婚床的秘密'},
+    1: {1:'阿基里斯的憤怒',6:'赫克托耳與安德洛瑪刻',16:'帕特羅克洛斯戰死',22:'赫克托耳戰死'},
+    2: {1:'忒勒瑪科斯尋父',5:'離開卡呂普索的島',9:'獨眼巨人',10:'喀耳刻的島',16:'父子相認',23:'婚床的秘密'},
   };
   const epic = work => events.filter(([w]) => w === work).map(([w,n,body]) => ({
     title: titles[w][n], body: escapeHtml(body), source: volume(w,n),
@@ -1024,12 +1024,13 @@ function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pe
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function render({sharedAtlasEntry=false}={}){
   const route=location.hash.slice(1);
+  const isTimeline=route==='timeline'||route.startsWith('timeline/');
   const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
   const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
   app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]||epicProfiles[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
-  app.innerHTML=entry?detail(entry):Object.hasOwn(views,route)?views[route]():home();
-  if(route==='timeline')bindTimelineBooks(app.querySelector('.timeline-books'));
+  app.innerHTML=entry?detail(entry):isTimeline?timeline():Object.hasOwn(views,route)?views[route]():home();
+  if(isTimeline)bindTimelineBooks(app.querySelector('.timeline-books'));
   if(route==='wardrobe')bindWardrobe(app.querySelector('.wardrobe-poster'));
   bindCharacterPreview();
   bindBoard();
@@ -1044,7 +1045,8 @@ function render({sharedAtlasEntry=false}={}){
   bindHermesTour();
   if(route==='relations')bindMythRelationships(app.querySelector('#myth-relationships'));
   for(const a of document.querySelectorAll('nav a')){
-    const active=a.getAttribute('href')==='#'+(entry||route==='characters'?'':route);
+    const navRoute=isTimeline?'timeline':(entry||route==='characters'?'':route);
+    const active=a.getAttribute('href')==='#'+navRoute;
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const pivot=document.querySelector('#pivot');
