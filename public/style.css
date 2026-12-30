@@ -1845,9 +1845,9 @@ body:has(#myth-relationships) > footer { display: none; }
 #myth-relationships .family-links { display: flex; flex-wrap: wrap; gap: .15rem .8rem; font-size: .85rem; }
 
 #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"]) {
-  background: #f6f4ee;
+  background: #fff;
   --foreground: #222929;
-  --background: #f6f4ee;
+  --background: #fff;
   --muted-foreground: #575e5b;
   --border: #aca99d;
   color: var(--foreground);
@@ -2503,10 +2503,7 @@ main#app:has(>.wardrobe-poster){padding-top:clamp(18px,2.2vw,40px);padding-botto
  * ========================================================================== */
 
 #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"]) {
-  background:
-    linear-gradient(180deg, rgba(235, 241, 248, 0.56) 0%, rgba(242, 245, 248, 0.38) 56%, rgba(215, 229, 234, 0.24) 100%),
-    url('./gallery-marble-pool.webp') center bottom / cover no-repeat,
-    #d8e2ec;
+  background: #fff;
   --er-petrol: #245464;
   --er-love: #c4495d;
   --er-family: #96723b;
