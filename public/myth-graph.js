@@ -1,5 +1,5 @@
 // Character exploration, using the live timeline and wardrobe records.
-import {timelineExplorerEvents} from './timeline-books.js?v=171';
+import {timelineExplorerEvents} from './timeline-books.js?v=177';
 
 export const WARDROBE_SLUGS = ['peplos','chiton','himation','wrap','exomis','chlamys'];
 const characterMeta = {

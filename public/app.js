@@ -1,12 +1,12 @@
 import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=171';
-import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=171';
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=177';
 import {groups,met,gods,book,people,events,relations} from './data.js?v=171';
 import {attachNamePronunciation,stopNamePronunciation} from './myth-pronunciation.js?v=171';
 import {decodeGreekName,animatePaperDrop,showSwatchCopied} from './myths-motion.js?v=171';
 import {olympianAtlases} from './olympian-atlases.js?v=171';
 import {epicProfiles} from './epic-profiles.js?v=171';
 import {wardrobe,bindWardrobe,wardrobeSources,wardrobeGarments} from './myth-wardrobe.js?v=171';
-import {exploreSwitchButton,exploreCenterSection,bindCharacterExploration} from './myth-graph.js?v=171';
+import {exploreSwitchButton,exploreCenterSection,bindCharacterExploration} from './myth-graph.js?v=177';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

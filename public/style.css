@@ -3394,7 +3394,6 @@ main#app:has(> .tl-aegean-root) {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
   user-select: none;
 }
-.tl-aegean-root .tl-card.is-playable .tl-card-num { color: var(--tl-accent); }
 
 .tl-aegean-root .tl-card-art {
   position: relative;

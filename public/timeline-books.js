@@ -8,7 +8,7 @@
 // - Clickable event cards + related #character/<id> links + 16:9 <iframe> embedded mini-game modal shell
 
 import { voyageEvents, renderOdysseyRoute, renderOdysseyRouteList } from './odyssey-route.js?v=171';
-import {playInkReveal,animateTimeline,updateTimelineProgress} from './myths-motion.js?v=171';
+import {animateTimeline,updateTimelineProgress} from './myths-motion.js?v=171';
 
 const CHARACTER_IDS = {
   '宙斯': 'zeus', '赫拉': 'hera', '波賽頓': 'poseidon', '雅典娜': 'athena',
@@ -465,39 +465,14 @@ export function timelineBooks(_books) {
       <div class="tl-main">
         <div class="myths-tl-progress" aria-hidden="true"><div class="myths-tl-progress-bar"></div></div>
         <div class="tl-stage-head">
-          <div>
-            <div class="tl-stage-meta">
-              <span class="tl-latin tl-accent" data-stage-en></span>
-              <span class="tl-sep" aria-hidden="true">·</span>
-              <span data-stage-badge></span>
-              <span class="tl-sep" aria-hidden="true">·</span>
-              <span class="tl-latin" data-stage-count></span>
-            </div>
-            <div class="tl-stage-title-row">
-              <h2 data-stage-title></h2>
-              <p data-stage-sub></p>
-            </div>
-          </div>
-          <p class="tl-pan-hint" data-pan-hint hidden>拖曳或滾輪橫向瀏覽</p>
+          <div class="tl-stage-title-row"><h2 data-stage-title></h2></div>
+          <p class="tl-pan-hint" data-pan-hint hidden>拖曳或滾輪瀏覽</p>
         </div>
 
         <div class="tl-viewport" data-tl-viewport tabindex="0" role="region" aria-label="事件時間軸">
           <div data-tl-host></div>
         </div>
 
-        <div class="tl-slip" data-tl-slip aria-live="polite">
-          <div class="tl-slip-copy">
-            <div class="tl-slip-head">
-              <span class="tl-slip-code" data-slip-code></span>
-              <span class="tl-sep" aria-hidden="true">|</span>
-              <strong data-slip-title></strong>
-              <span class="tl-slip-source" data-slip-source></span>
-            </div>
-            <p class="tl-slip-body" data-slip-body></p>
-            <div class="tl-slip-chars" data-slip-chars></div>
-          </div>
-          <div class="tl-slip-action" data-slip-action></div>
-        </div>
       </div>
     </div>
 
@@ -523,6 +498,77 @@ export function bindTimelineBooks(root, chapterId, eventId) {
 
   const viewport = root.querySelector('[data-tl-viewport]');
   const host = root.querySelector('[data-tl-host]');
+  const preview = document.createElement('div');
+  preview.className = 'tl-hover-preview';
+  preview.setAttribute('popover', 'manual');
+  preview.setAttribute('role', 'dialog');
+  preview.setAttribute('aria-labelledby', 'tl-preview-title');
+  preview.id = 'tl-event-tooltip';
+  preview.innerHTML = `<button type="button" class="tl-preview-close" data-preview-close aria-label="關閉事件預覽">×</button>          <div class="tl-slip-copy">
+            <div class="tl-slip-head">
+              <span class="tl-slip-code" data-slip-code></span>
+              <span class="tl-sep" aria-hidden="true">|</span>
+              <strong id="tl-preview-title" data-slip-title></strong>
+              <span class="tl-slip-source" data-slip-source></span>
+            </div>
+            <p class="tl-slip-body" data-slip-body></p>
+            <div class="tl-slip-chars" data-slip-chars></div>
+          </div>
+          <div class="tl-slip-action" data-slip-action></div>`;
+  root.append(preview);
+  let previewTrigger;
+
+  function closePreview() {
+    previewTrigger?.removeAttribute('aria-describedby');
+    previewTrigger = null;
+    if (preview.matches(':popover-open')) preview.hidePopover();
+  }
+
+  function showPreview(target) {
+    const card = target.closest('[data-card-idx]');
+    const trigger = card?.querySelector('.tl-card-label') || target.closest('[data-slot-idx]');
+    const event = getChapter().events[Number(trigger?.dataset.slotIdx)];
+    if (!event || !preview.showPopover) return;
+    if (previewTrigger === trigger) return;
+    closePreview();
+    previewTrigger = trigger;
+    renderPreviewDetails(Number(trigger.dataset.slotIdx));
+    trigger.setAttribute('aria-describedby', preview.id);
+    preview.showPopover();
+    const map = host.querySelector('.tl-voyage-map svg');
+    const markers = map ? [...map.querySelectorAll('.tl-map-point')] : [];
+    const anchor = markers.find(point => point.dataset.slotIdx === trigger.dataset.slotIdx)
+      || markers.at(-1) || trigger;
+    if (map) {
+      anchor.scrollIntoView({block:'nearest', inline:'nearest'});
+    }
+    const bounds = anchor.getBoundingClientRect();
+    const mapBounds = map?.getBoundingClientRect();
+    const area = {
+      left: Math.max(12, (mapBounds?.left ?? 0) + 12),
+      right: Math.min(window.innerWidth, mapBounds?.right ?? window.innerWidth) - 12,
+      top: Math.max(12, (mapBounds?.top ?? 0) + 12),
+      bottom: Math.min(window.innerHeight, mapBounds?.bottom ?? window.innerHeight) - 12,
+    };
+    preview.style.maxWidth = Math.max(0, area.right - area.left) + 'px';
+    preview.style.maxHeight = Math.max(0, area.bottom - area.top) + 'px';
+    const width = preview.offsetWidth;
+    const height = preview.offsetHeight;
+    const left = Math.min(area.right - width, Math.max(area.left, (bounds.left + bounds.right - width) / 2));
+    const below = bounds.bottom + 8;
+    const above = bounds.top - height - 8;
+    const preferred = below + height <= area.bottom ? below : above;
+    const top = Math.min(area.bottom - height, Math.max(area.top, preferred));
+    preview.style.left = left + 'px';
+    preview.style.top = top + 'px';
+    preview.querySelector('[data-preview-close]').focus({preventScroll:true});
+  }
+
+  viewport.addEventListener('scroll', closePreview);
+  root.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && previewTrigger) closePreview();
+  });
+
   const modal = root.querySelector('[data-tl-modal]');
   const modalStage = root.querySelector('[data-modal-stage]');
   const modalName = root.querySelector('[data-modal-name]');
@@ -585,18 +631,17 @@ export function bindTimelineBooks(root, chapterId, eventId) {
     renderGroup('heroes');
   }
 
-  function renderSlip() {
+  function renderPreviewDetails(idx) {
     const ch = getChapter();
-    const ev = ch.events[activeEventIdx];
+    const ev = ch.events[idx];
     if (!ev) return;
-    updateTimelineProgress(root,activeEventIdx,ch.events.length);
 
-    root.querySelector('[data-slip-code]').textContent = `${ch.title} · ${ev.num}`;
-    root.querySelector('[data-slip-title]').textContent = ev.title;
-    root.querySelector('[data-slip-source]').innerHTML = `<a href="${sourceHref(ev.source)}" target="_blank" rel="noopener noreferrer">${ev.source}</a>`;
-    root.querySelector('[data-slip-body]').textContent = ev.body;
+    preview.querySelector('[data-slip-code]').textContent = `${ch.title} · ${ev.num}`;
+    preview.querySelector('[data-slip-title]').textContent = ev.title;
+    preview.querySelector('[data-slip-source]').innerHTML = `<a href="${sourceHref(ev.source)}" target="_blank" rel="noopener noreferrer">${ev.source}</a>`;
+    preview.querySelector('[data-slip-body]').textContent = ev.body;
 
-    const charsEl = root.querySelector('[data-slip-chars]');
+    const charsEl = preview.querySelector('[data-slip-chars]');
     charsEl.innerHTML = ev.chars.length
       ? `<span>相關角色：</span>` + ev.chars.map(name => {
           const id = CHARACTER_IDS[name];
@@ -604,16 +649,16 @@ export function bindTimelineBooks(root, chapterId, eventId) {
         }).join('')
       : '';
 
-    const actionEl = root.querySelector('[data-slip-action]');
+    const actionEl = preview.querySelector('[data-slip-action]');
     let gameAction = '';
     if (ev.game && ev.game.status === 'ready' && ev.game.gameUrl) {
       gameAction = `<button type="button" class="tl-btn-play" data-launch-game>▶ 開始遊玩 ${ev.game.name}</button>`;
     } else if (ev.game && ev.game.status === 'planned') {
       gameAction = `<span class="tl-tag-planned">${ev.game.name} · 尚未開放</span>`;
     }
-    if (activeEventIdx < ch.events.length - 1) {
-      const nextEv = ch.events[activeEventIdx + 1];
-      actionEl.innerHTML = `<button type="button" class="tl-btn-next" data-jump-event="${activeEventIdx + 1}">下一幕：${nextEv.title} →</button>`;
+    if (idx < ch.events.length - 1) {
+      const nextEv = ch.events[idx + 1];
+      actionEl.innerHTML = `<button type="button" class="tl-btn-next" data-jump-event="${idx + 1}">下一幕：${nextEv.title} →</button>`;
     } else if (ch.linkedNextId) {
       const nextCh = CHAPTERS.find(c => c.id === ch.linkedNextId);
       actionEl.innerHTML = `<button type="button" class="tl-btn-next" data-select-chapter="${nextCh.id}">接續：${nextCh.title} →</button>`;
@@ -624,22 +669,15 @@ export function bindTimelineBooks(root, chapterId, eventId) {
   }
 
   function renderStage() {
+    closePreview();
     const ch = getChapter();
-    root.querySelector('[data-stage-en]').textContent = ch.en;
-    root.querySelector('[data-stage-badge]').textContent = ch.badge;
-    root.querySelector('[data-stage-count]').textContent = `${String(ch.events.length).padStart(2, '0')} EVENTS`;
     root.querySelector('[data-stage-title]').textContent = ch.title;
-    const subtitle = root.querySelector('[data-stage-sub]');
-    if (subtitle.textContent !== ch.sub) {
-      subtitle.textContent = ch.sub;
-      playInkReveal(subtitle);
-    }
 
     viewport.classList.toggle('is-voyage', ch.id === 'odyssey');
     if (ch.id === 'odyssey') {
       host.innerHTML = renderOdysseyRoute(ch.events, activeEventIdx);
       updatePanHint();
-      renderSlip();
+      updateTimelineProgress(root,activeEventIdx,ch.events.length);
       return;
     }
 
@@ -657,8 +695,6 @@ export function bindTimelineBooks(root, chapterId, eventId) {
         visual = `<img src="${ev.img}" alt="${caption}" class="tl-statue"><span class="tl-art-caption">${caption}</span>`;
       } else if (ev.customArt) {
         visual = customArtSVG(ev.customArt);
-      } else {
-        visual = `<p class="tl-event-preview">${ev.body}</p>`;
       }
 
       const badge = isPlayable
@@ -670,10 +706,10 @@ export function bindTimelineBooks(root, chapterId, eventId) {
         <span class="tl-dot" aria-hidden="true"></span>
         <div class="tl-card-inner">
           <span class="tl-card-num" aria-hidden="true">${ev.num}</span>
-          <div class="tl-card-art">
+          ${visual || badge ? `<div class="tl-card-art">
             ${visual}
             ${badge}
-          </div>
+          </div>` : ''}
           <button type="button" class="tl-card-label" data-slot-idx="${idx}" aria-pressed="${isActive}" aria-label="查看事件：${ev.title}">
             <strong>${ev.title}</strong>
             <small>${ev.source}</small><span class="tl-card-view">${isActive?'正在查看':'查看事件'} <b aria-hidden="true">›</b></span>
@@ -686,7 +722,7 @@ export function bindTimelineBooks(root, chapterId, eventId) {
     host.innerHTML = `<div class="tl-track">${cardsHtml}</div>`;
     updatePanHint();
     animateTimeline(host);
-    renderSlip();
+    updateTimelineProgress(root,activeEventIdx,ch.events.length);
   }
 
   function selectChapter(id) {
@@ -698,6 +734,7 @@ export function bindTimelineBooks(root, chapterId, eventId) {
   }
 
   function selectEvent(idx, reveal = false) {
+    closePreview();
     const ch = getChapter();
     if (idx < 0 || idx >= ch.events.length) return;
     activeEventIdx = idx;
@@ -715,7 +752,7 @@ export function bindTimelineBooks(root, chapterId, eventId) {
       if (label) label.innerHTML = `${active?'正在查看':'查看事件'} <b aria-hidden="true">›</b>`;
     });
     host.querySelectorAll('[data-card-idx]').forEach(el => el.classList.toggle('is-active', Number(el.dataset.cardIdx) === idx));
-    renderSlip();
+    updateTimelineProgress(root,activeEventIdx,ch.events.length);
     if (reveal && canPan()) {
       const card = host.querySelector(`[data-card-idx="${idx}"]`);
       if (card) {
@@ -742,7 +779,8 @@ export function bindTimelineBooks(root, chapterId, eventId) {
     }
 
     if (event.target.closest('[data-launch-game]')) {
-      const ev = getChapter().events[activeEventIdx];
+      const ev = getChapter().events[Number(previewTrigger?.dataset.slotIdx)];
+      closePreview();
       if (ev?.game) openModal(ev.game);
       return;
     }
@@ -753,10 +791,26 @@ export function bindTimelineBooks(root, chapterId, eventId) {
     }
 
     const jumpBtn = event.target.closest('[data-jump-event]');
-    if (jumpBtn) { selectEvent(Number(jumpBtn.dataset.jumpEvent),true); return; }
+    if (jumpBtn) {
+      const idx = Number(jumpBtn.dataset.jumpEvent);
+      const fromPreview = preview.contains(jumpBtn);
+      selectEvent(idx, true);
+      if (fromPreview || viewport.classList.contains('is-voyage')) {
+        const next = host.querySelector(`button[data-slot-idx="${idx}"]`);
+        if (next) showPreview(next);
+      }
+      return;
+    }
 
     const slot = event.target.closest('[data-slot-idx]');
-    if (slot) { selectEvent(Number(slot.dataset.slotIdx)); }
+    if (slot) {
+      const idx = Number(slot.dataset.slotIdx);
+      selectEvent(idx);
+      showPreview(slot.isConnected ? slot : host.querySelector(`[data-slot-idx="${idx}"]`));
+    }
+    if (event.target.closest('[data-preview-close]')) {
+      closePreview();
+    }
   });
 
   root.addEventListener('keydown', event => {
@@ -764,7 +818,9 @@ export function bindTimelineBooks(root, chapterId, eventId) {
     const slot = event.target.closest('[data-slot-idx]');
     if (slot && !event.target.closest('button, a') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
-      selectEvent(Number(slot.dataset.slotIdx));
+      const idx = Number(slot.dataset.slotIdx);
+      selectEvent(idx);
+      showPreview(slot.isConnected ? slot : host.querySelector(`[data-slot-idx="${idx}"]`));
     }
   });
 

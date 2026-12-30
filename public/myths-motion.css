@@ -40,9 +40,12 @@
 }
 .tl-aegean-root .tl-card.pos-bottom { --tl-travel:-8px; }
 .tl-aegean-root .tl-card .tl-card-num { transition:transform .25s ease,color .25s ease; }
-.tl-aegean-root .tl-card:is(.is-active,:has(.tl-card-label:hover),:has(.tl-card-label:focus-visible)) .tl-card-num {
+.tl-aegean-root .tl-card:is(:hover,:has(.tl-card-label:focus-visible)) .tl-card-num {
   transform:translateY(-4px);
   color:#a8362a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-aegean-root .tl-card:is(:hover,:has(.tl-card-label:focus-visible)) .tl-card-num { transform: none; }
 }
 .tl-aegean-root .tl-card .tl-stem { transition:transform .25s ease,background-color .25s ease; }
 .tl-aegean-root .tl-card.pos-top .tl-stem { transform-origin:bottom center; }
