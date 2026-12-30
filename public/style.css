@@ -1903,10 +1903,11 @@ body:has(#myth-relationships:is([data-scene="3"],[data-scene="4"],[data-scene="f
   animation: chaos-caption .24s ease both;
 }
 #myth-relationships[data-scene="family"]:not([data-active-graph="iliad"]):not([data-active-graph="odyssey"]) {
-  --background: #f1f3f5;
+  --background: #fff;
+  background: #fff;
 }
 #myth-relationships[data-scene="family"]:not([data-active-graph="iliad"]):not([data-active-graph="odyssey"])::after {
-  background: radial-gradient(ellipse at 50% 48%, #fafafa 0%, #e9ecef 23%, #c0cbd7 49%, #93a9c0 66%, transparent 78%);
+  background: none;
   transition-duration: .35s;
 }
 #myth-relationships .family-branches {
