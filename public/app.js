@@ -1,9 +1,12 @@
-import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=125';
-import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=5';
-import {groups,met,gods,book,people,events,relations} from './data.js?v=3';
-import {olympianAtlases} from './olympian-atlases.js?v=2';
-import {epicProfiles} from './epic-profiles.js?v=1';
-import {wardrobe,bindWardrobe,wardrobeSources} from './myth-wardrobe.js?v=3';
+import {relationshipView,bindMythRelationships} from './myth-relationships.js?v=171';
+import {timelineBooks,bindTimelineBooks} from './timeline-books.js?v=171';
+import {groups,met,gods,book,people,events,relations} from './data.js?v=171';
+import {attachNamePronunciation,stopNamePronunciation} from './myth-pronunciation.js?v=171';
+import {decodeGreekName,animatePaperDrop,showSwatchCopied} from './myths-motion.js?v=171';
+import {olympianAtlases} from './olympian-atlases.js?v=171';
+import {epicProfiles} from './epic-profiles.js?v=171';
+import {wardrobe,bindWardrobe,wardrobeSources,wardrobeGarments} from './myth-wardrobe.js?v=171';
+import {exploreSwitchButton,exploreCenterSection,bindCharacterExploration} from './myth-graph.js?v=171';
 
 const app=document.querySelector('#app');
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -79,7 +82,7 @@ function defaultCover(id){
 let saved={};
 async function loadSaved(){
   if(location.hostname.endsWith('github.io')){saved={};return}
-  try{const res=await fetch('/api/references');if(!res.ok){saved={};return}const rows=await res.json();saved={};for(const item of rows){const current=saved[item.owner]||{refs:[]};if(item.kind==='cover')current.cover=item;else current.refs.push(item);saved[item.owner]=current}}catch{saved={}}
+  try{const rows=await fetch('/api/references').then(r=>r.json());saved={};for(const item of rows){const current=saved[item.owner]||{refs:[]};if(item.kind==='cover')current.cover=item;else current.refs.push(item);saved[item.owner]=current}}catch{saved={}}
 }
 function safeUrl(value){
   try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}
@@ -94,7 +97,7 @@ function figure(item,alt){
 const atlasPortraits={athena:'./athena-portrait.webp',hermes:'./hermes-statue-cutout.png',zeus:'./zeus-portrait.webp',hera:'./hera-portrait.webp'};
 function portrait(id){
   const cover=saved[id]?.cover||(atlasPortraits[id]?{image:atlasPortraits[id]}:defaultCover(id));
-  return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':'<span class="pending">立繪待更新</span>';
+  return cover?'<img src="'+escapeHtml(cover.image)+'" alt="" loading="lazy">':id==='eurylochus'?'<span class="pending epic-monogram"><b>ΕΥ</b><small>立繪待補</small></span>':'<span class="pending">立繪待更新</span>';
 }
 const animatedName=name=>[...String(name)].map((char,index)=>`<span style="--char:${index}">${escapeHtml(char)}</span>`).join('');
 const animatedCopy=text=>String(text).split(/(?<=[。！？；])/).filter(Boolean).map((line,index)=>`<span style="--line:${index}">${escapeHtml(line)}</span>`).join('');
@@ -132,6 +135,7 @@ function bindCharacterPreview(){
   const preview=document.querySelector('.character-preview');
   if(!picker||!preview)return;
   let current=picker.querySelector('.is-active')?.dataset.preview;
+  if(current){const name=preview.querySelector('.preview-en');decodeGreekName(name,current,person(current)[2]);attachNamePronunciation(name,current,person(current)[2]);}
   const options=[...picker.querySelectorAll('[data-preview]')];
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   const showcase=picker.closest('.character-showcase');
@@ -149,7 +153,7 @@ function bindCharacterPreview(){
     if(event.detail===0||event.button!==0||event.target.closest('.character-controls,.character-picker,.gallery-filters,.preview-info'))return;
     if(showWaterRipple(event.clientX,event.clientY))event.preventDefault();
   },true);
-  import('./gallery-water.js?v=4').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
+  import('./gallery-water.js?v=171').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   const menu=document.querySelector('.gallery-filters');
@@ -166,7 +170,7 @@ function bindCharacterPreview(){
   let revision=0;
   let entrance;
   let requestedCharacter=current;
-  import('./gallery-particles.js?v=8').then(({bindGalleryParticles})=>{
+  import('./gallery-particles.js?v=171').then(({bindGalleryParticles})=>{
     if(artwork.isConnected)bindGalleryParticles(artwork);
   }).catch(console.error);
   const show=id=>{
@@ -197,18 +201,21 @@ function bindCharacterPreview(){
       artwork.append(previous);
       const retreat=previous.animate([
         {opacity:1,transform:'translateX(0) scale(1)',filter:'blur(0)'},
-        {opacity:.9,transform:'translateX(-10%) scale(1.025)',filter:'blur(0)',offset:.34},
-        {opacity:0,transform:'translateX(-31%) scale(1.11)',filter:'blur(8px)'}
+        {opacity:.75,transform:'none',filter:'blur(0)',offset:.34},
+        {opacity:0,transform:'none',filter:'blur(2px)'}
       ],{duration:760,easing,fill:'forwards'});
       retreat.onfinish=()=>previous.remove();
       entrance=image.animate([
-        {opacity:.68,transform:'translate(26%, -2%) scale(.78)',filter:'blur(11px)'},
-        {opacity:1,transform:'translate(11%, -1%) scale(.9)',filter:'blur(4px)',offset:.44},
+        {opacity:.35,transform:'none',filter:'blur(2px)'},
+        {opacity:.85,transform:'none',filter:'blur(0)',offset:.44},
         {opacity:1,transform:'translate(0, 0) scale(1)',filter:'blur(0)'}
       ],{duration:810,easing});
     }
     preview.querySelector('h3').innerHTML=animatedName(item[1]);
-    preview.querySelector('.preview-en').textContent=item[2];
+    stopNamePronunciation();
+    const name=preview.querySelector('.preview-en');
+    decodeGreekName(name,id,item[2]);
+    attachNamePronunciation(name,id,item[2]);
     preview.querySelector('.preview-bio').innerHTML=animatedCopy(previewBio(item));
     preview.querySelector('.preview-details').innerHTML=previewDetails(id);
     preview.querySelector('.preview-watermark').textContent=item[2];
@@ -347,11 +354,16 @@ function bindCharacterPreview(){
 }
 
 function hermesPet(){if(localStorage.getItem('myths-hermes-disabled')==='1')return '';const first=localStorage.getItem('myths-hermes-intro-seen')!=='1';return `<aside class="hermes-pet ${first?'is-speaking':''}" aria-label="赫米斯導覽助手"><div class="hermes-speech"><b>赫米斯導覽</b><p>${first?'第一次來角色頁嗎？上方是人物設定，下面可以直接寫創作筆記，再把參考圖貼進黑色畫布。':'需要我提醒功能時，點一下我就好。'}</p><button type="button" data-hermes-got-it>知道了</button></div><button class="hermes-body" type="button" data-hermes-talk aria-label="開啟赫米斯說明"><img src="./hermes-figure.jpg" alt="赫米斯"></button><div class="hermes-controls"><button type="button" data-hermes-minimize title="暫時收起">–</button><button type="button" data-hermes-disable title="永久關閉赫米斯">×</button></div></aside>`}
+function explorationView(viewId,id){
+  return exploreCenterSection(viewId,person(id),people,relations,wardrobeGarments,
+    characterId=>saved[characterId]?.cover?.image||atlasPortraits[characterId]||defaultCover(characterId)?.image||'');
+}
 function athenaAtlas(customCover,bio){
   return `<section class="athena-atlas" aria-labelledby="athena-atlas-title">
     <div class="athena-switch" role="group" aria-label="雅典娜展示">
       <button type="button" data-athena-view="athena-person" aria-controls="athena-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="./athena-portrait.webp" alt=""></span><span><small>角色</small>雅典娜</span></button>
       <button type="button" data-athena-view="athena-aegis" aria-controls="athena-aegis" aria-pressed="false"><span class="athena-switch-thumb"><img src="./athena-shield-photo.jpg" alt=""></span><span><small>裝備</small>艾吉斯盾</span></button>
+      ${exploreSwitchButton('athena-explore')}
     </div>
     <div class="athena-spread" id="athena-person">
       <div class="athena-copy">
@@ -378,21 +390,28 @@ function athenaAtlas(customCover,bio){
       </div>
     </div>
     <section id="athena-aegis" class="athena-object" aria-labelledby="athena-aegis-title" hidden>
-      <div>
-        <h2 id="athena-aegis-title">艾吉斯盾 <small lang="en">Aegis</small></h2>
-        <h3>宙斯的神聖護具</h3>
-        <p>雅典娜將與宙斯相聯的艾吉斯披在肩上。護具上的戈耳工頭像光是露面，就足以震懾敵人。</p>
-        <h3>梅杜莎頭像怎麼來的？</h3>
-        <p>珀爾修斯把梅杜莎的頭交給雅典娜，她將它嵌在盾面中央。</p>
-        <h3>創作改編 · 赫米斯的玩笑</h3>
-        <p>赫米斯一時起了玩心，把裝著梅杜莎頭顱的袋子當成嚇人的道具。雅典娜看出這股威懾力可以用來護身，便把頭像安在盾面中央。</p>
+      <div class="athena-object-copy">
+        <header class="athena-object-heading">
+          <p class="athena-object-kicker" lang="en">DIVINE ARMOUR · AEGIS</p>
+          <h2 id="athena-aegis-title">艾吉斯盾</h2>
+          <p class="athena-object-lead">宙斯與雅典娜的神聖護具；盾面中央的戈耳工頭像，足以令敵人畏懼。</p>
+        </header>
+        <section class="athena-object-note">
+          <p class="athena-object-index">01</p>
+          <div><h3>梅杜莎頭像的由來</h3><p>珀爾修斯斬下梅杜莎的頭後，發現它仍保有使人石化的力量，於是將頭顱裝入特製的囊袋，隨身攜帶。</p></div>
+        </section>
+        <section class="athena-object-note">
+          <p class="athena-object-index">02</p>
+          <div><h3>珀爾修斯如何使用梅杜莎的頭</h3><p>返鄉途中，珀爾修斯殺死海怪，救下安朵美達。他也曾用梅杜莎的頭將敵人化為石頭，包括泰坦阿特拉斯與迫害母親的國王波呂得克忒斯。完成冒險後，他將頭顱獻給雅典娜，女神把它安置在盾面中央。</p></div>
+        </section>
         <details class="athena-inline-sources"><summary>故事來源</summary>
-          <p>古典文獻寫的是赫米斯歸還借來的裝備、珀爾修斯把頭交給雅典娜。赫米斯拿頭來玩的情節為本頁創作改編。</p>
-          <ul><li>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.738–742 · 帶有戈耳工頭像的艾吉斯')}</li><li>${link('https://hcmc.uvic.ca/project/myths/APOL1-L2.html','《書庫》2.4.3 · 梅杜莎頭像與盾')}</li></ul>
+          <p>《書庫》記載珀爾修斯以頭顱懲罰波呂得克忒斯，並將其獻給雅典娜。《變形記》第四卷另記載阿特拉斯化為山脈的故事；救下安朵美達時，珀爾修斯以武器擊殺海怪。</p>
+          <ul><li>${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.738–742 · 帶有戈耳工頭像的艾吉斯')}</li><li>${link('https://www.theoi.com/Text/Apollodorus2.html','《書庫》2.4.2–3 · 珀爾修斯與梅杜莎')}</li><li>${link('https://www.theoi.com/Text/OvidMetamorphoses4.html','奧維德《變形記》第四卷 · 阿特拉斯與安朵美達')}</li></ul>
         </details>
       </div>
       <figure><div class="athena-shield-closeup"><img src="./athena-shield-photo.jpg" alt="雕像圓盾中央的梅杜莎浮雕特寫" loading="lazy"></div><figcaption>圓盾造型參考 · 梅杜莎浮雕</figcaption></figure>
     </section>
+    ${explorationView('athena-explore','athena')}
     <details id="athena-full" class="athena-full">
       <summary>雅典娜完整資料</summary>
       <div class="athena-dossier">
@@ -436,6 +455,7 @@ function hermesAtlas(customCover){
     <div class="athena-switch" role="group" aria-label="赫米斯展示">
       <button type="button" data-athena-view="hermes-person" aria-controls="hermes-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫米斯</span></button>
       <button type="button" data-athena-view="hermes-staff" aria-controls="hermes-staff" aria-pressed="false"><span class="athena-switch-thumb"><img src="./hermes-staff.jpg" alt=""></span><span><small>裝備</small>雙蛇杖</span></button>
+      ${exploreSwitchButton('hermes-explore')}
     </div>
     <div class="athena-spread" id="hermes-person">
       <div class="athena-copy">
@@ -461,13 +481,21 @@ function hermesAtlas(customCover){
       <div class="athena-focus"><img src="${portraitUrl}" alt="戴翼帽、坐在石上繫涼鞋的赫米斯雕像" fetchpriority="high"></div>
     </div>
     <section id="hermes-staff" class="athena-object" aria-labelledby="hermes-staff-title" hidden>
-      <div><h2 id="hermes-staff-title">雙蛇杖 <small lang="en">Kerykeion</small></h2>
-        <p>兩條蛇纏繞著杖身，是赫米斯作為使者的識別物。有些雕像也在杖頂雕出雙翼。</p>
-        <h3>一根能喚醒人的杖</h3><p>荷馬描寫赫米斯以金杖使人入睡或甦醒。引領亡者時，他也手持這根杖上路。</p>
+      <div class="athena-object-copy">
+        <header class="athena-object-heading">
+          <p class="athena-object-kicker" lang="en">KERYKEION · CADUCEUS</p>
+          <h2 id="hermes-staff-title">雙蛇杖</h2>
+          <p class="athena-object-lead">兩條蛇纏繞著杖身，是赫米斯作為使者的識別物。有些雕像也在杖頂雕出雙翼。</p>
+        </header>
+        <section class="athena-object-note">
+          <p class="athena-object-index">01</p>
+          <div><h3>一根能喚醒人的杖</h3><p>荷馬描寫赫米斯以金杖使人入睡或甦醒。引領亡者時，他也手持這根杖上路。</p></div>
+        </section>
         <details class="athena-inline-sources"><summary>故事來源</summary><p>《奧德賽》第五、二十四卷。</p></details>
       </div>
       <figure><img src="./hermes-staff.jpg" alt="兩條蛇盤繞在杖身，頂端帶有雙翼" loading="lazy"><figcaption>雙蛇杖與短披風</figcaption></figure>
     </section>
+    ${explorationView('hermes-explore','hermes')}
     <details class="athena-full" id="hermes-full"><summary>赫米斯完整資料</summary>
       <div class="athena-dossier">
         <section class="athena-dossier-identity">
@@ -502,6 +530,7 @@ function zeusAtlas(customCover){
     <div class="athena-switch" role="group" aria-label="宙斯展示">
       <button type="button" data-athena-view="zeus-person" aria-controls="zeus-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>宙斯</span></button>
       <button type="button" data-athena-view="zeus-gear" aria-controls="zeus-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="./zeus-thunderbolt.jpg" alt=""></span><span><small>裝備</small>雷霆與權杖</span></button>
+      ${exploreSwitchButton('zeus-explore')}
     </div>
     <div class="athena-spread" id="zeus-person">
       <div class="athena-copy">
@@ -526,17 +555,32 @@ function zeusAtlas(customCover){
       <div class="athena-focus"><img src="${portraitUrl}" alt="馬伯里莊園朱庇特大理石坐像" fetchpriority="high"></div>
     </div>
     <section id="zeus-gear" class="athena-object" aria-labelledby="zeus-gear-title" hidden>
-      <div><h2 id="zeus-gear-title">雷霆與權杖</h2>
-        <h3>獨眼巨人交付的雷霆</h3><p>宙斯解放獨眼巨人後，他們將雷霆交給他。古典造像常把雷霆做成可握在手裡的束狀物。</p>
-        <h3>長權杖</h3><p>權杖象徵王權。羅浮宮的朱庇特立像可以看出杖頂與握姿。館方註明，雕像的配件經過後世補作，權杖下段缺失。</p>
-        <h3>艾吉斯神盾</h3><p>艾吉斯是宙斯的神聖護具，也有披覆肩胸的形象。《伊利亞德》描寫雅典娜把它披上肩頭。可到${link('#character/athena','雅典娜頁')}切換到艾吉斯盾，查看盾形版本。</p>
+      <div class="athena-object-copy">
+        <header class="athena-object-heading">
+          <p class="athena-object-kicker" lang="en">THUNDERBOLT &amp; SCEPTRE</p>
+          <h2 id="zeus-gear-title">雷霆與權杖</h2>
+          <p class="athena-object-lead">雷霆象徵宙斯的天雷之力，長權杖則彰顯他作為眾神之王的權威。</p>
+        </header>
+        <section class="athena-object-note">
+          <p class="athena-object-index">01</p>
+          <div><h3>獨眼巨人交付的雷霆</h3><p>宙斯解放獨眼巨人後，他們將雷霆交給他。古典造像常把雷霆做成可握在手裡的束狀物。</p></div>
+        </section>
+        <section class="athena-object-note">
+          <p class="athena-object-index">02</p>
+          <div><h3>長權杖</h3><p>權杖象徵王權。羅浮宮的朱庇特立像可以看出杖頂與握姿。館方註明，雕像的配件經過後世補作，權杖下段缺失。</p></div>
+        </section>
+        <section class="athena-object-note">
+          <p class="athena-object-index">03</p>
+          <div><h3>艾吉斯神盾</h3><p>艾吉斯是宙斯的神聖護具，也有披覆肩胸的形象。《伊利亞德》描寫雅典娜把它披上肩頭。可到${link('#character/athena','雅典娜頁')}切換到艾吉斯盾，查看盾形版本。</p></div>
+        </section>
         <details class="athena-inline-sources"><summary>故事與圖像來源</summary><p>${link(zeusWars[0][2],zeusWars[0][3])} · ${link('https://www.theoi.com/Text/HomerIliad5.html','《伊利亞德》5.733–742 · 艾吉斯')} · ${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}</p></details>
       </div>
-      <div class="zeus-gear-photos">
+      <div class="zeus-gear-photos athena-object-visuals">
         <figure><img src="./zeus-louvre-scepter.jpg" alt="羅浮宮朱庇特大理石立像，左手持長權杖，腳邊有鷹" loading="lazy"><figcaption><a href="https://collections.louvre.fr/en/ark:/53355/cl010277023" target="_blank" rel="noopener">羅浮宮《朱庇特》Ma 33</a><br>${link('https://commons.wikimedia.org/wiki/File:Roman_Marble_Statue_of_Jupiter_(Zeus)_Accompanied_by_Eagle,_2nd_C._AD_(27683776204).jpg','Gary Todd 攝 · Wikimedia Commons')} · ${link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0')}</figcaption></figure>
         <figure><img src="./zeus-thunderbolt.jpg" alt="朱庇特青銅坐像，右手握雷霆，左手持長權杖" loading="lazy"><figcaption>${link(metObject(246686),'大都會博物館 · 朱庇特青銅坐像')}<br>公有領域</figcaption></figure>
       </div>
     </section>
+    ${explorationView('zeus-explore','zeus')}
     <details class="athena-full" id="zeus-full"><summary>宙斯完整資料</summary>
       <div class="athena-dossier">
         <section class="athena-dossier-identity">
@@ -570,6 +614,7 @@ function heraAtlas(customCover){
     <div class="athena-switch" role="group" aria-label="赫拉展示">
       <button type="button" data-athena-view="hera-person" aria-controls="hera-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>赫拉</span></button>
       <button type="button" data-athena-view="hera-gear" aria-controls="hera-gear" aria-pressed="false"><span class="athena-switch-thumb"><img src="./hera-figure.jpg" alt=""></span><span><small>裝備</small>王冠與權杖</span></button>
+      ${exploreSwitchButton('hera-explore')}
     </div>
     <div class="athena-spread" id="hera-person">
       <div class="athena-copy">
@@ -584,9 +629,25 @@ function heraAtlas(customCover){
       <div class="athena-focus"><img src="${portraitUrl}" alt="赫拉全身雕像" fetchpriority="high"><p class="hera-portrait-credit">${credit}</p></div>
     </div>
     <section id="hera-gear" class="athena-object" aria-labelledby="hera-gear-title" hidden>
-      <div><h2 id="hera-gear-title">王冠與權杖</h2><h3>王冠</h3><p>高冠凸顯赫拉作為神后的身分。</p><h3>皇家權杖</h3><p>權杖象徵神后的權威。保薩尼亞記載，阿爾戈斯的赫拉神像權杖頂端有一隻杜鵑。</p><details class="athena-inline-sources"><summary>資料來源</summary><p>${link(symbolMeta.hera[2],'Theoi · 赫拉資料與古典文獻')}</p></details></div>
+      <div class="athena-object-copy">
+        <header class="athena-object-heading">
+          <p class="athena-object-kicker" lang="en">CROWN &amp; SCEPTRE</p>
+          <h2 id="hera-gear-title">王冠與權杖</h2>
+          <p class="athena-object-lead">赫拉作為奧林匹斯神后的身分與權威，常透過高冠及皇家權杖展現。</p>
+        </header>
+        <section class="athena-object-note">
+          <p class="athena-object-index">01</p>
+          <div><h3>王冠</h3><p>高冠凸顯赫拉作為神后的身分。</p></div>
+        </section>
+        <section class="athena-object-note">
+          <p class="athena-object-index">02</p>
+          <div><h3>皇家權杖</h3><p>權杖象徵神后的權威。保薩尼亞記載，阿爾戈斯的赫拉神像權杖頂端有一隻杜鵑。</p></div>
+        </section>
+        <details class="athena-inline-sources"><summary>資料來源</summary><p>${link(symbolMeta.hera[2],'Theoi · 赫拉資料與古典文獻')}</p></details>
+      </div>
       <figure><img src="./hera-figure.jpg" alt="戴高冠的巴貝里尼赫拉像" loading="lazy"><figcaption>${link(commons('Barberini_Hera.jpg'),'巴貝里尼赫拉像 · Wikimedia Commons')} · 公共領域</figcaption></figure>
     </section>
+    ${explorationView('hera-explore','hera')}
     <details class="athena-full" id="hera-full"><summary>赫拉完整資料</summary>
       <div class="athena-dossier">
         <section class="athena-dossier-identity"><h3>身分與神職</h3><p>赫拉（Ἥρα）是克羅諾斯與瑞亞的女兒，也是宙斯的姊妹與妻子。她守護婚姻與女性，羅馬對應神祇為朱諾。</p><h3>崇拜</h3><p>阿爾戈斯與薩摩斯島都有重要的赫拉神殿。</p></section>
@@ -611,6 +672,7 @@ function olympianAtlas([id,name,en,,,volumes,source],customCover){
     <div class="athena-switch" role="group" aria-label="${name}展示">
       <button type="button" data-athena-view="olympian-person" aria-controls="olympian-person" aria-pressed="true"><span class="athena-switch-thumb"><img src="${portraitUrl}" alt=""></span><span><small>角色</small>${name}</span></button>
       <button type="button" data-athena-view="olympian-gear" aria-controls="olympian-gear" aria-pressed="false"><span class="athena-switch-thumb">${symbol}</span><span><small>裝備</small>${entry.gear}</span></button>
+      ${exploreSwitchButton('olympian-explore')}
     </div>
     <div class="athena-spread" id="olympian-person">
       <div class="athena-copy">
@@ -624,9 +686,17 @@ function olympianAtlas([id,name,en,,,volumes,source],customCover){
       <div class="athena-focus"><img src="${portraitUrl}" alt="${name}的角色造像" fetchpriority="high"><p class="hera-portrait-credit">${customCover?escapeHtml(customCover.note):imageCredit}</p></div>
     </div>
     <section id="olympian-gear" class="athena-object" aria-labelledby="olympian-gear-title" hidden>
-      <div><h2 id="olympian-gear-title">${entry.gear}</h2><p>${entry.gearText}</p><details class="athena-inline-sources"><summary>資料來源</summary><p>${link(attributeSource,'Theoi · 裝備與象徵')}</p></details></div>
+      <div class="athena-object-copy">
+        <header class="athena-object-heading">
+          <p class="athena-object-kicker" lang="en">${en.toUpperCase()} · EQUIPMENT</p>
+          <h2 id="olympian-gear-title">${entry.gear}</h2>
+          <p class="athena-object-lead">${entry.gearText}</p>
+        </header>
+        <details class="athena-inline-sources"><summary>資料來源</summary><p>${link(attributeSource,'Theoi · 裝備與象徵')}</p></details>
+      </div>
       <figure class="olympian-gear-symbol">${symbol}<figcaption>象徵圖示</figcaption></figure>
     </section>
+    ${explorationView('olympian-explore',id)}
     <details class="athena-full" id="olympian-full"><summary>${name}完整資料</summary><div class="athena-dossier">
       <section class="athena-dossier-identity"><h3>身分與神職</h3><p>${entry.intro}</p><h3>親屬</h3><p>${profiles[id].family}</p><h3>羅馬對應神祇</h3><p>${entry.roman}</p></section>
       <section class="athena-dossier-stories"><h3>${entry.story}</h3><p>${entry.text}</p>${primary?`<p>${primary}</p>`:''}</section>
@@ -639,7 +709,11 @@ function epicAtlas([id,name,en,,bio,volumes],cover){
   const credit=cover?(cover.source?link(cover.source,cover.note):escapeHtml(cover.note))+(cover.license?' · '+link(cover.license,'授權條款'):''):'';
   const chapters=[...new Map([...volumes,[work,chapter]].map(pair=>[pair.join('-'),pair])).values()];
   return `<section class="athena-atlas olympian-atlas" aria-labelledby="epic-title">
-    <div class="athena-spread">
+    <div class="athena-switch" role="group" aria-label="${name}展示">
+      <button type="button" data-athena-view="epic-person" aria-controls="epic-person" aria-pressed="true"><span class="athena-switch-thumb">${cover?`<img src="${escapeHtml(cover.image)}" alt="">`:`<span>${escapeHtml(name[0])}</span>`}</span><span><small>角色</small>${name}</span></button>
+      ${exploreSwitchButton('epic-explore')}
+    </div>
+    <div class="athena-spread" id="epic-person">
       <div class="athena-copy">
         <div class="athena-identity"><p class="athena-name-en" lang="en">${en}</p><h1 id="epic-title">${name}</h1><p>${role}</p></div>
         <div class="athena-atlas-grid">
@@ -648,8 +722,9 @@ function epicAtlas([id,name,en,,bio,volumes],cover){
           <button class="atlas-read-more" type="button" data-open-atlas-dossier="epic-full" aria-controls="epic-full">查看完整資料</button>
         </div>
       </div>
-      ${cover?`<div class="athena-focus"><img src="${escapeHtml(cover.image)}" alt="${name}的圖像參考"><p class="hera-portrait-credit">${credit}</p></div>`:''}
+      ${cover?`<div class="athena-focus"><img src="${escapeHtml(cover.image)}" alt="${name}的圖像參考"><p class="hera-portrait-credit">${credit}</p></div>`:id==='eurylochus'?`<div class="athena-focus epic-art-placeholder">${portrait(id)}</div>`:''}
     </div>
+    ${explorationView('epic-explore',id)}
     <details class="athena-full" id="epic-full"><summary>${name}完整資料</summary><div class="athena-dossier">
       <section class="athena-dossier-stories"><h3>${title}</h3><p>${story}</p></section>
       <aside class="athena-dossier-sources" aria-label="資料來源"><h3>史詩原文</h3><ul>${chapters.map(([w,n])=>`<li>${link(book(w,n),groups[w]+' 第 '+n+' 卷')}</li>`).join('')}</ul>${credit?`<h3>圖像來源</h3><p>${credit}</p>`:''}</aside>
@@ -665,8 +740,12 @@ function detail(character){
   const cover=custom.cover||defaultCover(id);
   const profile=profiles[id];
   const symbol=symbolMeta[id];
-  return `${hermesPet()}<p>${'<a href="#">'+uiIcon('arrow-left')+' 所有角色</a>'}</p>${atlas??`<div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="./symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div>`}
-${atlas?'':`<section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section>`}
+  const genericAtlas = atlas ? null : `<section class="athena-atlas mx-generic-atlas" aria-label="${escapeHtml(name)}展示">
+    <div class="athena-switch" role="group" aria-label="${escapeHtml(name)}展示"><button type="button" data-athena-view="generic-person" aria-controls="generic-person" aria-pressed="true"><span class="athena-switch-thumb">${cover?`<img src="${escapeHtml(cover.image)}" alt="">`:`<span>${escapeHtml(name[0])}</span>`}</span><span><small>角色</small>${name}</span></button>${exploreSwitchButton('generic-explore')}</div>
+    <div id="generic-person" class="mx-generic-person"><div class="detail"><div><small>${tags.map(index=>groups[index]).join(' · ')}</small><h1>${name}</h1><small>${en}</small>${custom.cover?'<p>我的角色設計</p>':""}${symbol?`<figure class="attribute-image"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="./symbols.svg#${symbol[0]}"></use></svg><figcaption>${symbol[1]}</figcaption></figure>`:''}${profile?`<dl class="profile-facts"><div><dt>個性／氣質</dt><dd>${profile.temper}</dd></div><div><dt>象徵物</dt><dd>${profile.symbols}</dd></div><div><dt>代表動物</dt><dd>${profile.animals}</dd></div><div><dt>代表植物</dt><dd>${profile.plants}</dd></div><div><dt>親屬</dt><dd>${profile.family}</dd></div></dl>`:''}</div>${cover?figure(cover,name):'<figure class="symbol-card"><b>'+escapeHtml(en.slice(0,1))+'</b><figcaption>尚無可確認授權的角色圖像</figcaption></figure>'}</div><section><h2>神話與史詩</h2><p>${bio}</p><p><small>${volumes.map(([w,n])=>groups[w]+' '+volume(w,n)).join(' · ')}</small></p>${source?`<p>${link(source,'Theoi 完整人物條目與古典文獻引文')}</p>`:''}</section></div>
+    ${explorationView('generic-explore',id)}
+  </section>`;
+  return `${hermesPet()}<p>${'<a href="#">'+uiIcon('arrow-left')+' 所有角色</a>'}</p>${atlas??genericAtlas}
 <section class="board-section"><h2>創作工作區</h2><div class="creator-tools"><button type="button" data-creator-panel="notes" aria-expanded="false">✎ 筆記</button><button type="button" data-creator-panel="references" aria-controls="character-reference-board" aria-expanded="true">收起我的參考板</button><button type="button" class="reference-search-trigger" data-reference-search aria-controls="reference-search-panel" aria-expanded="false">找參考圖片</button></div><section class="notes-panel notes-primary" data-creator-content="notes" hidden><h2>創作筆記</h2><textarea data-character-note="${id}" rows="8" placeholder="直接在這裡記錄造型、個性、情節、構圖或待查資料……"></textarea><div><button type="button" data-save-note>儲存筆記</button><button type="button" data-export-note>匯出文字檔</button><output aria-live="polite"></output></div></section><section class="reference-search" id="reference-search-panel" aria-labelledby="reference-search-title" hidden><header><h3 id="reference-search-title">搜尋 Openverse 圖片</h3><button type="button" data-close-reference-search>關閉搜尋</button></header><form><label>找圖片 <input name="q" value="${escapeHtml(en)}" maxlength="100" required></label><button type="submit">搜尋</button></form><output aria-live="polite"></output><div class="reference-results"></div></section><div id="character-reference-board" data-creator-content="references"><div class="board-toolbar"><p class="board-help">點一下畫布後直接貼上圖片（Ctrl／⌘＋V），或把圖片檔拖進來。圖片、位置與尺寸會自動保存。</p><div><button type="button" data-export-board>筆記＋參考 PNG</button><button type="button" data-print-board>筆記＋參考 PDF</button></div><output aria-live="polite"></output></div>${referenceBoard(id,name)}</div></section>
 ${atlas&&!epicProfiles[id]?'':`<section><h2>相關人物</h2>${relationshipList(relations.filter(([a,_,b])=>a===id||b===id))}</section>`}`;
 }
@@ -715,6 +794,8 @@ async function uploadBoardFile(file,owner,reference){
   }
   await loadSaved();
   render();
+  const added=[...app.querySelectorAll('.board-item')].find(card=>card.dataset.id===String(item.id));
+  animatePaperDrop(added);
 }
 function saveBoardPosition(item){return fetch('/api/references/'+item.dataset.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({note:JSON.stringify({x:item.offsetLeft,y:item.offsetTop,w:item.offsetWidth,z:Number(item.style.zIndex)||1,credit:item.dataset.credit||undefined})})})}
 async function exportReferenceBoard(board,status,printCopy=false){
@@ -794,7 +875,7 @@ function bindBoardSwatches(board,status){
     try{localStorage.setItem(key,JSON.stringify(swatches));return true}
     catch{status.textContent='瀏覽器無法儲存色票。';return false}
   }
-  function addCard(swatch){
+  function addCard(swatch,animate=false){
     const card=document.createElement('div');
     card.className='board-swatch';
     card.dataset.hex=swatch.hex;
@@ -810,6 +891,7 @@ function bindBoardSwatches(board,status){
     board.append(card);
     empty.hidden=true;
     place(swatch.x,swatch.y);
+    if(animate)animatePaperDrop(card);
     const handle=card.querySelector('.swatch-move');
     let drag;
     handle.addEventListener('pointerdown',event=>{
@@ -830,8 +912,9 @@ function bindBoardSwatches(board,status){
       place(swatch.x+step[0]*12,swatch.y+step[1]*12);
       save();
     });
-    card.querySelector('.swatch-copy').addEventListener('click',async()=>{
-      try{await navigator.clipboard.writeText(swatch.hex);status.textContent='已複製 '+swatch.hex+'。'}
+    const copyButton=card.querySelector('.swatch-copy');
+    copyButton.addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(swatch.hex);status.textContent='已複製 '+swatch.hex+'。';showSwatchCopied(copyButton)}
       catch{input.value=swatch.hex;previewHex();input.focus();input.select();status.textContent='色碼已選取，可手動複製。'}
     });
     card.querySelector('.swatch-remove').addEventListener('click',()=>{
@@ -843,7 +926,7 @@ function bindBoardSwatches(board,status){
     });
     return card;
   }
-  swatches.forEach(addCard);
+  swatches.forEach(swatch=>addCard(swatch));
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const hex=previewHex();
@@ -856,7 +939,7 @@ function bindBoardSwatches(board,status){
     const offset=24+swatches.length%8*16;
     const swatch={hex,x:offset,y:offset,z:Date.now()};
     swatches.push(swatch);
-    addCard(swatch);
+    addCard(swatch,true);
     input.value=hex;
     if(save())status.textContent='已新增 '+swatch.hex+'。';
     input.focus();
@@ -910,6 +993,7 @@ function bindReferenceSearch(board){
             if(!board.isConnected)return;
             const empty=board.querySelector('.board-empty');if(empty)empty.hidden=true;
             board.insertAdjacentHTML('beforeend',boardImageCard(savedItem,(saved[board.dataset.owner]?.refs||[]).length-1));
+            animatePaperDrop(board.lastElementChild);
             setReferenceBoardOpen(board,true);
             button.textContent='已加入';
             status.textContent='已加到參考板。';
@@ -995,8 +1079,8 @@ function bindRelationMap(){
 }
 function timeline(){
   const titles = {
-    1: {1:'阿基里斯的憤怒',6:'赫克托耳與安德洛瑪刻',16:'帕特羅克洛斯戰死',22:'赫克托耳戰死'},
-    2: {1:'忒勒瑪科斯尋父',5:'離開卡呂普索的島',9:'獨眼巨人',10:'喀耳刻的島',16:'父子相認',23:'婚床的秘密'},
+    1: {1:'阿基里斯的憤怒',6:'赫克托耳與安德洛玛達',16:'帕特羅克洛斯戰死',22:'赫克托耳戰死'},
+    2: {1:'忒勒瑪科斯尋父',5:'離開卡呂普索的島',9:'獨眼巨人',10:'嗀耳刻的島',16:'父子相認',23:'婚床的秘密'},
   };
   const epic = work => events.filter(([w]) => w === work).map(([w,n,body]) => ({
     title: titles[w][n], body: escapeHtml(body), source: volume(w,n),
@@ -1024,30 +1108,47 @@ function bindNotes(){
 function bindHermesTour(){const pet=document.querySelector('.hermes-pet');if(!pet)return;pet.querySelector('[data-hermes-talk]')?.addEventListener('click',()=>pet.classList.toggle('is-speaking'));pet.querySelector('[data-hermes-got-it]')?.addEventListener('click',()=>{localStorage.setItem('myths-hermes-intro-seen','1');pet.classList.remove('is-speaking')});pet.querySelector('[data-hermes-minimize]')?.addEventListener('click',()=>pet.classList.toggle('is-minimized'));pet.querySelector('[data-hermes-disable]')?.addEventListener('click',()=>{if(confirm('之後不再顯示赫米斯導覽？可在瀏覽器清除網站資料後恢復。')){localStorage.setItem('myths-hermes-disabled','1');pet.remove()}})}
 function downloadText(name,text,type='text/plain'){const blob=new Blob([text],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function render({sharedAtlasEntry=false}={}){
+  stopNamePronunciation();
   const route=location.hash.slice(1);
-  const isTimeline=route==='timeline'||route.startsWith('timeline/');
-  const views={wardrobe,guide,timeline,relations:relationshipView,sources,studio};
-  const entry=route.startsWith('character/')?person(route.split('/')[1]):null;
+  const [routeType,routeId,routeView,routeTab]=route.split('/');
+  const isTimeline=routeType==='timeline';
+  const isWardrobe=routeType==='wardrobe';
+  const views={wardrobe,guide,timeline,relations:()=>relationshipView(id=>escapeHtml(saved[id]?.cover?.image||atlasPortraits[id]||defaultCover(id)?.image||'')),sources,studio};
+  const entry=routeType==='character'?person(routeId):null;
   app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]||epicProfiles[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);
-  app.innerHTML=entry?detail(entry):isTimeline?timeline():Object.hasOwn(views,route)?views[route]():home();
-  if(isTimeline)bindTimelineBooks(app.querySelector('.timeline-books'));
-  if(route==='wardrobe')bindWardrobe(app.querySelector('.wardrobe-poster'));
+  app.innerHTML=entry?detail(entry):isTimeline?timeline():isWardrobe?wardrobe():Object.hasOwn(views,route)?views[route]():home();
+  if(entry){const name=app.querySelector('.athena-name-en,.detail>div>small:nth-of-type(2)');decodeGreekName(name,entry[0],entry[2]);attachNamePronunciation(name,entry[0],entry[2]);attachNamePronunciation(app.querySelector('.mx-kicker'),entry[0],entry[2]);}
+  if(isTimeline)bindTimelineBooks(app.querySelector('.timeline-books'),routeId,routeView);
+  if(isWardrobe)bindWardrobe(app.querySelector('.wardrobe-poster'),routeId);
   bindCharacterPreview();
   bindBoard();
-  app.querySelectorAll('[data-athena-view]').forEach(button=>button.addEventListener('click',()=>{
-    app.querySelectorAll('[data-athena-view]').forEach(option=>{
+  const viewButtons=[...app.querySelectorAll('[data-athena-view]')];
+  const explorer=app.querySelector('[data-mx-root]');
+  const exploreButton=viewButtons.find(button=>button.classList.contains('mx-switch-explore'));
+  const rememberExploreTab=tab=>{
+    if(entry&&explorer&&!explorer.hidden)history.replaceState(history.state,'',`#character/${entry[0]}/explore/${tab}`);
+  };
+  if(entry&&explorer)bindCharacterExploration(explorer,people,routeView==='explore'?routeTab:undefined,rememberExploreTab);
+  function selectAtlasView(button,remember=false){
+    viewButtons.forEach(option=>{
       const selected=option===button;
       option.setAttribute('aria-pressed',String(selected));
-      document.getElementById(option.dataset.athenaView).hidden=!selected;
+      const panel=document.getElementById(option.dataset.athenaView);
+      if(panel)panel.hidden=!selected;
     });
-  }));
+    if(remember&&entry&&explorer){
+      if(button===exploreButton)rememberExploreTab(explorer.querySelector('[data-mx-tab][aria-selected="true"]').dataset.mxTab);
+      else history.replaceState(history.state,'',`#character/${entry[0]}`);
+    }
+  }
+  viewButtons.forEach(button=>button.addEventListener('click',()=>selectAtlasView(button,true)));
+  if(entry&&routeView==='explore'&&exploreButton)selectAtlasView(exploreButton);
   bindNotes();
   bindHermesTour();
   if(route==='relations')bindMythRelationships(app.querySelector('#myth-relationships'));
   for(const a of document.querySelectorAll('nav a')){
-    const navRoute=isTimeline?'timeline':(entry||route==='characters'?'':route);
-    const active=a.getAttribute('href')==='#'+navRoute;
+    const active=a.getAttribute('href')==='#'+(isTimeline?'timeline':isWardrobe?'wardrobe':entry||route==='characters'?'':route);
     if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   const pivot=document.querySelector('#pivot');

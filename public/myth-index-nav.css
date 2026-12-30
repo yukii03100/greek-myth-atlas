@@ -1,0 +1,98 @@
+/* Secondary navigation shares a grid and a row rhythm across the three indexes. */
+:root {
+  --index-inset: clamp(16px, 3.5vw, 64px);
+  --index-start: 80px;
+  --index-width: clamp(216px, 18vw, 288px);
+  --index-content-gap: clamp(24px, 3vw, 48px);
+  --index-row-gap: 6px;
+}
+
+main#app:has(> .wardrobe-poster) {
+  padding-inline: var(--index-inset);
+  padding-block-start: var(--index-start);
+}
+#app .wardrobe-rail { padding-block-start: 0; gap: var(--index-row-gap); }
+#app > #myth-relationships {
+  padding-inline: var(--index-inset);
+  padding-block-start: calc(var(--ui-header-height) + var(--index-start));
+}
+#app > #myth-relationships .replay-creation {
+  inset-inline-end: var(--index-inset);
+  top: calc(var(--ui-header-height) + var(--index-start));
+}
+#app > #myth-relationships .graph-menu {
+  align-self: start;
+  justify-items: stretch;
+  padding-inline-end: 0;
+  gap: var(--index-row-gap);
+}
+#app .tl-aegean-root .tl-shell { padding-inline: var(--index-inset); }
+#app .tl-aegean-root .tl-sidebar {
+  position: relative;
+  padding: var(--index-start) 0 24px;
+}
+#app .tl-aegean-root .tl-sidebar-head {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 0;
+  padding: 0;
+}
+#app .tl-aegean-root .tl-sidebar-title-row { margin: 0; }
+#app .tl-aegean-root .tl-group:first-child > .tl-group-label {
+  position: absolute;
+  inset-block-start: 54px;
+  inset-inline-start: 0;
+}
+#app .tl-aegean-root .tl-group-list { gap: var(--index-row-gap); }
+
+#app .wardrobe-rail > button[data-garment-index],
+#app .tl-aegean-root button.tl-nav-btn,
+#app > #myth-relationships .graph-menu > button {
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .8rem;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: 400 .95rem/1.55 var(--ui-sans);
+  text-align: start;
+  box-shadow: none;
+  transform: none;
+}
+#app :is(.wardrobe-rail,.tl-sidebar,#myth-relationships .graph-menu) button[aria-pressed="true"] {
+  border-inline-start-color: currentColor;
+  font-weight: 700;
+}
+#app :is(.wardrobe-rail,.tl-sidebar,#myth-relationships .graph-menu) button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#app .tl-aegean-root .tl-nav-name strong { font-weight: inherit; }
+
+@media (min-width: 1000px) {
+  #app :is(.wardrobe-poster,.tl-shell),
+  #app > #myth-relationships {
+    grid-template-columns: var(--index-width) minmax(0,1fr);
+    column-gap: var(--index-content-gap);
+  }
+}
+@media (max-width: 999px) {
+  #app :is(.wardrobe-poster,.tl-shell),
+  #app > #myth-relationships {
+    grid-template-columns: minmax(0,1fr);
+    gap: 24px;
+  }
+  #app .wardrobe-rail,
+  #app > #myth-relationships .graph-menu {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #app > #myth-relationships .replay-creation {
+    top: calc(var(--ui-header-height) + 24px);
+  }
+}
+@media (max-width: 680px) {
+  #app > #myth-relationships { padding-block-start: var(--index-start); }
+  #app > #myth-relationships .replay-creation { top: 24px; }
+}

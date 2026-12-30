@@ -1,0 +1,105 @@
+/* Subtle motion across the existing MYTHS interface. */
+.myths-oil-lamp {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:3;
+  opacity:0;
+  transition:opacity .55s ease;
+  background:radial-gradient(circle 220px at var(--lamp-x,50%) var(--lamp-y,46%),
+    rgba(255,240,202,.14),rgba(255,240,202,.035) 54%,transparent 100%);
+}
+#myth-relationships:not([data-active-graph="iliad"]):not([data-active-graph="odyssey"]):is(:not([data-scene]),[data-scene="0"],[data-scene="1"])>.myths-oil-lamp {
+  opacity:1;
+}
+@keyframes myths-ink-reveal {
+  from { opacity:.3; filter:blur(3px); transform:translateY(4px); }
+  to { opacity:1; filter:blur(0); transform:translateY(0); }
+}
+.myths-ink-play { animation:myths-ink-reveal .65s ease-out; }
+
+.myths-greek-decoding { position:relative; }
+.myths-greek-decoding .myths-name-original { opacity:0; }
+.myths-name-overlay {
+  position:absolute;
+  inset:0 auto auto 0;
+  white-space:nowrap;
+  pointer-events:none;
+  font-variant-ligatures:none;
+}
+
+.tl-aegean-root .myths-tl-progress { height:2px; width:100%; background:rgba(36,84,100,.13); flex-shrink:0; }
+.myths-tl-progress-bar { width:0; height:100%; background:#245464; transition:width .35s ease-out; }
+@keyframes myths-event-rise {
+  from { opacity:.15; transform:translateY(var(--tl-travel,8px)); }
+  to { opacity:1; transform:translateY(0); }
+}
+.tl-aegean-root .tl-card.myths-tl-stagger .tl-card-inner {
+  animation:myths-event-rise .42s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--tl-i,0)*55ms);
+}
+.tl-aegean-root .tl-card.pos-bottom { --tl-travel:-8px; }
+.tl-aegean-root .tl-card .tl-card-num { transition:transform .25s ease,color .25s ease; }
+.tl-aegean-root .tl-card:is(.is-active,:has(.tl-card-label:hover),:has(.tl-card-label:focus-visible)) .tl-card-num {
+  transform:translateY(-4px);
+  color:#a8362a;
+}
+.tl-aegean-root .tl-card .tl-stem { transition:transform .25s ease,background-color .25s ease; }
+.tl-aegean-root .tl-card.pos-top .tl-stem { transform-origin:bottom center; }
+.tl-aegean-root .tl-card.pos-bottom .tl-stem { transform-origin:top center; }
+.tl-aegean-root .tl-card:is(.is-active,:has(.tl-card-label:hover),:has(.tl-card-label:focus-visible)) .tl-stem {
+  transform:scaleY(1.1);
+}
+@keyframes myths-game-beacon {
+  from { transform:scale(1); opacity:.55; }
+  to { transform:scale(1.65); opacity:0; }
+}
+.tl-aegean-root button.tl-play-badge { overflow:visible; }
+.tl-aegean-root button.tl-play-badge::after {
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border:2px solid #c83b2b;
+  border-radius:50%;
+  pointer-events:none;
+  animation:myths-game-beacon 1.7s ease-out 3;
+  opacity:0;
+}
+@keyframes myths-paper-land {
+  from { opacity:.2; transform:translateY(-12px) rotate(-2deg) scale(1.025); }
+  70% { opacity:1; transform:translateY(2px) rotate(.5deg); }
+  to { opacity:1; transform:translateY(0) rotate(0); }
+}
+.reference-board :is(.board-item,.board-swatch).myths-paper-land {
+  animation:myths-paper-land .38s cubic-bezier(.22,1,.36,1);
+}
+.board-swatch .swatch-copy.myths-swatch-copied {
+  background:#245464;
+  color:white;
+}
+.board-swatch .swatch-copy.myths-swatch-copied .ui-icon { display:none; }
+.board-swatch .swatch-copy.myths-swatch-copied::before { content:"✓ "; }
+@keyframes myths-hermes-float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-4px); }
+}
+@keyframes myths-bubble-pop {
+  from { opacity:0; transform:translateY(7px) scale(.97); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.hermes-pet:not(.is-minimized) .hermes-body { animation:myths-hermes-float 4s ease-in-out infinite; }
+.hermes-pet .hermes-body:is(:hover,:focus-visible) { animation-play-state:paused; }
+.hermes-pet.is-speaking .hermes-speech { transform-origin:bottom right; animation:myths-bubble-pop .28s ease-out; }
+
+@media(prefers-reduced-motion:reduce) {
+  .myths-oil-lamp { display:none; }
+  .myths-ink-play,
+  .tl-aegean-root .tl-card.myths-tl-stagger .tl-card-inner,
+  .tl-aegean-root button.tl-play-badge::after,
+  .reference-board :is(.board-item,.board-swatch).myths-paper-land,
+  .hermes-pet:not(.is-minimized) .hermes-body,
+  .hermes-pet.is-speaking .hermes-speech { animation:none; }
+  .myths-greek-decoding .myths-name-original { opacity:1; }
+  .myths-greek-decoding .myths-name-overlay { display:none; }
+  .myths-tl-progress-bar,.tl-aegean-root .tl-card .tl-card-num,.tl-aegean-root .tl-card .tl-stem { transition:none; transform:none; }
+}

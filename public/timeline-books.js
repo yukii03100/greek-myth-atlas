@@ -1,11 +1,14 @@
 // Drop-in replacement for public/timeline-books.js (v3 Final)
 // Features:
-// - Live MYTHS homepage Aegean Marble Pool aesthetic (./gallery-marble-pool.webp + #245464)
+// - Live MYTHS homepage Aegean Marble Pool aesthetic (/gallery-marble-pool.webp + #245464)
 // - 1999-style transparent left sidebar (3 cleanly separated categories, zero scrollbars)
 // - Complete 8 Greek mythology chapters / 47 historically grounded events (Gods, Iliad, Odyssey,
 //   Heracles, Perseus, Theseus, Jason, Orpheus)
 // - Pure Flexbox auto-layout horizontal timeline (no hardcoded x coordinates), correctly connected stems
 // - Clickable event cards + related #character/<id> links + 16:9 <iframe> embedded mini-game modal shell
+
+import { voyageEvents, renderOdysseyRoute, renderOdysseyRouteList } from './odyssey-route.js?v=171';
+import {playInkReveal,animateTimeline,updateTimelineProgress} from './myths-motion.js?v=171';
 
 const CHARACTER_IDS = {
   '宙斯': 'zeus', '赫拉': 'hera', '波賽頓': 'poseidon', '雅典娜': 'athena',
@@ -15,7 +18,7 @@ const CHARACTER_IDS = {
   '蓋亞': 'gaia', '烏拉諾斯': 'uranus', '克羅諾斯': 'cronus', '瑞亞': 'rhea',
   '阿基里斯': 'achilles', '赫克托耳': 'hector', '帕特羅克洛斯': 'patroclus', '阿伽門農': 'agamemnon',
   '奧德修斯': 'odysseus', '潘妮洛佩': 'penelope', '忒勒瑪科斯': 'telemachus',
-  '喀耳刻': 'circe', '卡呂普索': 'calypso', '波呂斐摩斯': 'polyphemus'
+  '喀耳刻': 'circe', '卡呂普索': 'calypso', '波呂斐摩斯': 'polyphemus', '歐律洛科斯': 'eurylochus'
 };
 
 const CHAPTERS = [
@@ -28,11 +31,11 @@ const CHAPTERS = [
       {
         num: '01', title: '推翻天空・泰坦紀元', source: '赫西俄德《神譜》154–210',
         body: '原初天神烏拉諾斯囚禁大地之子，最幼小的泰坦克羅諾斯接過蓋亞鍛造的石鐮推翻父親成為第二代神王，卻因懼怕預言而吞下自己的子女。',
-        chars: ['蓋亞', '烏拉諾斯', '克羅諾斯', '瑞亞'], img: './hera-portrait.webp', game: null
+        chars: ['蓋亞', '烏拉諾斯', '克羅諾斯', '瑞亞'], img: null, game: null
       },
       {
-        num: '02', title: '泰坦之戰', source: '赫西俄德《神譜》617–735',
-        body: '瑞亞以石頭掉包救下宙斯；長大後的宙斯救出兄姊，解放獨眼巨人與百臂巨人取得雷霆，鏖戰十年擊敗泰坦神族，三兄弟抽籤分掌天空、海洋與冥界。',
+        num: '02', title: '泰坦之戰', source: '赫西俄德《神譜》453–506、617–735',
+        body: '瑞亞以石頭掉包救下宙斯；長大後的宙斯救出兄姊，解放獨眼巨人與百臂巨人取得雷霆，鏖戰十年擊敗泰坦神族，奧林帕斯眾神建立新秩序。',
         chars: ['宙斯', '克羅諾斯', '波賽頓', '黑帝斯'], img: './zeus-portrait.webp',
         game: { status: 'planned', name: '《雷霆奪權》', gameUrl: '' }
       },
@@ -44,7 +47,7 @@ const CHAPTERS = [
       {
         num: '04', title: '普羅米修斯盜火', source: '赫西俄德《神譜》561–616',
         body: '泰坦後裔普羅米修斯憐憫人類受寒，瞞著宙斯用茴香莖盜走天火開啟人類文明，卻遭赫菲斯托斯奉命鎖在高加索山岩每日受鷲鷹啄肝之刑。',
-        chars: ['宙斯', '赫菲斯托斯'], img: './hephaestus-portrait.webp', game: null
+        chars: ['宙斯', '赫菲斯托斯'], img: null, game: null
       },
       {
         num: '05', title: '潘朵拉之盒', source: '赫西俄德《工作與時日》60–105',
@@ -68,7 +71,7 @@ const CHAPTERS = [
     events: [
       {
         num: '01', title: '金蘋果與帕里斯評判', source: '《書庫》摘要 E.3.2',
-        body: '不和女神厄里斯在婚宴拋下「獻給最美女神」的金蘋果；特洛伊王子帕里斯為獲得世間最美女子海倫而判給阿芙蘿黛蒂，引爆希臘聯軍十年遠征。',
+        body: '不和女神厄里斯在婚宴拋下「獻給最美女神」的金蘋果；特洛伊王子帕里斯為獲得世間最美女子海倫而將金蘋果判給阿芙蘿黛蒂，引爆希臘聯軍十年遠征。',
         chars: ['阿芙蘿黛蒂', '赫拉', '雅典娜'], img: './aphrodite-portrait.webp', game: null
       },
       {
@@ -83,31 +86,30 @@ const CHAPTERS = [
       },
       {
         num: '04', title: '帕特羅克洛斯戰死', source: '《伊利亞德》第 16 卷',
-        body: '眼見希臘船隊危在旦夕，摯友帕特羅克洛斯借穿阿基里斯的戰甲出陣鼓舞士氣，卻在特洛伊城下誤敵赫克托耳而戰死。',
+        body: '眼見希臘船隊危在旦夕，摯友帕特羅克洛斯借穿阿基里斯的戰甲出陣鼓舞士氣，卻在阿波羅干預下遭歐福耳波斯刺傷，最後被赫克托耳殺死。',
         chars: ['帕特羅克洛斯', '阿基里斯', '赫克托耳'], img: './patroclus-portrait.webp', game: null
       },
       {
         num: '05', title: '赫克托耳戰死', source: '《伊利亞德》第 22 卷',
         body: '痛失摯友的阿基里斯披上赫菲斯托斯連夜鑄造的新甲重返戰場，在城外追擊並單挑殺死赫克托耳。',
-        chars: ['阿基里斯', '赫克托耳', '赫菲斯托斯'], img: './ares-portrait.webp', game: null
+        chars: ['阿基里斯', '赫克托耳', '赫菲斯托斯'], img: './hector-portrait.webp', game: null
       },
       {
         num: '06', title: '普里阿摩斯夜赴敵營', source: '《伊利亞德》第 24 卷',
         body: '特洛伊老王普里阿摩斯在赫米斯護送下孤身潛入希臘營帳，懇求阿基里斯想起自己年邁的父親，終於打動對方歸還赫克托耳遺體。',
-        chars: ['阿基里斯', '赫克托耳', '赫米斯'], img: './zeus-portrait.webp', game: null
+        chars: ['阿基里斯', '赫克托耳', '赫米斯'], img: './hermes-statue-cutout.png', game: null
       },
       {
         num: '07', title: '阿基里斯之踵', source: '《書庫》摘要 E.5.3',
-        body: '特洛伊陷落前夕，帕里斯在阿波羅暗中引導下射出致命冷箭，精準穿透阿基里斯全身唯一未被冥河水浸濕的腳踝。',
-        chars: ['阿基里斯', '阿波羅'], img: './apollo-versailles.webp', game: null
+        body: '特洛伊陷落前夕，帕里斯與阿波羅在斯開亞城門射中阿基里斯的腳踝；後世另有冥河浸身、腳踝未受保護的傳說。',
+        chars: ['阿基里斯', '阿波羅'], img: './achilles-portrait.webp', game: null
       },
       {
-        num: '木馬', slug: 'trojan-horse', title: '特洛伊木馬屠城', source: '《奧德賽》第 4、8 卷',
+        num: '木馬', title: '特洛伊木馬屠城', source: '《奧德賽》第 4、8 卷',
         body: '奧德修斯獻計打造巨型空心木馬讓希臘精銳潛伏其中，待特洛伊人誤以為戰利品拖入城中歡慶，深夜潛出開門終結十年戰爭。',
-        canonNote: '荷馬史詩原典（《奧德賽》4、8 卷回述）：希臘軍假裝撤退留下巨型木馬，奧德修斯與精銳伏於馬腹中，入夜後潛出開啟特洛伊城門。',
-        gameNote: '互動小遊戲改編：化身隊長奧德修斯，在特洛伊月夜下應對隊友唱歌、拔劍、偷吃硬麵包、憋尿危機與海倫偽聲考驗，滿氣還能召喚雅典娜加持。',
         chars: ['奧德修斯', '雅典娜'], img: null, customArt: 'horse',
-        game: { status: 'ready', name: '《木馬屠城記》', gameUrl: './games/trojan-horse/index.html' }
+        // Set gameUrl (e.g. './games/trojan-horse/index.html') when your embedded game is ready
+        game: { status: 'planned', name: '《木馬屠城記》', gameUrl: '' }
       }
     ]
   },
@@ -119,18 +121,18 @@ const CHAPTERS = [
       {
         num: '01', title: '忒勒瑪科斯出海尋父', source: '《奧德賽》第 1–4 卷',
         body: '雅典娜化身老友鼓勵王子出海打探父親下落；王宮內，母親潘妮洛佩靠「白天織布、夜晚拆線」巧妙拖延 108 名求婚者。',
-        chars: ['忒勒瑪科斯', '雅典娜', '潘妮洛佩'], img: './athena-portrait.webp', game: null
+        chars: ['忒勒瑪科斯', '雅典娜', '潘妮洛佩'], img: './telemachus-relation.png', game: null
       },
       {
         num: '02', title: '獨眼巨人波呂斐摩斯', source: '《奧德賽》第 9 卷',
         body: '奧德修斯一行受困洞穴，自稱「無名氏」灌醉並刺瞎獨眼巨人逃脫；波呂斐摩斯向父親波賽頓哭訴求援，招來海神十年封殺。',
-        chars: ['奧德修斯', '波呂斐摩斯', '波賽頓'], img: './poseidon-trident-cutout.png',
+        chars: ['奧德修斯', '波呂斐摩斯', '波賽頓'], img: './polyphemus-relation.png',
         game: { status: 'planned', name: '《洞穴脫逃》', gameUrl: '' }
       },
       {
         num: '03', title: '喀耳刻的魔藥之島', source: '《奧德賽》第 10 卷',
-        body: '女巫喀耳刻用魔藥把船員變成豬，奧德修斯靠赫米斯給的解毒草藥化解法術救回同伴，並獲她指引前往冥界求問歸途。',
-        chars: ['奧德修斯', '喀耳刻', '赫米斯'], img: './aphrodite-portrait.webp', game: null
+        body: '喀耳刻用魔藥把船員變成豬，歐律洛科斯察覺危險逃回船上報信。奧德修斯靠赫米斯給的草藥抵抗魔法，救回同伴，並獲她指引前往冥界求問歸途。',
+        chars: ['奧德修斯', '喀耳刻', '赫米斯', '歐律洛科斯'], img: './circe-relation.png', game: null
       },
       {
         num: '04', title: '冥界招魂與先知預言', source: '《奧德賽》第 11 卷',
@@ -168,34 +170,34 @@ const CHAPTERS = [
     events: [
       {
         num: '01', title: '赫拉的詛咒與德爾斐神諭', source: '《書庫》2.4.12',
-        body: '赫拉克勒斯遭赫拉降下瘋狂鑄成大錯，清醒後赴德爾斐求問神諭，奉命替邁錫尼王歐律斯透斯完成十二項不可能試煉以洗清罪孽。',
+        body: '赫拉克勒斯遭赫拉降下瘋狂鑄成大錯，清醒後赴德爾斐求問神諭，奉命為歐律斯透斯效力。原定十項試煉，其中兩項未被承認，最終完成十二項。',
         chars: ['赫拉', '阿波羅', '宙斯'], img: './hera-portrait.webp', game: null
       },
       {
         num: '02', title: '徒手勒斃涅墨亞猛獅', source: '《書庫》2.5.1',
         body: '第一試煉：涅墨亞巨獅毛皮刀槍不入，赫拉克勒斯捨棄弓箭以雙臂硬生生勒斃猛獅，再用獅爪剝下毛皮作為標誌性防身披風。',
-        chars: ['宙斯'], img: './achilles-portrait.webp',
+        chars: ['宙斯'], img: null,
         game: { status: 'planned', name: '《猛獅對決》', gameUrl: '' }
       },
       {
         num: '03', title: '火燒九頭蛇海德拉', source: '《書庫》2.5.2',
         body: '第二試煉：勒拿湖九頭蛇砍一頭會長兩頭，他與侄子伊奧勞斯合作，每砍一頭立刻以火把灼燒斷口防止再生，並以劇毒蛇血淬箭。',
-        chars: ['雅典娜', '赫拉'], img: './ares-portrait.webp', game: null
+        chars: ['雅典娜', '赫拉'], img: null, game: null
       },
       {
         num: '04', title: '引河清洗奧革阿斯牛廄', source: '《書庫》2.5.5',
         body: '第五試煉：須在一天內清完三十年未清的萬頭牛廄；赫拉克勒斯開鑿堤岸引來兩條大河奔流沖刷，展現過人機智而不只靠蠻力。',
-        chars: ['雅典娜'], img: './poseidon-trident-cutout.png', game: null
+        chars: ['雅典娜'], img: null, game: null
       },
       {
         num: '05', title: '替阿特拉斯扛起蒼穹', source: '《書庫》2.5.11',
         body: '第十一試煉：為取得赫斯珀里得斯金蘋果，他暫時替泰坦阿特拉斯扛起整片天空，對方摘完想賴帳時再巧計騙回蒼穹脫身。',
-        chars: ['宙斯', '雅典娜'], img: './zeus-portrait.webp', game: null
+        chars: ['宙斯', '雅典娜'], img: null, game: null
       },
       {
         num: '06', title: '徒手降服冥府三頭犬', source: '《書庫》2.5.12',
         body: '第十二試煉：深入冥界向黑帝斯請求，在不帶任何武器的約束下徒手制伏守門巨犬刻耳柏洛斯帶回人間，完成全部十二項試煉重獲自由。',
-        chars: ['黑帝斯', '珀耳塞福涅', '赫米斯'], img: './hades-portrait.webp', game: null
+        chars: ['黑帝斯', '珀耳塞福涅', '赫米斯'], img: null, game: null
       }
     ]
   },
@@ -212,7 +214,7 @@ const CHAPTERS = [
       {
         num: '02', title: '被迫許諾取女妖頭顱', source: '《書庫》2.4.2',
         body: '塞里福斯島國王波呂德克忒斯覬覦其母，刻意設宴激怒年輕的珀耳修斯，逼他立誓去取看一眼就會石化的蛇髮女妖梅杜莎頭顱。',
-        chars: ['雅典娜'], img: './patroclus-portrait.webp', game: null
+        chars: ['雅典娜'], img: null, game: null
       },
       {
         num: '03', title: '神祇賜寶・鏡盾與翼鞋', source: '《書庫》2.4.2',
@@ -223,12 +225,12 @@ const CHAPTERS = [
         num: '04', title: '鏡影斬殺梅杜莎', source: '《書庫》2.4.2',
         body: '珀耳修斯全程只透過青銅盾的反光倒影鎖定目標避開石化目光，趁梅杜莎熟睡一刀斬下頭顱，飛馬佩加索斯隨即自其頸間躍出。',
         chars: ['雅典娜', '波賽頓'], img: null, customArt: 'shield',
-        game: { status: 'ready', name: '《鏡盾對決》', gameUrl: '' }
+        game: { status: 'planned', name: '《鏡盾對決》', gameUrl: '' }
       },
       {
         num: '05', title: '解救安德洛墨達與獻盾', source: '《書庫》2.4.3',
-        body: '歸途遇見公主安德洛墨達被綁在海崖獻祭海怪，他亮出女妖頭顱將海怪石化救下公主結為夫妻，最後把梅杜莎頭顱獻給雅典娜嵌在艾吉斯盾中央。',
-        chars: ['雅典娜', '波賽頓'], img: './aphrodite-portrait.webp', game: null
+        body: '歸途遇見公主安德洛墨達被綁在海崖獻祭海怪，他擊殺海怪、救下公主並與她成婚。完成冒險後，他將梅杜莎頭顱獻給雅典娜，女神將它置於盾面中央。',
+        chars: ['雅典娜', '波賽頓'], img: './athena-shield-photo.jpg', game: null
       }
     ]
   },
@@ -240,7 +242,7 @@ const CHAPTERS = [
       {
         num: '01', title: '舉起巨石取得父王佩劍', source: '《書庫》3.15.7',
         body: '雅典王子忒修斯成年後移開巨岩取出父王埃勾斯藏下的佩劍與涼鞋，毅然選擇險峻陸路一路清剿六大惡盜前往雅典認親。',
-        chars: ['波賽頓'], img: './hector-portrait.webp', game: null
+        chars: ['波賽頓'], img: null, game: null
       },
       {
         num: '02', title: '自請成為克里特血貢', source: '《書庫》摘要 E.1.7',
@@ -250,7 +252,7 @@ const CHAPTERS = [
       {
         num: '03', title: '阿里阿德涅的紅線球', source: '《書庫》摘要 E.1.8',
         body: '克里特公主阿里阿德涅對忒修斯一見傾心，暗中交給他一團線球，囑咐他把線頭綁在迷宮門口，斬殺怪物後便可順線走出無盡迴廊。',
-        chars: ['戴歐尼修斯'], img: './penelope-epic-cutout.png', game: null
+        chars: ['戴歐尼修斯'], img: null, game: null
       },
       {
         num: '04', title: '迷宮決戰米諾陶洛斯', source: '《書庫》摘要 E.1.9',
@@ -261,7 +263,7 @@ const CHAPTERS = [
       {
         num: '05', title: '遺忘的白帆與愛琴海', source: '《書庫》摘要 E.1.10',
         body: '返航途中忒修斯忘了把船上的黑帆換成白帆；在懸崖日夜盼望的父王埃勾斯見黑帆駛近，誤以為愛子遇難而悲痛投海，那片海從此名為「愛琴海」。',
-        chars: ['波賽頓'], img: './poseidon-trident-cutout.png', game: null
+        chars: ['波賽頓'], img: null, customArt: 'ship', game: null
       }
     ]
   },
@@ -273,7 +275,7 @@ const CHAPTERS = [
       {
         num: '01', title: '單鞋英雄與奪位考驗', source: '《書庫》1.9.16',
         body: '篡位叔父珀利阿斯忌憚「只穿一隻鞋的人」神諭；伊阿宋渡河背負化身老婦的赫拉而遺失一隻涼鞋，遭叔父派往遙遠科爾喀斯取回金羊毛。',
-        chars: ['赫拉'], img: './hera-portrait.webp', game: null
+        chars: ['赫拉'], img: null, game: null
       },
       {
         num: '02', title: '阿爾戈號英雄集結', source: '《阿爾戈船英雄紀》第 1 卷',
@@ -283,17 +285,17 @@ const CHAPTERS = [
       {
         num: '03', title: '美狄亞魔藥與龍牙武士', source: '《書庫》1.9.23',
         body: '赫拉與阿芙蘿黛蒂讓科爾喀斯公主美狄亞愛上伊阿宋；她贈予防火魔藥助他馴服噴火銅牛、耕地播下龍牙，並投石引誘出土武士自相殘殺。',
-        chars: ['赫拉', '阿芙蘿黛蒂', '阿瑞斯'], img: './ares-portrait.webp', game: null
+        chars: ['赫拉', '阿芙蘿黛蒂', '阿瑞斯'], img: null, game: null
       },
       {
         num: '04', title: '催眠巨龍奪取金羊毛', source: '《書庫》1.9.23',
         body: '美狄亞以魔藥與催眠歌聲讓永不闔眼的守護巨龍沉睡，伊阿宋順利從聖林樹梢取下閃耀的金羊毛，兩人連夜乘阿爾戈號突圍逃離。',
-        chars: ['赫拉', '雅典娜'], img: './odysseus-portrait.webp', game: null
+        chars: ['赫拉', '雅典娜'], img: null, game: null
       },
       {
         num: '05', title: '背棄誓言與美狄亞復仇', source: '歐里庇得斯《美狄亞》',
         body: '多年後伊阿宋為貪圖王位背棄美狄亞改娶科林斯公主，激起美狄亞毀滅性的復仇；失去一切的伊阿宋最終在腐朽的阿爾戈船頭下孤獨終老。',
-        chars: ['赫拉'], img: './aphrodite-portrait.webp', game: null
+        chars: ['赫拉'], img: null, game: null
       }
     ]
   },
@@ -320,11 +322,68 @@ const CHAPTERS = [
       {
         num: '04', title: '最後一步的回眸', source: '維吉爾《農事詩》4／《變形記》10',
         body: '眼看陽光就在眼前，俄耳甫斯因聽不見亡靈的腳步聲而心急回頭確認；只差一步之遙，歐律狄刻留下一聲輕嘆便化為霧影二度永別。',
-        chars: ['黑帝斯', '赫米斯'], img: './apollo-versailles.webp', game: null
+        chars: ['黑帝斯', '赫米斯'], img: null, game: null
       }
     ]
   }
 ];
+
+// Complete the twelve labors and keep the Odyssey in voyage order.
+const heracles = CHAPTERS.find(chapter => chapter.id === 'heracles');
+const existingLabors = heracles.events;
+const labor = (title, number, body, chars = []) => ({
+  title, source: '《書庫》2.5.' + number, body, chars, img: null, game: null
+});
+heracles.events = [
+  existingLabors[0], existingLabors[1], existingLabors[2],
+  labor('捕捉刻律涅牝鹿', 3, '追逐阿耳忒彌斯的神鹿整整一年，最後活捉牠並帶回歐律斯透斯面前。', ['阿耳忒彌斯']),
+  labor('活捉厄律曼托斯野豬', 4, '把兇猛的野豬追入深雪，捆住後活著帶回。'),
+  existingLabors[3],
+  labor('驅逐斯廷法利斯怪鳥', 6, '雅典娜提供銅製響器，赫拉克勒斯驚動湖邊的怪鳥，再以弓箭驅逐牠們。', ['雅典娜']),
+  labor('捕捉克里特公牛', 7, '前往克里特島制服公牛，並將牠活著帶回希臘。', ['波賽頓']),
+  labor('取得狄俄墨得斯的牝馬', 8, '前往色雷斯奪取以人肉為食的馬群，將其交給歐律斯透斯。'),
+  labor('取得希波呂忒的腰帶', 9, '航向亞馬遜人的國度，因赫拉從中挑撥而爆發戰鬥，最後取得女王的腰帶。', ['赫拉']),
+  labor('帶回革律翁的牛群', 10, '遠赴西方擊敗革律翁，將牛群一路趕回希臘。'),
+  existingLabors[4], existingLabors[5],
+].map((event,index) => ({...event, num: String(index + 1).padStart(2,'0')}));
+const odyssey = CHAPTERS.find(chapter => chapter.id === 'odyssey');
+odyssey.events = voyageEvents(odyssey.events);
+
+// The explorer uses the same, current event records as the timeline.
+function eventRouteId(event) {
+  return event.num === '木馬' ? 'trojan-horse' : event.num;
+}
+
+export function timelineExplorerEvents() {
+  return CHAPTERS.flatMap(chapter => chapter.events.map((event,index) => ({
+    chapterId:chapter.id,
+    chapterTitle:chapter.title,
+    eventId:eventRouteId(event),
+    index,
+    title:event.title,
+    source:event.source,
+    chars:event.chars,
+    game:event.game,
+    place:event.place,
+    href:`#timeline/${chapter.id}/${encodeURIComponent(eventRouteId(event))}`
+  })));
+}
+
+function sourceHref(source) {
+  const prefix = 'https://www.theoi.com/Text/';
+  const homer = source.match(/《(伊利亞德|奧德賽)》第\s*(\d+)/);
+  if (homer) return prefix + 'Homer' + (homer[1] === '伊利亞德' ? 'Iliad' : 'Odyssey') + homer[2] + '.html';
+  if (source.includes('《奧德賽》')) return prefix + 'HomerOdyssey8.html';
+  if (source.includes('《書庫》摘要')) return prefix + 'ApollodorusE.html';
+  const library = source.match(/《書庫》\s*(\d+)/);
+  if (library) return prefix + 'Apollodorus' + library[1] + '.html';
+  if (source.includes('《神譜》')) return prefix + 'HesiodTheogony.html';
+  if (source.includes('《工作與時日》')) return prefix + 'HesiodWorksDays.html';
+  if (source.includes('《變形記》')) return prefix + 'OvidMetamorphoses10.html';
+  if (source.includes('《阿爾戈船英雄紀》')) return prefix + 'ApolloniusRhodius1.html';
+  if (source.includes('《美狄亞》')) return 'https://classics.mit.edu/Euripides/medea.html';
+  return 'https://www.theoi.com/Library.html';
+}
 
 function haloSVG(size = 102, color = '#245464') {
   let rays = '';
@@ -335,6 +394,28 @@ function haloSVG(size = 102, color = '#245464') {
   return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><g stroke="${color}" stroke-width="0.95" opacity="0.65">${rays}</g></svg>`;
 }
 
+function eventArtLabel(path) {
+  const subjects = {
+    './zeus-portrait.webp': '相關人物 · 宙斯',
+    './athena-portrait.webp': '相關人物 · 雅典娜',
+    './poseidon-trident-cutout.png': '相關人物 · 波賽頓',
+    './aphrodite-portrait.webp': '相關人物 · 阿芙蘿黛蒂',
+    './achilles-portrait.webp': '相關人物 · 阿基里斯',
+    './hector-portrait.webp': '相關人物 · 赫克托耳',
+    './patroclus-portrait.webp': '相關人物 · 帕特羅克洛斯',
+    './hermes-statue-cutout.png': '相關人物 · 赫米斯',
+    './telemachus-relation.png': '相關人物 · 忒勒瑪科斯',
+    './polyphemus-relation.png': '相關人物 · 波呂斐摩斯',
+    './circe-relation.png': '相關人物 · 喀耳刻',
+    './hades-portrait.webp': '相關人物 · 黑帝斯',
+    './odysseus-portrait.webp': '相關人物 · 奧德修斯',
+    './penelope-epic-cutout.png': '相關人物 · 潘妮洛佩',
+    './hera-portrait.webp': '相關人物 · 赫拉',
+    './persephone-portrait.webp': '相關人物 · 珀耳塞福涅',
+    './athena-shield-photo.jpg': '相關器物 · 艾吉斯盾'
+  };
+  return subjects[path] || '相關圖像';
+}
 function customArtSVG(kind) {
   if (kind === 'horse') {
     return `<svg viewBox="0 0 180 135" class="tl-statue tl-emblem is-wide" aria-hidden="true"><path d="M40 112 V66 L72 46 L102 18 L122 28 L108 48 L148 48 L158 112 M64 112 V78 M128 112 V78" fill="#181716" stroke="#181716" stroke-width="2" stroke-linejoin="round"/><circle cx="52" cy="120" r="8" fill="#f3f6f9" stroke="#181716" stroke-width="3"/><circle cx="144" cy="120" r="8" fill="#f3f6f9" stroke="#181716" stroke-width="3"/></svg>`;
@@ -356,41 +437,33 @@ function customArtSVG(kind) {
 
 export function timelineBooks(_books) {
   const totalEvents = CHAPTERS.reduce((sum, ch) => sum + ch.events.length, 0);
-  return `<section class="timeline-books tl-aegean-root" aria-labelledby="timeline-title">
+  return `<section class="timeline-books tl-aegean-root" aria-label="時間線">
     <div class="tl-shell">
       <aside class="tl-sidebar" aria-label="神話篇章選單">
         <div class="tl-sidebar-top">
-          <div class="tl-sidebar-head">
-            <span class="tl-latin">CHRONOLOGY</span>
-            <div class="tl-sidebar-title-row">
-              <h1 id="timeline-title">時間線</h1>
-              <span class="tl-latin tl-count">${CHAPTERS.length} STORIES</span>
-            </div>
-          </div>
-
           <div class="tl-nav-groups">
             <div class="tl-group">
-              <span class="tl-group-label">神話紀元・創世與眾神</span>
               <div class="tl-group-list" data-rail-group="gods"></div>
             </div>
             <div class="tl-group">
-              <span class="tl-group-label">荷馬史詩・特洛伊系列（連貫）</span>
-              <div class="tl-group-list has-thread" data-rail-group="troy"></div>
+              <span class="tl-group-label">荷馬史詩・特洛伊系列</span>
+              <div class="tl-group-list" data-rail-group="troy"></div>
             </div>
             <div class="tl-group">
-              <span class="tl-group-label">英雄時代・獨立神話（互不混排）</span>
+              <span class="tl-group-label">英雄時代・獨立神話</span>
               <div class="tl-group-list" data-rail-group="heroes"></div>
             </div>
           </div>
         </div>
 
         <div class="tl-sidebar-foot" aria-hidden="true">
-          <span><i class="tl-legend-dot"></i>含可玩關卡</span>
+          <span><i class="tl-legend-dot"></i>含遊戲章節</span>
           <span>共 ${totalEvents} 幕</span>
         </div>
       </aside>
 
       <div class="tl-main">
+        <div class="myths-tl-progress" aria-hidden="true"><div class="myths-tl-progress-bar"></div></div>
         <div class="tl-stage-head">
           <div>
             <div class="tl-stage-meta">
@@ -405,14 +478,10 @@ export function timelineBooks(_books) {
               <p data-stage-sub></p>
             </div>
           </div>
-          <div class="tl-pan-bar">
-            <button type="button" data-pan="-320" aria-label="往左捲動">←</button>
-            <span class="tl-pan-hint">拖曳、滾輪或點擊事件</span>
-            <button type="button" data-pan="320" aria-label="往右捲動">→</button>
-          </div>
+          <p class="tl-pan-hint" data-pan-hint hidden>拖曳或滾輪橫向瀏覽</p>
         </div>
 
-        <div class="tl-viewport" data-tl-viewport tabindex="0" role="region" aria-label="橫向時間軸畫布">
+        <div class="tl-viewport" data-tl-viewport tabindex="0" role="region" aria-label="事件時間軸">
           <div data-tl-host></div>
         </div>
 
@@ -425,7 +494,6 @@ export function timelineBooks(_books) {
               <span class="tl-slip-source" data-slip-source></span>
             </div>
             <p class="tl-slip-body" data-slip-body></p>
-            <div class="tl-canon-compare" data-slip-compare hidden></div>
             <div class="tl-slip-chars" data-slip-chars></div>
           </div>
           <div class="tl-slip-action" data-slip-action></div>
@@ -443,24 +511,29 @@ export function timelineBooks(_books) {
           </div>
           <button type="button" class="tl-modal-close" data-modal-close>← 返回原事件</button>
         </div>
-        <div class="tl-modal-compare" data-modal-compare hidden></div>
         <div class="tl-modal-stage" data-modal-stage></div>
       </div>
     </div>
   </section>`;
 }
 
-export function bindTimelineBooks(root) {
+export function bindTimelineBooks(root, chapterId, eventId) {
   if (!root || root.dataset.tlBound === '1') return;
   root.dataset.tlBound = '1';
 
   const viewport = root.querySelector('[data-tl-viewport]');
   const host = root.querySelector('[data-tl-host]');
   const modal = root.querySelector('[data-tl-modal]');
-  const modalCompare = root.querySelector('[data-modal-compare]');
   const modalStage = root.querySelector('[data-modal-stage]');
   const modalName = root.querySelector('[data-modal-name]');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const panHint = root.querySelector('[data-pan-hint]');
+  const canPan = () => !viewport.classList.contains('is-voyage') && viewport.scrollWidth > viewport.clientWidth + 1;
+  function updatePanHint() {
+    panHint.hidden = !canPan();
+    viewport.classList.toggle('is-pannable', !panHint.hidden);
+    viewport.tabIndex = panHint.hidden ? -1 : 0;
+  }
 
   let activeChapterId = 'gods';
   let activeEventIdx = 0;
@@ -469,27 +542,15 @@ export function bindTimelineBooks(root) {
     return CHAPTERS.find(c => c.id === activeChapterId) || CHAPTERS[0];
   }
 
-  function openModal(game, ev) {
+  function openModal(game) {
     modalName.textContent = game.name;
-    if (modalCompare) {
-      if (ev?.canonNote && ev?.gameNote) {
-        modalCompare.hidden = false;
-        modalCompare.innerHTML = `
-          <div><b>史詩原典</b><span>${ev.canonNote}</span></div>
-          <div><b>遊戲改編</b><span>${ev.gameNote}</span></div>
-        `;
-      } else {
-        modalCompare.hidden = true;
-        modalCompare.innerHTML = '';
-      }
-    }
     if (game.gameUrl) {
       modalStage.innerHTML = `<iframe src="${game.gameUrl}" title="${game.name}" class="tl-game-iframe" allowfullscreen></iframe>`;
     } else {
       modalStage.innerHTML = `<div class="tl-modal-placeholder">
         <span class="tl-latin">EMBEDDED 16:9 IFRAME SLOT</span>
         <h3>未來此處直接載入 ${game.name}</h3>
-        <p>小遊戲完成後只需在 <code>timeline-books.js</code> 對應事件填入 <code>gameUrl</code>，此處就會以 16:9 <code>&lt;iframe&gt;</code> 載入，點右上「← 返回原事件」即可回到本節點。</p>
+        <p>小遊戲完成後只需在 <code>timeline-books.js</code> 對應事件填入 <code>gameUrl</code>，此處就會以 16:9 <code>&lt;iframe&gt;</code> 載入，關閉後回到原事件節點。</p>
       </div>`;
     }
     modal.hidden = false;
@@ -498,26 +559,20 @@ export function bindTimelineBooks(root) {
   function closeModal() {
     modal.hidden = true;
     modalStage.innerHTML = '';
-    if (modalCompare) {
-      modalCompare.hidden = true;
-      modalCompare.innerHTML = '';
-    }
   }
 
   function renderRail() {
-    const renderGroup = (groupKey, withDot) => {
+    const renderGroup = (groupKey) => {
       const container = root.querySelector(`[data-rail-group="${groupKey}"]`);
       if (!container) return;
       container.innerHTML = CHAPTERS.filter(c => c.group === groupKey).map(ch => {
         const active = ch.id === activeChapterId;
-        const hasGame = ch.events.some(e => e.game && e.game.status === 'ready');
-        return `<button type="button" class="tl-nav-btn${withDot ? ' is-threaded' : ''}" data-select-chapter="${ch.id}" aria-selected="${active}">
-          ${withDot ? '<span class="tl-thread-dot" aria-hidden="true"></span>' : '<span class="tl-nav-dash" aria-hidden="true"></span>'}
+        const hasGame = ch.events.some(e => e.game);
+        return `<button type="button" class="tl-nav-btn" data-select-chapter="${ch.id}" aria-pressed="${active}">
           <span class="tl-nav-row">
             <span class="tl-nav-name">
-              <em class="tl-nav-code">${ch.code}</em>
               <strong>${ch.title}</strong>
-              ${hasGame ? '<i class="tl-nav-game" title="內含可遊玩關卡"></i>' : ''}
+              ${hasGame ? '<i class="tl-nav-game" title="含遊戲預留"></i>' : ''}
             </span>
             <span class="tl-nav-len">${ch.events.length}</span>
           </span>
@@ -525,34 +580,21 @@ export function bindTimelineBooks(root) {
       }).join('');
     };
 
-    renderGroup('gods', false);
-    renderGroup('troy', true);
-    renderGroup('heroes', false);
+    renderGroup('gods');
+    renderGroup('troy');
+    renderGroup('heroes');
   }
 
   function renderSlip() {
     const ch = getChapter();
     const ev = ch.events[activeEventIdx];
     if (!ev) return;
+    updateTimelineProgress(root,activeEventIdx,ch.events.length);
 
     root.querySelector('[data-slip-code]').textContent = `${ch.title} · ${ev.num}`;
     root.querySelector('[data-slip-title]').textContent = ev.title;
-    root.querySelector('[data-slip-source]').textContent = ev.source;
+    root.querySelector('[data-slip-source]').innerHTML = `<a href="${sourceHref(ev.source)}" target="_blank" rel="noopener noreferrer">${ev.source}</a>`;
     root.querySelector('[data-slip-body]').textContent = ev.body;
-
-    const compareEl = root.querySelector('[data-slip-compare]');
-    if (compareEl) {
-      if (ev.canonNote && ev.gameNote) {
-        compareEl.hidden = false;
-        compareEl.innerHTML = `
-          <div class="tl-compare-box is-canon"><strong>原典記載</strong><span>${ev.canonNote}</span></div>
-          <div class="tl-compare-box is-game"><strong>遊戲改編</strong><span>${ev.gameNote}</span></div>
-        `;
-      } else {
-        compareEl.hidden = true;
-        compareEl.innerHTML = '';
-      }
-    }
 
     const charsEl = root.querySelector('[data-slip-chars]');
     charsEl.innerHTML = ev.chars.length
@@ -563,11 +605,13 @@ export function bindTimelineBooks(root) {
       : '';
 
     const actionEl = root.querySelector('[data-slip-action]');
-    if (ev.game && ev.game.status === 'ready') {
-      actionEl.innerHTML = `<button type="button" class="tl-btn-play" data-launch-game>▶ 開始遊玩 ${ev.game.name}</button>`;
+    let gameAction = '';
+    if (ev.game && ev.game.status === 'ready' && ev.game.gameUrl) {
+      gameAction = `<button type="button" class="tl-btn-play" data-launch-game>▶ 開始遊玩 ${ev.game.name}</button>`;
     } else if (ev.game && ev.game.status === 'planned') {
-      actionEl.innerHTML = `<span class="tl-tag-planned">◇ 預留遊戲槽：${ev.game.name}</span>`;
-    } else if (activeEventIdx < ch.events.length - 1) {
+      gameAction = `<span class="tl-tag-planned">${ev.game.name} · 尚未開放</span>`;
+    }
+    if (activeEventIdx < ch.events.length - 1) {
       const nextEv = ch.events[activeEventIdx + 1];
       actionEl.innerHTML = `<button type="button" class="tl-btn-next" data-jump-event="${activeEventIdx + 1}">下一幕：${nextEv.title} →</button>`;
     } else if (ch.linkedNextId) {
@@ -576,6 +620,7 @@ export function bindTimelineBooks(root) {
     } else {
       actionEl.innerHTML = `<span class="tl-end-note">本篇最終幕 · 可從左欄切換其他神話</span>`;
     }
+    actionEl.insertAdjacentHTML('afterbegin', gameAction);
   }
 
   function renderStage() {
@@ -584,65 +629,63 @@ export function bindTimelineBooks(root) {
     root.querySelector('[data-stage-badge]').textContent = ch.badge;
     root.querySelector('[data-stage-count]').textContent = `${String(ch.events.length).padStart(2, '0')} EVENTS`;
     root.querySelector('[data-stage-title]').textContent = ch.title;
-    root.querySelector('[data-stage-sub]').textContent = ch.sub;
+    const subtitle = root.querySelector('[data-stage-sub]');
+    if (subtitle.textContent !== ch.sub) {
+      subtitle.textContent = ch.sub;
+      playInkReveal(subtitle);
+    }
 
-    const motifs = ['halo', 'disc', 'disc-halo'];
-    const heights = [164, 152, 160, 168, 150];
+    viewport.classList.toggle('is-voyage', ch.id === 'odyssey');
+    if (ch.id === 'odyssey') {
+      host.innerHTML = renderOdysseyRoute(ch.events, activeEventIdx);
+      updatePanHint();
+      renderSlip();
+      return;
+    }
+
 
     const cardsHtml = ch.events.map((ev, idx) => {
       const isTop = idx % 2 === 0;
       const isActive = idx === activeEventIdx;
-      const isPlayable = ev.game && ev.game.status === 'ready';
+      const isPlayable = ev.game && ev.game.status === 'ready' && Boolean(ev.game.gameUrl);
       const isPlanned = ev.game && ev.game.status === 'planned';
-      const motif = isPlayable ? 'disc-big' : motifs[idx % motifs.length];
-      const h = heights[idx % heights.length];
 
-      let backdrop = '';
-      if (motif === 'halo') backdrop = `<div class="tl-motif-halo">${haloSVG(102, '#245464')}</div>`;
-      else if (motif === 'disc') backdrop = `<div class="tl-motif-disc"></div>`;
-      else if (motif === 'disc-halo') backdrop = `<div class="tl-motif-halo">${haloSVG(94, '#b88635')}</div><div class="tl-motif-disc is-sub"></div>`;
-      else backdrop = `<div class="tl-motif-disc is-big"></div>`;
 
       let visual = '';
       if (ev.img) {
-        visual = `<img src="${ev.img}" alt="${ev.title}" class="tl-statue" style="height:${h}px">`;
+        const caption = eventArtLabel(ev.img);
+        visual = `<img src="${ev.img}" alt="${caption}" class="tl-statue"><span class="tl-art-caption">${caption}</span>`;
       } else if (ev.customArt) {
         visual = customArtSVG(ev.customArt);
       } else {
-        visual = `<div class="tl-text-tile"><span>${ev.num}</span><strong>${ev.title}</strong></div>`;
+        visual = `<p class="tl-event-preview">${ev.body}</p>`;
       }
 
       const badge = isPlayable
         ? `<button type="button" class="tl-play-badge" data-play-idx="${idx}" aria-label="開始遊玩 ${ev.game.name}"><span>▶</span></button>`
-        : (isPlanned ? `<span class="tl-planned-badge" title="預留遊戲槽">▶</span>` : '');
+        : '';
 
-      return `<article class="tl-card ${isTop ? 'pos-top' : 'pos-bottom'}${isActive ? ' is-active' : ''}${isPlayable ? ' is-playable' : ''}" data-slot-idx="${idx}" tabindex="0">
+      return `<article class="tl-card ${isTop ? 'pos-top' : 'pos-bottom'}${isActive ? ' is-active' : ''}${isPlayable ? ' is-playable' : ''}${ev.game ? ' has-game' : ''}" data-card-idx="${idx}">
         <span class="tl-stem" aria-hidden="true"></span>
         <span class="tl-dot" aria-hidden="true"></span>
         <div class="tl-card-inner">
           <span class="tl-card-num" aria-hidden="true">${ev.num}</span>
           <div class="tl-card-art">
-            ${backdrop}
             ${visual}
             ${badge}
           </div>
-          <div class="tl-card-label">
-            <h3>${ev.title}</h3>
-            <small>${isPlayable ? `▶ 可遊玩 · ${ev.game.name}` : ev.source}</small>
-          </div>
+          <button type="button" class="tl-card-label" data-slot-idx="${idx}" aria-pressed="${isActive}" aria-label="查看事件：${ev.title}">
+            <strong>${ev.title}</strong>
+            <small>${ev.source}</small><span class="tl-card-view">${isActive?'正在查看':'查看事件'} <b aria-hidden="true">›</b></span>
+          </button>
+          ${isPlanned ? `<span class="tl-static-game">遊戲尚未開放 · ${ev.game.name}</span>` : ''}
         </div>
       </article>`;
     }).join('');
 
-    const nextCh = ch.linkedNextId ? CHAPTERS.find(c => c.id === ch.linkedNextId) : null;
-    const bridgeHtml = nextCh
-      ? `<div class="tl-bridge">
-          <span class="tl-latin">NEXT CHAPTER</span>
-          <button type="button" data-select-chapter="${nextCh.id}">接續：${nextCh.title} →</button>
-        </div>`
-      : '';
-
-    host.innerHTML = `<div class="tl-track">${cardsHtml}${bridgeHtml}</div>`;
+    host.innerHTML = `<div class="tl-track">${cardsHtml}</div>`;
+    updatePanHint();
+    animateTimeline(host);
     renderSlip();
   }
 
@@ -654,15 +697,34 @@ export function bindTimelineBooks(root) {
     viewport.scrollLeft = 0;
   }
 
-  function selectEvent(idx, scroll = false) {
+  function selectEvent(idx, reveal = false) {
+    const ch = getChapter();
+    if (idx < 0 || idx >= ch.events.length) return;
     activeEventIdx = idx;
+    if (ch.id === 'odyssey') {
+      const panel = host.querySelector('[data-route-panel]');
+      if (!panel.querySelector(`[data-slot-idx="${idx}"]`)) {
+        panel.innerHTML = renderOdysseyRouteList(ch.events,idx);
+      }
+    }
     host.querySelectorAll('[data-slot-idx]').forEach(el => {
-      el.classList.toggle('is-active', Number(el.dataset.slotIdx) === idx);
+      const active = Number(el.dataset.slotIdx) === idx;
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-pressed', String(active));
+      const label = el.querySelector('.tl-card-view');
+      if (label) label.innerHTML = `${active?'正在查看':'查看事件'} <b aria-hidden="true">›</b>`;
     });
+    host.querySelectorAll('[data-card-idx]').forEach(el => el.classList.toggle('is-active', Number(el.dataset.cardIdx) === idx));
     renderSlip();
-    if (scroll) {
-      const el = host.querySelector(`[data-slot-idx="${idx}"]`);
-      el?.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', inline: 'center', block: 'nearest' });
+    if (reveal && canPan()) {
+      const card = host.querySelector(`[data-card-idx="${idx}"]`);
+      if (card) {
+        const bounds = card.getBoundingClientRect();
+        const visible = viewport.getBoundingClientRect();
+        if (bounds.left < visible.left || bounds.right > visible.right) {
+          viewport.scrollBy({left:bounds.left-visible.left-(viewport.clientWidth-bounds.width)/2,behavior:motionPreference.matches||reveal==='immediate'?'instant':'smooth'});
+        }
+      }
     }
   }
 
@@ -670,24 +732,18 @@ export function bindTimelineBooks(root) {
     const chBtn = event.target.closest('[data-select-chapter]');
     if (chBtn) { selectChapter(chBtn.dataset.selectChapter); return; }
 
-    const panBtn = event.target.closest('[data-pan]');
-    if (panBtn) {
-      viewport.scrollBy({ left: Number(panBtn.dataset.pan), behavior: reduced.matches ? 'instant' : 'smooth' });
-      return;
-    }
-
     const playBtn = event.target.closest('[data-play-idx]');
     if (playBtn) {
       const idx = Number(playBtn.dataset.playIdx);
       selectEvent(idx);
       const ev = getChapter().events[idx];
-      if (ev?.game) openModal(ev.game, ev);
+      if (ev?.game) openModal(ev.game);
       return;
     }
 
     if (event.target.closest('[data-launch-game]')) {
       const ev = getChapter().events[activeEventIdx];
-      if (ev?.game) openModal(ev.game, ev);
+      if (ev?.game) openModal(ev.game);
       return;
     }
 
@@ -697,7 +753,7 @@ export function bindTimelineBooks(root) {
     }
 
     const jumpBtn = event.target.closest('[data-jump-event]');
-    if (jumpBtn) { selectEvent(Number(jumpBtn.dataset.jumpEvent), true); return; }
+    if (jumpBtn) { selectEvent(Number(jumpBtn.dataset.jumpEvent),true); return; }
 
     const slot = event.target.closest('[data-slot-idx]');
     if (slot) { selectEvent(Number(slot.dataset.slotIdx)); }
@@ -706,100 +762,74 @@ export function bindTimelineBooks(root) {
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !modal.hidden) { closeModal(); return; }
     const slot = event.target.closest('[data-slot-idx]');
-    if (slot && (event.key === 'Enter' || event.key === ' ')) {
+    if (slot && !event.target.closest('button, a') && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       selectEvent(Number(slot.dataset.slotIdx));
     }
   });
 
-  viewport.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    viewport.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * 320, behavior: reduced.matches ? 'instant' : 'smooth' });
-  });
-
   viewport.addEventListener('wheel', event => {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-      event.preventDefault();
-      viewport.scrollLeft += event.deltaY * 1.15;
-    }
-  }, { passive: false });
+    if (event.ctrlKey || !canPan()) return;
+    const delta = Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
+    const unit = event.deltaMode===1?16:event.deltaMode===2?viewport.clientWidth:1;
+    const target = Math.max(0,Math.min(viewport.scrollWidth-viewport.clientWidth,viewport.scrollLeft+delta*unit));
+    if (Math.abs(target-viewport.scrollLeft)<.5) return;
+    event.preventDefault();
+    viewport.scrollLeft=target;
+  }, {passive:false});
 
   let drag = null;
   let suppressClick = false;
   viewport.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('button, a')) return;
-    suppressClick = false;
-    drag = { id: event.pointerId, x: event.clientX, left: viewport.scrollLeft, moved: false };
+    if (!canPan() || event.pointerType!=='mouse' || event.button!==0) return;
+    suppressClick=false;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,moved:false};
   });
   viewport.addEventListener('pointermove', event => {
-    if (!drag || event.pointerId !== drag.id || !event.buttons) return;
-    const dx = event.clientX - drag.x;
-    if (!drag.moved && Math.abs(dx) > 6) {
-      drag.moved = true;
+    if (!drag || event.pointerId!==drag.id || !event.buttons) return;
+    const dx=event.clientX-drag.x;
+    if (!drag.moved && Math.abs(dx)>6 && Math.abs(dx)>=Math.abs(event.clientY-drag.y)) {
+      drag.moved=true;
       viewport.setPointerCapture(event.pointerId);
       viewport.classList.add('is-dragging');
     }
-    if (drag.moved) viewport.scrollLeft = drag.left - dx;
+    if (drag.moved) {
+      event.preventDefault();
+      viewport.scrollLeft=drag.left-dx;
+    }
   });
-  function endDrag(event) {
-    if (!drag || event.pointerId !== drag.id) return;
-    suppressClick = drag.moved;
-    drag = null;
+  function finishDrag(event) {
+    if (!drag || event.pointerId!==drag.id) return;
+    suppressClick=drag.moved;
+    drag=null;
     viewport.classList.remove('is-dragging');
   }
-  viewport.addEventListener('pointerup', endDrag);
-  viewport.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('pointerup',finishDrag);
+  viewport.addEventListener('pointercancel',finishDrag);
+  viewport.addEventListener('lostpointercapture',finishDrag);
+  viewport.addEventListener('pointerleave', event => {if(drag&&!drag.moved)finishDrag(event)});
   viewport.addEventListener('click', event => {
-    if (suppressClick && event.detail !== 0) {
+    if (suppressClick && event.detail!==0) {
       event.preventDefault();
       event.stopPropagation();
     }
-    suppressClick = false;
-  }, true);
-
-  function resolveDeepLinkFromHash() {
-    const raw = decodeURIComponent(location.hash.slice(1));
-    if (!raw.startsWith('timeline/')) return false;
-    const parts = raw.split('/').slice(1).filter(Boolean);
-    const chId = parts[0];
-    const evKey = parts[1];
-    const ch = CHAPTERS.find(c => c.id === chId);
-    if (!ch) return false;
-
-    let targetIdx = 0;
-    if (evKey) {
-      const bySlugOrNum = ch.events.findIndex(
-        e => e.slug === evKey || e.num === evKey || e.num === String(evKey).padStart(2, '0')
-      );
-      if (bySlugOrNum >= 0) {
-        targetIdx = bySlugOrNum;
-      } else if (/^\d+$/.test(evKey)) {
-        targetIdx = Math.max(0, Math.min(ch.events.length - 1, Number(evKey) - 1));
-      }
-    }
-
-    activeChapterId = ch.id;
-    activeEventIdx = targetIdx;
-    renderRail();
-    renderStage();
-    requestAnimationFrame(() => selectEvent(targetIdx, true));
-    return true;
-  }
-
-  window.addEventListener('hashchange', () => {
-    if (!root.isConnected) return;
-    resolveDeepLinkFromHash();
+    suppressClick=false;
+  },true);
+  viewport.addEventListener('dragstart',event=>{if(canPan())event.preventDefault()});
+  viewport.addEventListener('keydown',event=>{
+    if(!canPan() || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    viewport.scrollBy({left:(event.key==='ArrowRight'?1:-1)*viewport.clientWidth*.65,behavior:motionPreference.matches?'instant':'smooth'});
   });
 
-  window.addEventListener('message', event => {
-    if (!root.isConnected) return;
-    if (event.data?.type === 'myths-game-return' && !modal.hidden) {
-      closeModal();
-    }
+  const observer = new ResizeObserver(() => {
+    if (!root.isConnected) { observer.disconnect(); return; }
+    updatePanHint();
   });
+  observer.observe(viewport);
 
-  if (!resolveDeepLinkFromHash()) {
-    selectChapter('gods');
-  }
+  const chapter = CHAPTERS.find(item => item.id === chapterId) || CHAPTERS[0];
+  selectChapter(chapter.id);
+  const eventIndex = chapter.events.findIndex(event => eventRouteId(event) === eventId);
+  if (eventIndex >= 0) selectEvent(eventIndex,'immediate');
 }

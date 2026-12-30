@@ -1,3 +1,6 @@
+import {WARDROBE_SLUGS,getCharactersForGarment} from './myth-graph.js?v=171';
+import {people} from './data.js?v=171';
+
 const items = [
       {
         num: '01 / 06',
@@ -182,6 +185,7 @@ const items = [
     ];
 
 
+export const wardrobeGarments=items.map((item,index)=>({id:WARDROBE_SLUGS[index],latin:item.latin,zh:item.zh,img:item.img,credit:item.credit}));
 const garmentNames = ['Peplos','Ionic Chiton','Himation（男）','Himation（女）','Exomis','Chlamys'];
 const colors = [
   ['原色亞麻','#efe8d8','日常底色'],
@@ -210,6 +214,9 @@ export const wardrobeSources=[
 ];
 function garmentHero(index){
   const d=items[index];
+  const linked=getCharactersForGarment(WARDROBE_SLUGS[index],people);
+  const otherReferences=d.gods.split('、').filter(name=>!linked.some(character=>character.name===name));
+  const characterLinks=linked.map(character=>`<a href="#character/${character.id}/explore/wardrobe">${character.name} →</a>`).join('');
   return `<section class="wardrobe-hero" aria-label="${d.zh}">
     <div class="wardrobe-display" lang="en">${d.latin}</div>
     <div class="wardrobe-hero-grid">
@@ -222,7 +229,7 @@ function garmentHero(index){
         <div class="wardrobe-instructions"><h2>手把手 3 步驟怎麼穿</h2><p>棕色線＝翻折／固定／繞行方向</p>
           <div class="wardrobe-steps">${d.steps.map(step=>`<article><div class="wardrobe-drawing">${step.svg}</div><h3>${step.title}</h3><p>${step.note}</p></article>`).join('')}</div>
         </div>
-        <dl class="wardrobe-quick"><div><dt>代表神祇</dt><dd>${d.gods}</dd></div><div><dt>畫圖抓重點</dt><dd>${d.draw}</dd></div></dl>
+        <dl class="wardrobe-quick"><div><dt>代表角色與造型參考</dt><dd><div class="wardrobe-char-links">${characterLinks}${otherReferences.length?`<span>${otherReferences.join('、')}</span>`:''}</div></dd></div><div><dt>畫圖抓重點</dt><dd>${d.draw}</dd></div></dl>
         <div class="wardrobe-paging"><button type="button" data-garment-move="-1">← 上一款</button><button type="button" data-garment-move="1">下一款 →</button></div>
       </div>
     </div>
@@ -252,22 +259,25 @@ export function wardrobe(){
     </section>
   </div></div>`;
 }
-export function bindWardrobe(root){
+export function bindWardrobe(root,initialSlug){
   if(!root)return;
   let active=0;
   const hero=root.querySelector('[data-garment-hero]');
   const selectors=[...root.querySelectorAll('[data-garment-index]')];
-  function select(index){
+  function select(index,updateHash=false){
     active=(index+items.length)%items.length;
     hero.innerHTML=garmentHero(active);
     for(const button of selectors)button.setAttribute('aria-pressed',String(Number(button.dataset.garmentIndex)===active));
+    if(updateHash)history.replaceState(history.state,'','#wardrobe/'+WARDROBE_SLUGS[active]);
   }
+  const initialIndex=WARDROBE_SLUGS.indexOf(initialSlug);
+  if(initialIndex>=0)select(initialIndex);
   root.addEventListener('click',event=>{
     const choice=event.target.closest('[data-garment-index]');
     const move=event.target.closest('[data-garment-move]');
     const section=event.target.closest('[data-wardrobe-section]');
-    if(choice)select(Number(choice.dataset.garmentIndex));
-    if(move){const delta=Number(move.dataset.garmentMove);select(active+delta);hero.querySelector('[data-garment-move="'+delta+'"]').focus({preventScroll:true});}
+    if(choice)select(Number(choice.dataset.garmentIndex),true);
+    if(move){const delta=Number(move.dataset.garmentMove);select(active+delta,true);hero.querySelector('[data-garment-move="'+delta+'"]').focus({preventScroll:true});}
     if(section){event.preventDefault();document.getElementById(section.dataset.wardrobeSection)?.scrollIntoView({block:'start',behavior:'smooth'});}
   });
 }

@@ -41,6 +41,7 @@ export const people=[
 ['patroclus','帕特羅克洛斯','Patroclus',[1],'阿基里斯最親近的戰友。他穿上阿基里斯的盔甲出戰，原本要救援被逼到船邊的希臘聯軍。',[[1,16]]],
 ['agamemnon','阿伽門農','Agamemnon',[1],'希臘聯軍的統帥。他奪走阿基里斯的戰俘布里塞伊絲，引發史詩開篇的衝突。',[[1,1]]],
 ['odysseus','奧德修斯','Odysseus',[1,2],'伊薩卡的國王。特洛伊戰爭後，他在海上漂泊多年，返家後化裝成乞丐，觀察宮中的求婚者。',[[2,1],[2,9],[2,16]]],
+['eurylochus','歐律洛科斯','Eurylochus',[2],'奧德修斯的部下兼姻親，曾率領部分船員探索喀耳刻的島嶼。他質疑奧德修斯的決策，後來趁船長離開時勸說飢餓的船員宰殺太陽神的牛群，最終與其他船員一同葬身海上。',[[2,10],[2,12]]],
 ['penelope','潘妮洛佩','Penelope',[2],'奧德修斯的妻子。她白天織布、夜裡拆線，以遲遲織不完的裹屍布拖延再婚。',[[2,2],[2,23]]],
 ['telemachus','忒勒瑪科斯','Telemachus',[2],'奧德修斯與潘妮洛佩的兒子。他在雅典娜鼓勵下出海打聽父親的消息。',[[2,1],[2,16]]],
 ['circe','喀耳刻','Circe',[2],'住在艾艾亞島的女神。她把奧德修斯的部分船員變成豬，後來恢復他們的人形，並指引奧德修斯前往冥界。',[[2,10]]],
@@ -64,5 +65,6 @@ export const relations=[
 ['zeus','夫妻','hera'],['achilles','親近戰友','patroclus'],['achilles','戰場上的對手','hector'],
 ['agamemnon','爭執後分道揚鑣','achilles'],['odysseus','夫妻','penelope'],['odysseus','父子','telemachus'],['penelope','母子','telemachus'],
 ['poseidon','父子','polyphemus'],['poseidon','阻撓返鄉','odysseus'],['calypso','將他留在島上','odysseus'],['circe','指引他前往冥界','odysseus']
+,['eurylochus','副手兼姻親，公開反對決策並帶頭宰牛','odysseus'],['eurylochus','發現船員遭變形，逃回船上報信','circe']
 ,[ 'chaos','生出','nyx'],['chaos','生出','erebus'],['nyx','伴侶','erebus'],['gaia','生出並結合','uranus'],['gaia','父母','cronus'],['uranus','父母','cronus'],['cronus','夫妻','rhea'],['cronus','父親','zeus'],['rhea','母親','zeus'],['cronus','父親','hera'],['rhea','母親','hera'],['cronus','父親','poseidon'],['rhea','母親','poseidon'],['cronus','父親','hades'],['rhea','母親','hades'],['demeter','母女','persephone'],['hades','夫妻','persephone'],['zeus','父女','athena'],['zeus','父子','apollo'],['zeus','父女','artemis'],['zeus','父子','ares'],['zeus','父子','hermes'],['zeus','父子','dionysus']
 ];
