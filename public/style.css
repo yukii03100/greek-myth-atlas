@@ -2632,7 +2632,7 @@ main#app:has(>.wardrobe-poster){padding-top:clamp(18px,2.2vw,40px);padding-botto
   text-transform: uppercase;
 }
 #myth-relationships .er-zone-top { top: 13%; }
-#myth-relationships .er-zone-mid { top: 52%; border-top: 1px solid rgba(36, 84, 100, 0.12); padding-top: 4px; }
+#myth-relationships .er-zone-mid { top: 52%; padding-top: 4px; }
 #myth-relationships .er-zone-bot { bottom: 5%; color: rgba(28, 68, 82, 0.56); }
 
 #myth-relationships .er-sun-halo {
