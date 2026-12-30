@@ -349,9 +349,9 @@ body:has(#app > .tl-aegean-root) #app > .tl-aegean-root { background: transparen
   stroke-width: 1.8;
 }
 
-/* White page backgrounds for the timeline and all relationship views. */
+/* White page backgrounds for the timeline and epic relationship views. */
 body:has(#app > .tl-aegean-root) { background: #fff; }
-#app > #myth-relationships {
+#app > #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"]) {
   --background: #fff;
   --foreground: var(--ui-ink);
   --muted-foreground: #535159;
@@ -359,9 +359,9 @@ body:has(#app > .tl-aegean-root) { background: #fff; }
   background: #fff;
   color: var(--foreground);
 }
-#app > #myth-relationships::before,
-#app > #myth-relationships::after { content: none; }
-body:has(#app > #myth-relationships) > header,
-body:has(#app > #myth-relationships) > header .guide-link {
+#app > #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])::before,
+#app > #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])::after { content: none; }
+body:has(#app > #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])) > header,
+body:has(#app > #myth-relationships:is([data-active-graph="iliad"], [data-active-graph="odyssey"])) > header .guide-link {
   color: var(--ui-ink);
 }
