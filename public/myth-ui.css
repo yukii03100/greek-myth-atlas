@@ -272,10 +272,6 @@ body:has(#myth-relationships) > header {
   border-bottom-color: currentColor;
   color: var(--legend-color);
 }
-/* Extend the existing marble-pool background under the transparent timeline navigation. */
-body:has(#app > .tl-aegean-root) {
-  background: linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(250,252,253,.76) 54%, rgba(230,239,243,.55) 100%), url('./gallery-marble-pool.webp') center bottom / cover no-repeat, #d8e2ec;
-}
 body:has(#app > .tl-aegean-root) #app > .tl-aegean-root { background: transparent; }
 
 /* Relationship captions stay sharp throughout their entrance animation. */
@@ -351,4 +347,21 @@ body:has(#app > .tl-aegean-root) #app > .tl-aegean-root { background: transparen
   inline-size: 26px;
   block-size: 26px;
   stroke-width: 1.8;
+}
+
+/* White page backgrounds for the timeline and all relationship views. */
+body:has(#app > .tl-aegean-root) { background: #fff; }
+#app > #myth-relationships {
+  --background: #fff;
+  --foreground: var(--ui-ink);
+  --muted-foreground: #535159;
+  --border: #85838a;
+  background: #fff;
+  color: var(--foreground);
+}
+#app > #myth-relationships::before,
+#app > #myth-relationships::after { content: none; }
+body:has(#app > #myth-relationships) > header,
+body:has(#app > #myth-relationships) > header .guide-link {
+  color: var(--ui-ink);
 }
