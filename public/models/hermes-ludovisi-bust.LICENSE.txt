@@ -1,0 +1,5 @@
+Hermes (Mercury) at the Louvre museum, Paris
+3D scan by Scan the World, https://zenodo.org/records/21163837
+CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
+Adaptation: cropped to a bust and converted to uncompressed triangle positions.
+The mesh adaptation uses the same license.

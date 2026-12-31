@@ -1,37 +1,46 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>希臘神話圖鑑｜MYTHS</title>
-    <meta
-      name="description"
-      content="希臘神話角色、互動時間線、關係圖、服裝參考與《木馬屠城記》小遊戲。"
-    />
-    <script>
-      location.replace("./public/atlas.html" + location.search + location.hash);
-    </script>
-    <noscript>
-      <meta http-equiv="refresh" content="0; url=./public/atlas.html" />
-    </noscript>
-    <style>
-      html, body { height: 100%; }
-      body {
-        margin: 0;
-        display: grid;
-        place-items: center;
-        background: #f5f7f9;
-        color: #1c2428;
-        font-family: "Noto Serif TC", system-ui, -apple-system, sans-serif;
-      }
-      main { text-align: center; padding: 2rem; }
-      a { color: #245464; font-weight: 700; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p>正在開啟 MYTHS 希臘神話圖鑑……</p>
-      <p><a href="./public/atlas.html">若未自動跳轉，請點此進入網站</a></p>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>希臘神話圖鑑｜MYTHS</title>
+<script>
+if(location.hash||location.search) location.replace('./public/atlas.html'+location.search+location.hash);
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baskervville&family=Noto+Sans+TC:wght@400;600&display=swap');
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
+.cover{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/cover}
+.cover::before{content:"";position:absolute;inset:0 0 35%;z-index:-1;background:url('./public/gallery-cumulus.webp') 90% 100%/70% auto no-repeat;mask-image:linear-gradient(#000 75%,transparent);animation:cloud 24s ease-in-out infinite alternate}
+@keyframes cloud{to{transform:translateX(-5vw)}}
+h1{position:absolute;top:12%;margin:0;padding-left:.12em;font:clamp(3.6rem,20vw,24rem)/1 Baskervville,Georgia,serif;letter-spacing:.12em}
+.bust{position:absolute;inset:4% 0 13%;width:min(1100px,100%);margin:auto;touch-action:none;cursor:grab}
+.bust.is-dragging{cursor:grabbing}
+.bust canvas,.bust-turn{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bust-turn img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
+.enter:hover{color:#071c26;border-bottom-width:2px}
+.credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
+@media(max-width:600px){h1{top:21%}.bust{top:12%;bottom:18%}}
+@media(prefers-reduced-motion:reduce){.cover::before{animation:none}}
+</style>
+</head>
+<body>
+<main class="cover">
+  <h1>MYTHS</h1>
+  <div class="bust" id="hermes" role="img" aria-label="赫米斯胸像">
+    <div class="bust-turn"><img src="./public/hermes-entrance.png" alt="" draggable="false"></div>
+  </div>
+  <a class="enter" href="./public/atlas.html">進入圖鑑 ↵</a>
+  <a class="credit" href="https://zenodo.org/records/21163837">3D 掃描：Scan the World · CC BY-NC-SA 4.0</a>
+</main>
+<script>
+document.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&event.target===document.body) location.assign('./public/atlas.html');
+});
+</script>
+<script type="module" src="./public/hermes-entrance.js"></script>
+</body>
 </html>
