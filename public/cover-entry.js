@@ -5,8 +5,6 @@ const enter = cover.querySelector('.enter');
 const characters = document.querySelector('#characters-preview');
 const canvas = document.querySelector('#particles');
 const duration = 750;
-const pause = 1000;
-const revealDuration = 550;
 let requested = false;
 
 function prepareCharacters(){
@@ -89,9 +87,13 @@ function dissolve(){
       ctx.fillRect(point.x+point.dx*progress,point.y+point.dy*progress,size,size);
     }
     if(time<1) requestAnimationFrame(frame);
-    else canvas.hidden=true;
+    else {
+      canvas.hidden=true;
+      showCharacters();
+    }
   }
   requestAnimationFrame(frame);
+  return true;
 }
 
 function showCharacters(){
@@ -112,12 +114,11 @@ async function enterAtlas(){
     showCharacters();
     return;
   }
-  dissolve();
+  if(!dissolve()){
+    showCharacters();
+    return;
+  }
   cover.classList.add('is-entering');
-  setTimeout(()=>{
-    cover.classList.add('is-revealing');
-    setTimeout(showCharacters,revealDuration);
-  },duration+pause);
 }
 
 for(const link of [titleLink,enter])link.addEventListener('click',event=>{

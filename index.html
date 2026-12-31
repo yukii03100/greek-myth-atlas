@@ -17,14 +17,14 @@ body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
 @keyframes cloud{to{transform:translateX(-5vw)}}
 h1{position:absolute;top:24%;margin:0;padding-left:.025em;color:#000;font:400 clamp(3.6rem,20vw,24rem)/1 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.025em}
 .title-link{display:inline-block;color:inherit;text-decoration:none}
+@supports (background-clip:text){
+  .title-link{color:transparent;background:linear-gradient(106deg,#000 43%,#ababab 49%,#000 55%) 100% 50%/280% 100%;background-clip:text;animation:wordmark-glint 5s 1.15s ease-in-out infinite}
+}
+@keyframes wordmark-glint{0%,16%{background-position:100% 50%}47%,100%{background-position:0 50%}}
 #characters-preview{position:fixed;inset:0;width:100%;height:100%;border:0}
 #particles{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
 .cover.is-entering{pointer-events:none}
 .cover.is-entering :is(h1,.enter){visibility:hidden}
-.cover.is-revealing{animation:cover-out .55s ease both}
-.cover.is-revealing::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#fff 5%,#e2f5ff 48%,transparent 78%);animation:entry-glow .55s ease both;pointer-events:none}
-@keyframes cover-out{0%,28%{opacity:1}100%{opacity:0}}
-@keyframes entry-glow{0%{opacity:0}28%{opacity:.78}100%{opacity:0}}
 .enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
 .enter:hover{color:#071c26;border-bottom-width:2px}
 .credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
@@ -36,7 +36,7 @@ h1{position:absolute;top:24%;margin:0;padding-left:.025em;color:#000;font:400 cl
 h1{animation:title-in 1.15s cubic-bezier(.2,.7,.25,1) both}
 @keyframes title-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes glint{to{background-position:100% 0}}
-@media(prefers-reduced-motion:reduce){h1,.cover-water::before{animation:none}}
+@media(prefers-reduced-motion:reduce){h1,.cover-water::before,.title-link{animation:none}.title-link{color:#000}}
 </style>
 </head>
 <body>
@@ -47,7 +47,7 @@ h1{animation:title-in 1.15s cubic-bezier(.2,.7,.25,1) both}
   <div class="gallery-water cover-water" aria-hidden="true"></div>
   <a class="enter" href="./public/atlas.html">進入圖鑑 ↵</a>
 </main>
-<script src="./public/cover-entry.js?v=182" defer></script>
+<script src="./public/cover-entry.js?v=183" defer></script>
 <script type="module">
 import {bindWaterSurface} from './public/gallery-water.js?v=178';
 bindWaterSurface(document.querySelector('.cover-water')).catch(error=>console.warn('Water animation unavailable',error));
