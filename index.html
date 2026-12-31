@@ -12,35 +12,38 @@ if(location.hash||location.search) location.replace('./public/atlas.html'+locati
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
-.cover{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/cover}
+.cover{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/100% 100%}
 .cover::before{content:"";position:absolute;inset:0 0 35%;z-index:-1;background:url('./public/gallery-cumulus.webp') 90% 100%/70% auto no-repeat;mask-image:linear-gradient(#000 75%,transparent);animation:cloud 24s ease-in-out infinite alternate}
 @keyframes cloud{to{transform:translateX(-5vw)}}
 h1{position:absolute;top:12%;margin:0;padding-left:.12em;font:clamp(3.6rem,20vw,24rem)/1 Baskervville,Georgia,serif;letter-spacing:.12em}
-.bust{position:absolute;inset:4% 0 13%;width:min(1100px,100%);margin:auto;touch-action:none;cursor:grab}
-.bust.is-dragging{cursor:grabbing}
-.bust canvas,.bust-turn{position:absolute;inset:0;width:100%;height:100%;display:block}
-.bust-turn img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
 .enter:hover{color:#071c26;border-bottom-width:2px}
 .credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
-@media(max-width:600px){h1{top:21%}.bust{top:12%;bottom:18%}}
+@media(max-width:600px){h1{top:25%}}
 @media(prefers-reduced-motion:reduce){.cover::before{animation:none}}
+.cover-water{position:absolute;inset:68% 0 0;overflow:hidden;z-index:-1;clip-path:polygon(15.2% 0%,91% 0%,91% 3%,100% 3%,100% 46%,91% 31%,87% 24%,85% 23%,82% 26%,80% 33%,78.4% 45%,78% 57%,77.4% 72%,82% 79%,90% 89%,100% 95%,100% 100%,0% 100%,0% 78%,3.8% 71%,5.9% 66%,6.2% 55%,5% 49%,3.7% 46%,0% 47%,0% 11%,15.2% 11%)}
+.cover-water canvas{display:block;width:100%;height:100%}
+.cover-water::before{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 30%,#e7faff49 48%,transparent 68%) 0 0/200% 100%;animation:glint 7s ease-in-out infinite alternate}
+h1{animation:title-in 1.15s cubic-bezier(.2,.7,.25,1) both}
+@keyframes title-in{from{opacity:0;transform:translateY(18px);letter-spacing:.19em}to{opacity:1;transform:none;letter-spacing:.12em}}
+@keyframes glint{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){h1,.cover-water::before{animation:none}}
 </style>
 </head>
 <body>
 <main class="cover">
   <h1>MYTHS</h1>
-  <div class="bust" id="hermes" role="img" aria-label="赫米斯胸像">
-    <div class="bust-turn"><img src="./public/hermes-entrance.png" alt="" draggable="false"></div>
-  </div>
+  <div class="gallery-water cover-water" aria-hidden="true"></div>
   <a class="enter" href="./public/atlas.html">進入圖鑑 ↵</a>
-  <a class="credit" href="https://zenodo.org/records/21163837">3D 掃描：Scan the World · CC BY-NC-SA 4.0</a>
 </main>
 <script>
 document.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&event.target===document.body) location.assign('./public/atlas.html');
 });
 </script>
-<script type="module" src="./public/hermes-entrance.js"></script>
+<script type="module">
+import {bindWaterSurface} from './public/gallery-water.js?v=178';
+bindWaterSurface(document.querySelector('.cover-water')).catch(error=>console.warn('Water animation unavailable',error));
+</script>
 </body>
 </html>

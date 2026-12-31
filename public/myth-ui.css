@@ -407,3 +407,47 @@ body:has(#app > #myth-relationships:is([data-active-graph="iliad"], [data-active
 @media (prefers-reduced-motion: reduce) {
   .tl-hover-preview:popover-open { animation: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #characters .gallery-water::before {
+    animation: gallery-water-glint 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes gallery-water-glint {
+  from { background-position: 6% 52%; opacity: .4; }
+  to { background-position: 88% 44%; opacity: 1; }
+}
+
+/* Match the water crop so the original marble remains visible and still beneath it. */
+#characters .gallery-water {
+  clip-path: polygon(
+    15.2% 0%, 91% 0%, 91% 3%, 100% 3%, 100% 46%,
+    91% 31%, 87% 24%, 85% 23%, 82% 26%, 80% 33%,
+    78.4% 45%, 78% 57%, 77.4% 68%, 77.4% 72%, 82% 79%,
+    90% 89%, 100% 95%, 100% 100%, 0% 100%, 0% 78%,
+    3.8% 71%, 5.9% 66%, 6.2% 61%, 6.2% 55%, 5% 49%,
+    3.7% 46%, 0% 47%, 0% 11%, 15.2% 11%
+  );
+}
+
+body > header > .grouped-nav { display:flex; flex-wrap:wrap; align-items:center; }
+.grouped-nav details { position:relative; }
+.grouped-nav summary { cursor:pointer; list-style:none; padding:.4rem 0; border-bottom:2px solid transparent; white-space:nowrap; }
+.grouped-nav summary::-webkit-details-marker { display:none; }
+.grouped-nav summary::after { content:"▾"; margin-inline-start:.35em; font-size:.72em; }
+.grouped-nav details[open] summary::after { content:"▴"; }
+.grouped-nav details[open] summary,
+.grouped-nav details:has(a[aria-current="page"]) summary { border-bottom-color:currentColor; }
+.grouped-nav details > div { position:absolute; z-index:5; inset-block-start:100%; inset-inline-end:0; width:min(16rem,90vw); padding:.5rem; color:#182b32; background:#fbfcfc; border:1px solid #c9d5da; box-shadow:0 .6rem 1.6rem #192f411a; }
+body > header > .grouped-nav :is(a,button,span) { display:flex; justify-content:space-between; align-items:center; gap:.5rem; width:100%; padding:.55rem .65rem; }
+.grouped-nav button { text-align:left; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
+.grouped-nav span { color:#53636b; }
+.grouped-nav small { white-space:nowrap; font-size:.72em; }
+.grouped-nav :is(a,button):hover { background:#eaf1f3; }
+#brand-about { width:min(31rem,90vw); padding:1.5rem; color:#182b32; border:1px solid #c9d5da; }
+#brand-about::backdrop { background:#162b3550; }
+@media(max-width:720px){
+  .grouped-nav details { position:static; }
+  .grouped-nav details > div { inset-inline:0; margin-inline:auto; }
+  body > header > .grouped-nav { column-gap:.7rem; }
+}

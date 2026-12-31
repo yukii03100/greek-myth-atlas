@@ -12,6 +12,7 @@ const fragmentShader = `
   varying vec2 uvOnWater;
   uniform sampler2D photo;
   uniform vec2 dimensions;
+  uniform float time;
   uniform vec4 waves[${count}];
 
   vec3 waterColor(vec2 uv) {
@@ -20,7 +21,11 @@ const fragmentShader = `
   }
 
   void main() {
-    vec2 offset = vec2(0.);
+    float depth = 1. - uvOnWater.y;
+    float phase = uvOnWater.x * 36. + uvOnWater.y * 65. - time * 2.0;
+    float crossWave = uvOnWater.x * 19. - uvOnWater.y * 42. + time * 1.3;
+    vec2 offset = vec2(sin(phase) * 2.1, cos(crossWave) * 1.6)
+      * mix(.22, 2.2, depth);
     float coverage = 0.;
     float light = 0.;
     for (int i = 0; i < ${count}; i++) {
@@ -44,16 +49,17 @@ const fragmentShader = `
       coverage = max(coverage, envelope);
     }
     vec3 color = waterColor(clamp(uvOnWater + offset / dimensions, 0., 1.));
-    color *= 1. + light;
+    color *= 1. + light + sin(phase + crossWave) * .035;
     float sides = smoothstep(0., .05, uvOnWater.y) * (1. - smoothstep(.93, 1., uvOnWater.y));
-    gl_FragColor = vec4(color, min(1., coverage * 1.5) * sides);
+    gl_FragColor = vec4(color, mix(.68, 1., min(1., coverage * 1.5)) * sides);
     #include <colorspace_fragment>
   }
 `;
 
 export async function bindWaterSurface(water) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !water.isConnected) return;
-  const photo = await new THREE.TextureLoader().loadAsync('./gallery-marble-pool.webp');
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  if (motionPreference.matches || !water.isConnected) return;
+  const photo = await new THREE.TextureLoader().loadAsync(new URL('./gallery-marble-pool.webp', import.meta.url).href);
   if (!water.isConnected) {
     photo.dispose();
     return;
@@ -79,7 +85,7 @@ export async function bindWaterSurface(water) {
     vertexShader, fragmentShader, transparent: true,
     uniforms: {
       photo: { value: photo }, dimensions: { value: dimensions },
-      waves: { value: waves },
+      waves: { value: waves }, time: { value: 0 },
     },
   });
   const mesh = new THREE.Mesh(geometry, material);
@@ -90,27 +96,39 @@ export async function bindWaterSurface(water) {
   let width = 0;
   let height = 0;
 
+  let lastDraw = -Infinity;
+
+  function resize() {
+    const bounds = water.getBoundingClientRect();
+    width = Math.max(1, bounds.width);
+    height = Math.max(1, bounds.height);
+    dimensions.set(width, height);
+    renderer.setSize(width, height, false);
+  }
+
   function draw(now) {
     frame = 0;
-    if (!water.isConnected) return;
-    let active = false;
-    for (let i = 0; i < count; i++) {
-      waves[i].z = (now - starts[i]) / 1000;
-      active ||= waves[i].z < 1.05;
+    if (!water.isConnected || motionPreference.matches) return;
+    if (now - lastDraw >= 32) {
+      lastDraw = now;
+      material.uniforms.time.value = now / 1000;
+      for (let i = 0; i < count; i++) waves[i].z = (now - starts[i]) / 1000;
+      renderer.render(scene, camera);
     }
-    renderer.render(scene, camera);
-    if (active) frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(draw);
+  }
+
+  function syncMotion() {
+    renderer.domElement.hidden = motionPreference.matches;
+    cancelAnimationFrame(frame);
+    frame = motionPreference.matches ? 0 : requestAnimationFrame(draw);
   }
 
   function activate(event) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (motionPreference.matches) return;
     event.preventDefault();
-    const { x, y, bounds } = event.detail;
-    if (bounds.width !== width || bounds.height !== height) {
-      ({ width, height } = bounds);
-      dimensions.set(width, height);
-      renderer.setSize(width, height, false);
-    }
+    const { x, y } = event.detail;
+    resize();
     const depth = y / height;
     waves[next].set(x / width, 1 - depth, 0, 110 + depth * 100);
     starts[next] = performance.now();
@@ -118,19 +136,29 @@ export async function bindWaterSurface(water) {
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
+  resize();
+  const sizeObserver = new ResizeObserver(resize);
+  sizeObserver.observe(water);
+  motionPreference.addEventListener('change', syncMotion);
+  syncMotion();
   water.addEventListener('gallery-water-impulse', activate);
   renderer.domElement.addEventListener('webglcontextlost', () => {
     water.removeEventListener('gallery-water-impulse', activate);
+    motionPreference.removeEventListener('change', syncMotion);
+    cancelAnimationFrame(frame);
     renderer.domElement.hidden = true;
   }, { once: true });
   const observer = new MutationObserver(() => {
     if (water.isConnected) return;
     observer.disconnect();
+    sizeObserver.disconnect();
+    motionPreference.removeEventListener('change', syncMotion);
     cancelAnimationFrame(frame);
     renderer.dispose();
     geometry.dispose();
     material.dispose();
     photo.dispose();
   });
-  observer.observe(document.querySelector('#app'), { childList: true });
+  const app = water.closest('#app');
+  if (app) observer.observe(app, { childList: true });
 }

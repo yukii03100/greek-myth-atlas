@@ -153,7 +153,7 @@ function bindCharacterPreview(){
     if(event.detail===0||event.button!==0||event.target.closest('.character-controls,.character-picker,.gallery-filters,.preview-info'))return;
     if(showWaterRipple(event.clientX,event.clientY))event.preventDefault();
   },true);
-  import('./gallery-water.js?v=171').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
+  import('./gallery-water.js?v=178').then(({bindWaterSurface})=>bindWaterSurface(water)).catch(error=>console.warn('Water refraction unavailable',error));
   const artwork=preview.querySelector('.preview-figure');
   preview.dataset.character=current;
   const menu=document.querySelector('.gallery-filters');
