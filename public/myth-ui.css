@@ -438,12 +438,17 @@ body > header > .grouped-nav { display:flex; flex-wrap:wrap; align-items:center;
 .grouped-nav details[open] summary::after { content:"▴"; }
 .grouped-nav details[open] summary,
 .grouped-nav details:has(a[aria-current="page"]) summary { border-bottom-color:currentColor; }
-.grouped-nav details > div { position:absolute; z-index:5; inset-block-start:100%; inset-inline-end:0; width:min(16rem,90vw); padding:.5rem; color:#182b32; background:#fbfcfc; border:1px solid #c9d5da; box-shadow:0 .6rem 1.6rem #192f411a; }
+body > header .brand {
+  font-family:"Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;
+  font-weight:400;
+  letter-spacing:.05em;
+}
+.grouped-nav details > div { position:absolute; z-index:5; inset-block-start:100%; inset-inline-end:0; width:min(16rem,90vw); padding:.5rem; color:inherit; background:transparent; }
 body > header > .grouped-nav :is(a,button,span) { display:flex; justify-content:space-between; align-items:center; gap:.5rem; width:100%; padding:.55rem .65rem; }
 .grouped-nav button { text-align:left; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
 .grouped-nav span { color:#53636b; }
 .grouped-nav small { white-space:nowrap; font-size:.72em; }
-.grouped-nav :is(a,button):hover { background:#eaf1f3; }
+.grouped-nav :is(a,button):hover { background:transparent; color:inherit; text-decoration:underline; text-underline-offset:.25em; }
 #brand-about { width:min(31rem,90vw); padding:1.5rem; color:#182b32; border:1px solid #c9d5da; }
 #brand-about::backdrop { background:#162b3550; }
 @media(max-width:720px){

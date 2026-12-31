@@ -8,24 +8,24 @@
 if(location.hash||location.search) location.replace('./public/atlas.html'+location.search+location.hash);
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Baskervville&family=Noto+Sans+TC:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap');
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
 .cover{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/100% 100%}
 .cover::before{content:"";position:absolute;inset:0 0 35%;z-index:-1;background:url('./public/gallery-cumulus.webp') 90% 100%/70% auto no-repeat;mask-image:linear-gradient(#000 75%,transparent);animation:cloud 24s ease-in-out infinite alternate}
 @keyframes cloud{to{transform:translateX(-5vw)}}
-h1{position:absolute;top:12%;margin:0;padding-left:.12em;font:clamp(3.6rem,20vw,24rem)/1 Baskervville,Georgia,serif;letter-spacing:.12em}
+h1{position:absolute;top:24%;margin:0;padding-left:.025em;font:700 clamp(3.6rem,20vw,24rem)/1 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.025em}
 .enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
 .enter:hover{color:#071c26;border-bottom-width:2px}
 .credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
-@media(max-width:600px){h1{top:25%}}
+@media(max-width:600px){h1{top:32%}}
 @media(prefers-reduced-motion:reduce){.cover::before{animation:none}}
 .cover-water{position:absolute;inset:68% 0 0;overflow:hidden;z-index:-1;clip-path:polygon(15.2% 0%,91% 0%,91% 3%,100% 3%,100% 46%,91% 31%,87% 24%,85% 23%,82% 26%,80% 33%,78.4% 45%,78% 57%,77.4% 72%,82% 79%,90% 89%,100% 95%,100% 100%,0% 100%,0% 78%,3.8% 71%,5.9% 66%,6.2% 55%,5% 49%,3.7% 46%,0% 47%,0% 11%,15.2% 11%)}
 .cover-water canvas{display:block;width:100%;height:100%}
 .cover-water::before{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 30%,#e7faff49 48%,transparent 68%) 0 0/200% 100%;animation:glint 7s ease-in-out infinite alternate}
 h1{animation:title-in 1.15s cubic-bezier(.2,.7,.25,1) both}
-@keyframes title-in{from{opacity:0;transform:translateY(18px);letter-spacing:.19em}to{opacity:1;transform:none;letter-spacing:.12em}}
+@keyframes title-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes glint{to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){h1,.cover-water::before{animation:none}}
 </style>
