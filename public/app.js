@@ -1064,42 +1064,49 @@ function bindBoard(){
   board.querySelectorAll('.board-item').forEach(item=>item.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const resizing=e.target.classList.contains('board-resize');const startX=e.clientX,startY=e.clientY,startLeft=item.offsetLeft,startTop=item.offsetTop,startWidth=item.offsetWidth;item.setPointerCapture(e.pointerId);item.style.zIndex=String(Date.now());const move=ev=>{if(resizing)item.style.width=Math.max(80,startWidth+ev.clientX-startX)+'px';else{item.style.left=Math.max(0,startLeft+ev.clientX-startX)+'px';item.style.top=Math.max(0,startTop+ev.clientY-startY)+'px'}};const end=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',end);saveBoardPosition(item)};item.addEventListener('pointermove',move);item.addEventListener('pointerup',end)}));
 }
 function guide(){
-  return `<div class="atlas-editorial">
+  return `<article class="atlas-editorial workspace-guide">
     <h1>使用導覽</h1>
-    <div class="guide-grid">
-      <section>
-        <h2>角色圖鑑</h2>
-        <figure><div class="guide-figure guide-character"><img src="./athena-portrait.webp" alt="雅典娜雕像"><div><strong>雅典娜</strong><span lang="en">Athena</span><a href="#character/athena">查看完整資料 →</a></div></div><figcaption>角色頁入口示意</figcaption></figure>
-        <p>用左側名單換角色，點「查看完整資料」閱讀服裝、象徵物與裝備。英文名字旁有喇叭時，可點擊聽發音。</p>
-        <a href="#">開啟角色圖鑑 →</a>
-      </section>
-      <section>
-        <h2>時間線</h2>
-        <figure><div class="guide-figure guide-sequence"><span>01 離開特洛伊</span><span>02 伊斯馬羅斯的戰鬥</span><span>03 食蓮人之地</span></div><figcaption>奧德修斯返鄉的前幾站</figcaption></figure>
-        <p>從左側選故事。用滑鼠拖曳或滾輪橫向瀏覽，點事件讀該幕內容。讀《奧德賽》時，也能從地圖選航程停靠點。</p>
-        <a href="#timeline/odyssey">開啟奧德修斯返鄉 →</a>
-      </section>
-      <section>
-        <h2>人物關係</h2>
-        <figure><div class="guide-figure guide-relationship"><div><img src="./odysseus-portrait.webp" alt=""><strong>奧德修斯</strong></div><span>夫妻 ↔</span><div><img src="./penelope-figure.jpg" alt=""><strong>潘妮洛佩</strong></div></div><figcaption>《奧德賽》人物關係示意</figcaption></figure>
-        <p>用左側切換眾神或史詩。史詩圖上方可選感情線、求救、結仇或家人，點「全部」回到完整關係。</p>
-        <a href="#relations">開啟人物關係 →</a>
-      </section>
-      <section>
-        <h2>服裝參考</h2>
-        <figure><div class="guide-figure guide-character"><img src="./athena-peplos-princeton.webp" alt="佩普洛斯長袍的雕像參考"><div><strong>佩普洛斯長袍</strong><span lang="en">Peplos</span></div></div><figcaption>佩普洛斯長袍參考</figcaption></figure>
-        <p>用左側名單切換服裝，對照雕像與穿法圖。畫角色時，可以先看布料如何翻折、固定，以及衣褶落在哪裡。</p>
-        <a href="#wardrobe">開啟服裝參考 →</a>
-      </section>
-    </div>
-    <section class="editorial-note"><h2>整理自己的創作參考</h2><p>在角色詳細頁找到「創作工作區」後，可以貼上或拖入圖片製作情緒板。位置和尺寸會自動儲存，也能匯出 PNG 或 PDF。</p><a href="#sources">查閱原典與圖像來源 →</a></section>
-  </div>`;
+    <p>在任一角色的詳細頁往下找到「創作工作區」，就能把筆記、參考圖和配色整理在同一處。</p>
+    <p><a href="#character/athena/workspace">打開雅典娜的創作工作區 →</a></p>
+    <figure>
+      <img src="./workspace-guide.jpg" width="1140" height="510" alt="雅典娜角色頁的創作工作區，畫布上方有筆記、參考板、找參考圖片、色票和匯出按鈕">
+      <figcaption>站內實際畫面 · 雅典娜的創作工作區</figcaption>
+    </figure>
+    <ol class="workspace-steps">
+      <li><h2>記下創作想法</h2><p>點「筆記」，記錄角色造型、構圖或待查資料，完成後點「儲存筆記」。也可以用「匯出文字檔」單獨保存筆記。</p></li>
+      <li><h2>把圖片放進參考板</h2><p>點一下格線畫布，再按 Ctrl＋V 或 ⌘＋V 貼上圖片，也能把圖片檔拖進來。想找新素材時，點「找參考圖片」搜尋。畫布上的圖片可以移動和縮放，位置與尺寸會自動保存。</p></li>
+      <li><h2>整理配色</h2><p>在「色票」挑顏色或輸入 HEX 色碼，再按「新增色票」，把配色留在參考板上。</p></li>
+      <li><h2>匯出筆記和參考圖</h2><p>點畫布上方的「筆記＋參考 PNG」輸出圖片，或選「筆記＋參考 PDF」開啟列印畫面，另存為 PDF。</p></li>
+    </ol>
+  </article>`;
 }
 function about(){
-  return `<article class="atlas-editorial">
-    <header class="about-intro"><div><h1>關於 MYTHS</h1><p>MYTHS 是一座繁體中文的希臘神話圖鑑，給想讀懂故事，也想把人物畫出來的人。</p></div><img src="./athena-portrait.webp" alt="雅典娜雕像"></header>
-    <section class="editorial-note"><h2>從一個角色開始</h2><p>從雅典娜、赫米斯或奧德修斯開始，沿著人物關係認識他們身邊的人，再回到時間線看事件怎麼發生。想研究角色造型時，也可以查服裝、裝備與象徵物。</p></section>
-    <section class="editorial-note"><h2>資料與改編</h2><p>人物與故事條目保留原典及圖像來源。網站的創作內容收錄在「MYTHS 原創」，改編處會在相關內容中標示。</p><a href="#guide">查看使用導覽 →</a> · <a href="#sources">查閱資料來源 →</a></section>
+  return `<article class="atlas-editorial about-myths">
+    <h1>關於 MYTHS</h1>
+    <p>MYTHS 是一個以希臘神話為起點，結合神話探索、視覺研究與原創設計的獨立創作計畫。</p>
+    <p>神話不只是關於神祇與英雄的古老故事，也承載著人們對愛、慾望、命運、權力與人性的想像。即使經過數千年，這些故事仍能透過不同的視角被閱讀、理解與重新詮釋。</p>
+    <p>MYTHS 希望在古典神話與當代創作之間，建立一個可以自由探索的空間。</p>
+    <section class="editorial-note">
+      <h2>一切始於創作</h2>
+      <p>MYTHS 最初源於我對希臘神話的興趣，以及角色設計的需求。</p>
+      <p>在蒐集人物故事、象徵物、服裝與歷史資料的過程中，我希望能將散落於不同地方的資訊與視覺素材整合在一起，建立一個既能閱讀神話，也能激發創作靈感的空間。</p>
+      <p>於是，原本為自己準備的創作資料庫，逐漸發展成了 MYTHS。</p>
+    </section>
+    <section class="editorial-note">
+      <h2 lang="en">Explore. Create. Reimagine.</h2>
+      <h3>Explore｜探索</h3>
+      <p>透過人物、故事、時間線與關係，認識神話世界的不同面貌。</p>
+      <h3>Create｜創作</h3>
+      <p>從古典藝術、歷史服飾與神話象徵中尋找靈感，將知識轉化為創作的可能。</p>
+      <h3>Reimagine｜重新詮釋</h3>
+      <p>以當代視角重新理解神話，透過角色設計、插畫、故事與互動體驗，賦予古老的敘事新的生命。</p>
+    </section>
+    <section class="editorial-note">
+      <h2>尚未結束的旅程</h2>
+      <p>MYTHS 仍是一個持續發展中的創作計畫。</p>
+      <p>未來希望透過原創角色、插畫、動畫、遊戲與更多不同媒材，逐步建立屬於 MYTHS 的神話世界。</p>
+      <p>這裡不只是故事的收藏之處，也是新故事開始的地方。</p>
+    </section>
   </article>`;
 }
 function relationshipList(rows){
@@ -1180,6 +1187,7 @@ function render({sharedAtlasEntry=false}={}){
   }
   viewButtons.forEach(button=>button.addEventListener('click',()=>selectAtlasView(button,true)));
   if(entry&&routeView==='explore'&&exploreButton)selectAtlasView(exploreButton);
+  if(entry&&routeView==='workspace')requestAnimationFrame(()=>app.querySelector('.board-section')?.scrollIntoView());
   bindNotes();
   bindHermesTour();
   if(route==='relations')bindMythRelationships(app.querySelector('#myth-relationships'));

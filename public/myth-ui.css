@@ -455,25 +455,21 @@ body > header > .grouped-nav a[aria-current="page"] { border-bottom-color:transp
 .atlas-editorial h2 { margin:0 0 .8rem; font-size:clamp(1.35rem,3vw,1.9rem); }
 .atlas-editorial p { line-height:1.8; }
 .atlas-editorial a { color:#235364; text-underline-offset:.25em; }
-.atlas-editorial .about-intro { display:grid; grid-template-columns:1.5fr 1fr; gap:2rem; align-items:center; max-width:none; padding:0 0 2rem; border:0; }
-.about-intro img { width:100%; height:clamp(170px,28vw,345px); object-fit:contain; background:#edf3f5; }
-.guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5rem 2rem; }
-.guide-grid section,.editorial-note { padding:1.3rem 0 0; border:0; border-top:1px solid #c1cdd1; }
 .editorial-note { margin-top:2.2rem; }
-.guide-grid figcaption { margin-top:.45rem; color:#546872; }
-.guide-figure { min-height:9rem; padding:.75rem; display:flex; align-items:center; justify-content:center; gap:.85rem; background:#edf3f5; }
-.guide-figure img { display:block; width:auto; height:7.5rem; max-width:100%; object-fit:contain; background:transparent; }
-.guide-character strong,.guide-character span,.guide-character a { display:block; }
-.guide-character a { margin-top:.4rem; font-size:.85rem; }
-.guide-sequence { flex-wrap:wrap; }
-.guide-sequence span { border-bottom:1px solid #577a88; padding:.3rem; }
-.guide-relationship>div { min-width:0; text-align:center; }
-.guide-relationship img { width:4.4rem; height:5.5rem; margin:auto; object-fit:cover; }
-.guide-relationship span { color:#9c3e47; }
-@media(max-width:640px){
-  .guide-grid,.atlas-editorial .about-intro { grid-template-columns:1fr; }
-}
 @media(max-width:720px){
   .grouped-nav details > div { max-width:32vw; }
   body > header > .grouped-nav { column-gap:.7rem; }
 }
+
+.workspace-guide figure { margin:2rem 0; }
+.workspace-guide figure img { display:block; width:100%; height:auto; max-height:none; border:1px solid #d8e0e2; }
+.workspace-guide figcaption { margin-top:.55rem; color:#546872; }
+.workspace-steps { display:grid; gap:1.4rem; padding-inline-start:1.6rem; }
+.workspace-steps li { padding:.9rem 0 0 .45rem; border-top:1px solid #c1cdd1; }
+.workspace-steps li::marker { color:#235364; font-weight:600; }
+.workspace-steps h2 { margin-bottom:.45rem; }
+.workspace-steps p { margin:0; }
+.about-myths { max-width:49rem; }
+.about-myths h3 { margin:1.6rem 0 .45rem; }
+.about-myths h3 + p { margin-top:0; }
+.board-section { scroll-margin-top:calc(var(--ui-header-height,80px) + 1rem); }
