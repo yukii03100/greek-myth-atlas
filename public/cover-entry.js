@@ -5,6 +5,8 @@ const enter = cover.querySelector('.enter');
 const characters = document.querySelector('#characters-preview');
 const canvas = document.querySelector('#particles');
 const duration = 750;
+const pause = 1000;
+const revealDuration = 550;
 let requested = false;
 
 function prepareCharacters(){
@@ -112,7 +114,10 @@ async function enterAtlas(){
   }
   dissolve();
   cover.classList.add('is-entering');
-  setTimeout(showCharacters,duration);
+  setTimeout(()=>{
+    cover.classList.add('is-revealing');
+    setTimeout(showCharacters,revealDuration);
+  },duration+pause);
 }
 
 for(const link of [titleLink,enter])link.addEventListener('click',event=>{
