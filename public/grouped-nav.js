@@ -17,9 +17,3 @@ document.addEventListener('keydown',event=>{
     open.querySelector('summary').focus();
   }
 });
-document.querySelector('#open-about').addEventListener('click',()=>{
-  const trigger=groups.at(-1).querySelector('summary');
-  closeGroups();
-  trigger.focus();
-  document.querySelector('#brand-about').showModal();
-});

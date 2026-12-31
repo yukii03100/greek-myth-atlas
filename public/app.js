@@ -1064,7 +1064,43 @@ function bindBoard(){
   board.querySelectorAll('.board-item').forEach(item=>item.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const resizing=e.target.classList.contains('board-resize');const startX=e.clientX,startY=e.clientY,startLeft=item.offsetLeft,startTop=item.offsetTop,startWidth=item.offsetWidth;item.setPointerCapture(e.pointerId);item.style.zIndex=String(Date.now());const move=ev=>{if(resizing)item.style.width=Math.max(80,startWidth+ev.clientX-startX)+'px';else{item.style.left=Math.max(0,startLeft+ev.clientX-startX)+'px';item.style.top=Math.max(0,startTop+ev.clientY-startY)+'px'}};const end=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',end);saveBoardPosition(item)};item.addEventListener('pointermove',move);item.addEventListener('pointerup',end)}));
 }
 function guide(){
-  return '<div class="site-guide"><h1>使用導覽</h1><ul><li><a href="#">角色介紹</a>：用滾輪或左側名單換角色，再點「查看完整資料」。角色頁下方的「創作工作區」可以製作 Moodboard（情緒板）。把圖片貼上、拖進畫布，或用「找參考圖片」加入素材。圖片位置和尺寸會自動儲存，也可連同筆記匯出 PNG 或 PDF。</li><li><a href="#timeline">時間線</a>：選一本故事，左右滑動閱讀事件。</li><li><a href="#relations">關係線</a>：點「渾沌」播放創世開場，或跳過開場直接看譜系。用左側選單切換史詩。</li><li><a href="#sources">資料來源</a>：查閱原典與圖像出處。</li><li><a href="#wardrobe">服裝參考</a>：瀏覽古希臘服裝與穿法。</li></ul></div>';
+  return `<div class="atlas-editorial">
+    <h1>使用導覽</h1>
+    <div class="guide-grid">
+      <section>
+        <h2>角色圖鑑</h2>
+        <figure><div class="guide-figure guide-character"><img src="./athena-portrait.webp" alt="雅典娜雕像"><div><strong>雅典娜</strong><span lang="en">Athena</span><a href="#character/athena">查看完整資料 →</a></div></div><figcaption>角色頁入口示意</figcaption></figure>
+        <p>用左側名單換角色，點「查看完整資料」閱讀服裝、象徵物與裝備。英文名字旁有喇叭時，可點擊聽發音。</p>
+        <a href="#">開啟角色圖鑑 →</a>
+      </section>
+      <section>
+        <h2>時間線</h2>
+        <figure><div class="guide-figure guide-sequence"><span>01 離開特洛伊</span><span>02 伊斯馬羅斯的戰鬥</span><span>03 食蓮人之地</span></div><figcaption>奧德修斯返鄉的前幾站</figcaption></figure>
+        <p>從左側選故事。用滑鼠拖曳或滾輪橫向瀏覽，點事件讀該幕內容。讀《奧德賽》時，也能從地圖選航程停靠點。</p>
+        <a href="#timeline/odyssey">開啟奧德修斯返鄉 →</a>
+      </section>
+      <section>
+        <h2>人物關係</h2>
+        <figure><div class="guide-figure guide-relationship"><div><img src="./odysseus-portrait.webp" alt=""><strong>奧德修斯</strong></div><span>夫妻 ↔</span><div><img src="./penelope-figure.jpg" alt=""><strong>潘妮洛佩</strong></div></div><figcaption>《奧德賽》人物關係示意</figcaption></figure>
+        <p>用左側切換眾神或史詩。史詩圖上方可選感情線、求救、結仇或家人，點「全部」回到完整關係。</p>
+        <a href="#relations">開啟人物關係 →</a>
+      </section>
+      <section>
+        <h2>服裝參考</h2>
+        <figure><div class="guide-figure guide-character"><img src="./athena-peplos-princeton.webp" alt="佩普洛斯長袍的雕像參考"><div><strong>佩普洛斯長袍</strong><span lang="en">Peplos</span></div></div><figcaption>佩普洛斯長袍參考</figcaption></figure>
+        <p>用左側名單切換服裝，對照雕像與穿法圖。畫角色時，可以先看布料如何翻折、固定，以及衣褶落在哪裡。</p>
+        <a href="#wardrobe">開啟服裝參考 →</a>
+      </section>
+    </div>
+    <section class="editorial-note"><h2>整理自己的創作參考</h2><p>在角色詳細頁找到「創作工作區」後，可以貼上或拖入圖片製作情緒板。位置和尺寸會自動儲存，也能匯出 PNG 或 PDF。</p><a href="#sources">查閱原典與圖像來源 →</a></section>
+  </div>`;
+}
+function about(){
+  return `<article class="atlas-editorial">
+    <header class="about-intro"><div><h1>關於 MYTHS</h1><p>MYTHS 是一座繁體中文的希臘神話圖鑑，給想讀懂故事，也想把人物畫出來的人。</p></div><img src="./athena-portrait.webp" alt="雅典娜雕像"></header>
+    <section class="editorial-note"><h2>從一個角色開始</h2><p>從雅典娜、赫米斯或奧德修斯開始，沿著人物關係認識他們身邊的人，再回到時間線看事件怎麼發生。想研究角色造型時，也可以查服裝、裝備與象徵物。</p></section>
+    <section class="editorial-note"><h2>資料與改編</h2><p>人物與故事條目保留原典及圖像來源。網站的創作內容收錄在「MYTHS 原創」，改編處會在相關內容中標示。</p><a href="#guide">查看使用導覽 →</a> · <a href="#sources">查閱資料來源 →</a></section>
+  </article>`;
 }
 function relationshipList(rows){
   return rows.length?'<ul>'+rows.map(([a,rel,b])=>'<li>'+personLink(a)+' <span>— '+rel+' —</span> '+personLink(b)+'</li>').join('')+'</ul>':'<p>關係待補充</p>';
@@ -1113,7 +1149,7 @@ function render({sharedAtlasEntry=false}={}){
   const [routeType,routeId,routeView,routeTab]=route.split('/');
   const isTimeline=routeType==='timeline';
   const isWardrobe=routeType==='wardrobe';
-  const views={wardrobe,guide,timeline,relations:()=>relationshipView(id=>escapeHtml(saved[id]?.cover?.image||atlasPortraits[id]||defaultCover(id)?.image||'')),sources,studio};
+  const views={wardrobe,guide,about,timeline,relations:()=>relationshipView(id=>escapeHtml(saved[id]?.cover?.image||atlasPortraits[id]||defaultCover(id)?.image||'')),sources,studio};
   const entry=routeType==='character'?person(routeId):null;
   app.classList.toggle('is-athena-page',Boolean(characterAtlases[entry?.[0]]||olympianAtlases[entry?.[0]]||epicProfiles[entry?.[0]]));
   app.classList.toggle('shared-atlas-entry',sharedAtlasEntry);

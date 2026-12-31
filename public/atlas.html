@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="./style.css?v=178" />
     <link rel="stylesheet" href="./myths-motion.css?v=177" />
     <link rel="stylesheet" href="./myth-explorer.css?v=171" />
-    <link rel="stylesheet" href="./myth-ui.css?v=181" />
+    <link rel="stylesheet" href="./myth-ui.css?v=184" />
     <link rel="stylesheet" href="./myth-index-nav.css?v=171" />
   </head>
   <body class="antialiased">
@@ -20,28 +20,23 @@
       <a class="brand" href="#">MYTHS</a>
       <nav class="grouped-nav" aria-label="主選單">
         <details><summary>探索神話</summary><div>
-          <a href="#">角色圖鑑</a><a href="#timeline">神話故事</a><a href="#timeline">時間線</a><a href="#relations">人物關係</a>
+          <a href="#">角色圖鑑</a><a href="#timeline">時間線</a><a href="#relations">人物關係</a>
         </div></details>
         <details><summary>創作資源</summary><div>
-          <a href="#wardrobe">服裝參考</a><span>象徵物 <small>即將開放</small></span><a href="https://www.metmuseum.org/art/collection">古典藝術素材 <small>The Met</small></a>
+          <a href="#wardrobe">服裝參考</a><span>象徵物 <small>即將開放</small></span>
         </div></details>
         <details><summary>MYTHS 原創</summary><div>
           <a href="#studio">我流希臘神話</a><span>角色設定 <small>即將開放</small></span><span>原創故事 <small>預留</small></span><a href="./games/trojan-horse/">《木馬屠城記》小遊戲</a><span>動畫作品 <small>即將開放</small></span>
         </div></details>
         <details><summary>關於</summary><div>
-          <button type="button" id="open-about">品牌介紹</button><a href="#sources">資料來源</a><a href="#guide">使用導覽</a>
+          <a href="#about">品牌介紹</a><a href="#sources">資料來源</a><a href="#guide">使用導覽</a>
         </div></details>
       </nav>
     </header>
-    <dialog id="brand-about" aria-labelledby="about-title">
-      <h2 id="about-title">品牌介紹</h2>
-      <p>MYTHS 是一座希臘神話圖鑑。從神祇與英雄出發，沿著時間線與人物關係閱讀故事，也能查找服裝與古典藝術參考。</p>
-      <form method="dialog"><button>關閉</button></form>
-    </dialog>
-    <script src="./grouped-nav.js" defer></script>
+    <script src="./grouped-nav.js?v=184" defer></script>
     <main id="app"><p>載入圖鑑中…</p></main>
     <script src="./vendor/interact.min.js"></script>
     <script src="./vendor/parallax.min.js"></script>
-    <script type="module" src="./app.js?v=178"></script>
+    <script type="module" src="./app.js?v=184"></script>
   </body>
 </html>
