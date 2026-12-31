@@ -18,13 +18,14 @@ body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
 h1{position:absolute;top:24%;margin:0;padding-left:.025em;color:#000;font:400 clamp(3.6rem,20vw,24rem)/1 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.025em}
 .title-link{display:inline-block;color:inherit;text-decoration:none}
 @supports (background-clip:text){
-  .title-link{color:transparent;background:linear-gradient(106deg,#000 43%,#ababab 49%,#000 55%) 100% 50%/280% 100%;background-clip:text;animation:wordmark-glint 5s 1.15s ease-in-out infinite}
+  .title-link{color:transparent;background:linear-gradient(105deg,#000 36%,#353c41 43%,#e8f7ff 50%,#394449 57%,#000 64%) 85% 50%/220% 100%;-webkit-background-clip:text;background-clip:text;animation:wordmark-glint 3.6s linear infinite}
 }
-@keyframes wordmark-glint{0%,16%{background-position:100% 50%}47%,100%{background-position:0 50%}}
+@keyframes wordmark-glint{0%{background-position:93% 50%}46%,100%{background-position:0 50%}}
 #characters-preview{position:fixed;inset:0;width:100%;height:100%;border:0}
 #particles{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
 .cover.is-entering{pointer-events:none}
 .cover.is-entering :is(h1,.enter){visibility:hidden}
+.cover.is-entering .title-link{animation:none}
 .enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
 .enter:hover{color:#071c26;border-bottom-width:2px}
 .credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
