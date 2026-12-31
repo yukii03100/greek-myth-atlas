@@ -443,8 +443,7 @@ body > header .brand {
   font-weight:400;
   letter-spacing:.05em;
 }
-.grouped-nav details > div { position:absolute; z-index:5; inset-block-start:100%; inset-inline-start:0; width:max-content; max-width:min(16rem,90vw); padding:.5rem 0; color:inherit; background:transparent; }
-.grouped-nav details:nth-last-child(-n+2) > div { inset-inline-start:auto; inset-inline-end:0; }
+.grouped-nav details > div { position:absolute; z-index:5; inset-block-start:100%; left:50%; translate:-50% 0; width:max-content; max-width:min(16rem,90vw); padding:.5rem 0; color:inherit; background:transparent; }
 body > header > .grouped-nav :is(a,button,span) { display:flex; justify-content:space-between; align-items:center; gap:.5rem; width:100%; padding:.55rem .65rem; }
 .grouped-nav button { text-align:left; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; }
 .grouped-nav span { color:#53636b; }
@@ -454,8 +453,6 @@ body > header > .grouped-nav a[aria-current="page"] { border-bottom-color:transp
 #brand-about { width:min(31rem,90vw); padding:1.5rem; color:#182b32; border:1px solid #c9d5da; }
 #brand-about::backdrop { background:#162b3550; }
 @media(max-width:720px){
-  .grouped-nav details { position:static; }
-  .grouped-nav details > div,
-  .grouped-nav details:nth-last-child(-n+2) > div { inset-inline:0; margin-inline:auto; }
+  .grouped-nav details > div { max-width:32vw; }
   body > header > .grouped-nav { column-gap:.7rem; }
 }

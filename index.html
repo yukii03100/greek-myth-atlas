@@ -12,10 +12,16 @@ if(location.hash||location.search) location.replace('./public/atlas.html'+locati
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:#173440;font:16px "Noto Sans TC",sans-serif}
-.cover{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/100% 100%}
+.cover{position:fixed;inset:0;z-index:1;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#bed1de url('./public/gallery-marble-pool.webp') center/100% 100%}
 .cover::before{content:"";position:absolute;inset:0 0 35%;z-index:-1;background:url('./public/gallery-cumulus.webp') 90% 100%/70% auto no-repeat;mask-image:linear-gradient(#000 75%,transparent);animation:cloud 24s ease-in-out infinite alternate}
 @keyframes cloud{to{transform:translateX(-5vw)}}
-h1{position:absolute;top:24%;margin:0;padding-left:.025em;font:400 clamp(3.6rem,20vw,24rem)/1 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.025em}
+h1{position:absolute;top:24%;margin:0;padding-left:.025em;color:#000;font:400 clamp(3.6rem,20vw,24rem)/1 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.025em}
+.title-link{display:inline-block;color:inherit;text-decoration:none}
+#characters-preview{position:fixed;inset:0;width:100%;height:100%;border:0}
+#particles{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.cover.is-entering{animation:cover-out .75s ease both;pointer-events:none}
+.cover.is-entering :is(h1,.enter){visibility:hidden}
+@keyframes cover-out{to{opacity:0}}
 .enter{position:absolute;bottom:7%;padding:.65rem 1.4rem;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}
 .enter:hover{color:#071c26;border-bottom-width:2px}
 .credit{position:absolute;bottom:1rem;right:1.3rem;font-size:.72rem;color:#183c49}
@@ -31,16 +37,14 @@ h1{animation:title-in 1.15s cubic-bezier(.2,.7,.25,1) both}
 </style>
 </head>
 <body>
+<iframe id="characters-preview" title="MYTHS 角色圖鑑" src="./public/atlas.html" inert aria-hidden="true"></iframe>
+<canvas id="particles" hidden aria-hidden="true"></canvas>
 <main class="cover">
-  <h1>MYTHS</h1>
+  <h1><a class="title-link" href="./public/atlas.html" aria-label="MYTHS，進入圖鑑">MYTHS</a></h1>
   <div class="gallery-water cover-water" aria-hidden="true"></div>
   <a class="enter" href="./public/atlas.html">進入圖鑑 ↵</a>
 </main>
-<script>
-document.addEventListener('keydown',event=>{
-  if(event.key==='Enter'&&event.target===document.body) location.assign('./public/atlas.html');
-});
-</script>
+<script src="./public/cover-entry.js" defer></script>
 <script type="module">
 import {bindWaterSurface} from './public/gallery-water.js?v=178';
 bindWaterSurface(document.querySelector('.cover-water')).catch(error=>console.warn('Water animation unavailable',error));
